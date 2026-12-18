@@ -1,0 +1,49 @@
+import type { Prisma } from "@/generated/prisma/client";
+import { prisma } from "./client";
+
+export type TenantContext = {
+  userId: string;
+  tenantId: string;
+  /** "*" means every branch of the tenant (owners). */
+  branchIds: "*" | string[];
+};
+
+export type Tx = Prisma.TransactionClient;
+
+async function scoped<T>(
+  settings: { userId?: string; tenantId?: string; branchIds?: string },
+  work: (tx: Tx) => Promise<T>,
+): Promise<T> {
+  return prisma.$transaction(async (tx) => {
+    // Transaction-local, so a pooled connection never keeps another request's scope.
+    await tx.$executeRaw`SELECT
+      set_config('app.user_id', ${settings.userId ?? ""}, true),
+      set_config('app.tenant_id', ${settings.tenantId ?? ""}, true),
+      set_config('app.branch_ids', ${settings.branchIds ?? ""}, true)`;
+    return work(tx);
+  });
+}
+
+export const db = {
+  /** All tenant data access goes through here; Postgres RLS enforces the scope. */
+  forContext<T>(ctx: TenantContext, work: (tx: Tx) => Promise<T>): Promise<T> {
+    const branchIds = ctx.branchIds === "*" ? "*" : ctx.branchIds.join(",");
+    return scoped({ userId: ctx.userId, tenantId: ctx.tenantId, branchIds }, work);
+  },
+  /** Before a tenant is chosen: a user can read only their own memberships. */
+  forUser<T>(userId: string, work: (tx: Tx) => Promise<T>): Promise<T> {
+    return scoped({ userId }, work);
+  },
+};
+
+/** Identity and system tables that hold no tenant data. RLS hides tenant rows here. */
+export const identityDb = {
+  user: prisma.user,
+  session: prisma.session,
+  userTotp: prisma.userTotp,
+  phoneOtp: prisma.phoneOtp,
+  devMessage: prisma.devMessage,
+};
+
+/** For the Better Auth adapter only. */
+export const authAdapterClient = prisma;

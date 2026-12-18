@@ -1,0 +1,14 @@
+import { getTranslations } from "next-intl/server";
+import { requireWorkspace } from "@/domain/session";
+import { ThemePicker } from "./picker";
+
+export default async function AppearancePage() {
+  await requireWorkspace();
+  const t = await getTranslations("more");
+  return (
+    <div className="flex flex-col gap-4">
+      <h1 className="text-2xl font-semibold">{t("appearance")}</h1>
+      <ThemePicker />
+    </div>
+  );
+}

@@ -1,0 +1,81 @@
+{
+  "common": {
+    "loading": "Loading…",
+    "tryAgain": "Try again",
+    "errorTitle": "Something went wrong",
+    "errorBody": "Your data is safe. Please try again.",
+    "offline": "No internet connection",
+    "back": "Back",
+    "language": "Language"
+  },
+  "auth": {
+    "title": "Sign in",
+    "identifier": "Phone number or email",
+    "identifierHint": "For example 077 123 4567",
+    "sendCode": "Send code",
+    "code": "6-digit code",
+    "codeSent": "We sent a code to {to}",
+    "verify": "Verify",
+    "changeIdentifier": "Use a different number or email",
+    "invalidIdentifier": "Enter a Sri Lankan mobile number or an email",
+    "badCode": "That code is wrong or has expired",
+    "tooMany": "Too many tries. Wait a few minutes.",
+    "failed": "Could not connect. Check your internet and try again.",
+    "signOut": "Sign out"
+  },
+  "mfa": {
+    "title": "Two-step verification",
+    "prompt": "Enter the code from your authenticator app, or a backup code"
+  },
+  "welcome": {
+    "title": "Set up your salon",
+    "yourName": "Your name",
+    "salonName": "Salon name",
+    "branchName": "Branch name or town",
+    "create": "Create salon",
+    "invalid": "Fill in all three fields"
+  },
+  "nav": {
+    "today": "Today",
+    "calendar": "Calendar",
+    "bill": "Bill",
+    "customers": "Customers",
+    "more": "More",
+    "main": "Main menu"
+  },
+  "today": {
+    "emptyTitle": "Nothing booked yet",
+    "emptyBody": "Your takings and appointments will appear here."
+  },
+  "calendar": {
+    "emptyTitle": "The calendar is not ready yet"
+  },
+  "bill": {
+    "emptyTitle": "Billing is not ready yet"
+  },
+  "customers": {
+    "emptyTitle": "No customers yet"
+  },
+  "placeholder": {
+    "body": "This arrives in a later checkpoint.",
+    "action": "Go to Today"
+  },
+  "more": {
+    "appearance": "Appearance",
+    "security": "Security"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Same as phone"
+  },
+  "security": {
+    "start": "Turn on two-step verification",
+    "on": "Two-step verification is on",
+    "scan": "Scan this with an authenticator app, then enter the code it shows",
+    "manualKey": "Or type this key",
+    "confirm": "Confirm",
+    "backupTitle": "Save these backup codes. Each works once and they are shown only now.",
+    "turnOff": "Turn off (enter a code)"
+  }
+}

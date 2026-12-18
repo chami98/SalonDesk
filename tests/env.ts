@@ -1,0 +1,13 @@
+import "dotenv/config";
+
+/** Points the app at the separate test database. Never the development one. */
+export function pointAtTestDatabase() {
+  for (const name of ["DATABASE_URL", "MIGRATION_DATABASE_URL"] as const) {
+    const url = new URL(process.env[name] ?? "");
+    url.pathname = "/salondesk_test";
+    process.env[name] = url.toString();
+  }
+  process.env.MESSAGING_PROVIDER = "fake";
+}
+
+pointAtTestDatabase();

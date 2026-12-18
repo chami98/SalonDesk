@@ -1,0 +1,64 @@
+@import "tailwindcss";
+@import "@fontsource-variable/noto-sans";
+@import "@fontsource-variable/noto-sans-sinhala";
+@import "@fontsource-variable/noto-sans-tamil";
+
+@custom-variant dark (&:is(.dark *));
+
+/* One accent colour (--primary). Contrast is checked for WCAG AA in both themes. */
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.985 0.003 200);
+  --foreground: oklch(0.2 0.02 220);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --primary: oklch(0.48 0.09 195);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.95 0.008 200);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: oklch(0.46 0.02 220);
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.52 0.2 27);
+  --border: oklch(0.9 0.01 210);
+  --input: oklch(0.65 0.02 210);
+  --ring: var(--primary);
+}
+.dark {
+  --background: oklch(0.17 0.015 220);
+  --foreground: oklch(0.95 0.008 200);
+  --card: oklch(0.21 0.018 220);
+  --primary: oklch(0.78 0.11 190);
+  --primary-foreground: oklch(0.18 0.03 220);
+  --secondary: oklch(0.27 0.02 220);
+  --muted-foreground: oklch(0.74 0.015 210);
+  --destructive: oklch(0.72 0.17 25);
+  --border: oklch(0.31 0.02 220);
+  --input: oklch(0.55 0.02 220);
+}
+
+@theme inline {
+  --font-sans: "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background font-sans text-foreground antialiased; line-height: 1.6; }
+}
