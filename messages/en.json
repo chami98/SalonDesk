@@ -66,7 +66,8 @@
     "newBill": "New bill",
     "appointments": "Today's appointments",
     "publicLink": "Your public page",
-    "open": "Open"
+    "open": "Open",
+    "takings": "Taken today"
   },
   "calendar": {
     "emptyTitle": "The calendar is not ready yet"
@@ -134,7 +135,9 @@
     "cashUp": "Day-end cash-up",
     "billing": "Billing and printers",
     "marketing": "Marketing SMS",
-    "messaging": "SMS settings"
+    "messaging": "SMS settings",
+    "reports": "Reports",
+    "audit": "Activity log"
   },
   "theme": {
     "light": "Light",
@@ -510,5 +513,62 @@
     "body": "You will no longer get offer messages from this salon. Booking messages still arrive.",
     "button": "Stop offers",
     "done": "Done. You will not get more offers."
+  },
+  "reports": {
+    "period": "Period",
+    "preset": {
+      "today": "Today",
+      "7": "7 days",
+      "30": "30 days",
+      "month": "This month",
+      "custom": "Dates"
+    },
+    "empty": "Nothing in this period",
+    "emptyBody": "Choose other dates, or make a bill first.",
+    "what": "Item",
+    "count": "Count",
+    "amount": "Amount",
+    "sales": "Sales",
+    "bills": "Bills",
+    "gross": "Billed",
+    "collected": "Money received",
+    "refunded": "Refunded",
+    "net": "Net received",
+    "outstanding": "Still owed on these bills",
+    "voided": "Voided bills",
+    "methods": "How people paid",
+    "items": "Services and products",
+    "staff": "By staff member (before bill discounts)",
+    "bookings": "Bookings",
+    "online": "Booked online",
+    "days": "Busiest days",
+    "hours": "Busiest hours",
+    "customers": "Customers",
+    "newCustomers": "New customers"
+  },
+  "audit": {
+    "empty": "Nothing recorded yet",
+    "emptyBody": "Bills, price changes and permission changes appear here.",
+    "newer": "Newer",
+    "older": "Older",
+    "action": {
+      "bill_created": "Bill made",
+      "bill_discount": "Discount given",
+      "bill_payment": "Payment taken",
+      "bill_price_changed": "Price changed on a bill",
+      "bill_refunded": "Refund",
+      "bill_voided": "Bill voided",
+      "branch_created": "Branch added",
+      "campaign_sent": "Marketing SMS sent",
+      "cash_closed": "Day closed",
+      "service_created": "Service added",
+      "service_price_changed": "Service price changed",
+      "service_staff_price_changed": "Staff price changed",
+      "service_template_applied": "Service list added",
+      "sms_connected": "SMS account connected",
+      "sms_disconnected": "SMS account disconnected",
+      "staff_invited": "Staff invited",
+      "staff_permissions_changed": "Permissions changed"
+    }
   }
 }

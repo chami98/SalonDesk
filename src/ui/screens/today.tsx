@@ -12,7 +12,7 @@ import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { Section } from "@/ui/fields";
 import { BookingDetail } from "./booking-detail";
-import { customerLabel, WithData } from "./common";
+import { customerLabel, money, WithData } from "./common";
 import { NewBooking } from "./new-booking";
 
 export function TodayScreen() {
@@ -39,6 +39,12 @@ function Today({ data }: { data: Snapshot }) {
     { label: t("today.weekMissed"), value: week.filter((b) => b.status === "NO_SHOW").length },
   ];
   const open = here.find((b) => b.id === openId);
+  // From the copy on this device, so the figure is right offline too.
+  const takings = data.bills
+    .filter((b) => b.branchId === branchId && b.status !== "VOID")
+    .flatMap((b) => b.payments)
+    .filter((p) => p.date === today)
+    .reduce((n, p) => n + p.amountCents, 0);
 
   return (
     <div className="flex flex-col gap-4">
@@ -51,6 +57,12 @@ function Today({ data }: { data: Snapshot }) {
           <Button asChild size="lg" variant="outline"><Link href="/bill"><ReceiptText aria-hidden />{t("today.newBill")}</Link></Button>
         )}
       </div>
+      {can(data.me.role, "bill.create") && (
+        <p className="flex items-center justify-between gap-2 rounded-xl border bg-card p-4">
+          <span>{t("today.takings")}</span>
+          <strong className="text-2xl" data-testid="takings">{money(takings)}</strong>
+        </p>
+      )}
       <dl className="grid grid-cols-3 gap-2">
         {stats.map((s) => (
           <div key={s.label} className="rounded-xl border bg-card p-3 text-center">

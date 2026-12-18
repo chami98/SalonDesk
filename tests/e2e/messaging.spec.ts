@@ -14,9 +14,9 @@ test("connects an SMS account and sends an offer to consenting customers", async
 
   await page.goto("/more/messaging");
   await page.locator("summary:visible", { hasText: "Connect your own" }).click();
-  await page.getByLabel("Sender ID").fill("Araliya");
-  await page.getByLabel("API key").fill("test-key");
-  await page.getByLabel("Send the test to").fill("0771234567");
+  await page.getByRole("textbox", { name: "Sender ID" }).fill("Araliya");
+  await page.locator("input[name=apiKey]:visible").fill("test-key");
+  await page.getByRole("textbox", { name: "Send the test to" }).fill("0771234567");
   await page.getByRole("button", { name: "Send test and connect" }).click();
   await expect(page.getByText("Connected: Text.lk, sender Araliya")).toBeVisible();
   await expectUsableLayout(page);

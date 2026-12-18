@@ -37,6 +37,9 @@ test("sign up, set up a salon, use every screen in three languages, then add 2FA
   await page.getByRole("button", { name: "Turn on two-step verification" }).click();
   const secret = await page.getByTestId("totp-secret").innerText();
   const app = new OTPAuth.TOTP({ secret: OTPAuth.Secret.fromBase32(secret) });
+  // The previous code stays valid only until the next 30-second step.
+  const left = 30_000 - (Date.now() % 30_000);
+  if (left < 5_000) await page.waitForTimeout(left + 200);
   await page.getByLabel("6-digit code").fill(app.generate({ timestamp: Date.now() - 30_000 }));
   await page.getByRole("button", { name: "Confirm" }).click();
   await expect(page.getByText("Two-step verification is on")).toBeVisible();

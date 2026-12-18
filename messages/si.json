@@ -66,7 +66,8 @@
     "newBill": "නව බිලක්",
     "appointments": "අද හමුවීම්",
     "publicLink": "ඔබේ පොදු පිටුව",
-    "open": "විවෘත කරන්න"
+    "open": "විවෘත කරන්න",
+    "takings": "අද ලැබුණු මුදල"
   },
   "calendar": {
     "emptyTitle": "දින දර්ශනය තවම සූදානම් නැත"
@@ -134,7 +135,9 @@
     "cashUp": "දවසේ මුදල් ගණන් කිරීම",
     "billing": "බිල්පත් සහ මුද්‍රණ යන්ත්‍ර",
     "marketing": "අලෙවිකරණ SMS",
-    "messaging": "SMS සැකසුම්"
+    "messaging": "SMS සැකසුම්",
+    "reports": "වාර්තා",
+    "audit": "ක්‍රියාකාරකම් සටහන"
   },
   "theme": {
     "light": "ආලෝක",
@@ -510,5 +513,62 @@
     "body": "මෙම සැලෝන් එකෙන් දීමනා පණිවිඩ තවදුරටත් නොලැබේ. වෙන්කිරීම් පණිවිඩ ලැබේ.",
     "button": "දීමනා නතර කරන්න",
     "done": "අවසන්. තවත් දීමනා නොලැබේ."
+  },
+  "reports": {
+    "period": "කාලය",
+    "preset": {
+      "today": "අද",
+      "7": "දින 7",
+      "30": "දින 30",
+      "month": "මේ මාසය",
+      "custom": "දින"
+    },
+    "empty": "මෙම කාලයේ කිසිවක් නැත",
+    "emptyBody": "වෙනත් දින තෝරන්න, හෝ පළමුව බිලක් සාදන්න.",
+    "what": "අයිතමය",
+    "count": "ගණන",
+    "amount": "මුදල",
+    "sales": "විකුණුම්",
+    "bills": "බිල්පත්",
+    "gross": "බිල් කළ",
+    "collected": "ලැබුණු මුදල",
+    "refunded": "ආපසු දුන්",
+    "net": "ශුද්ධ ලැබීම",
+    "outstanding": "මෙම බිල්වල හිඟ",
+    "voided": "අවලංගු බිල්",
+    "methods": "ගෙවූ ආකාරය",
+    "items": "සේවා සහ නිෂ්පාදන",
+    "staff": "කාර්ය මණ්ඩලය අනුව (බිල් වට්ටමට පෙර)",
+    "bookings": "වෙන්කිරීම්",
+    "online": "මාර්ගගතව වෙන් කළ",
+    "days": "කාර්යබහුලම දින",
+    "hours": "කාර්යබහුලම වේලා",
+    "customers": "පාරිභෝගිකයන්",
+    "newCustomers": "නව පාරිභෝගිකයන්"
+  },
+  "audit": {
+    "empty": "තවම සටහන් නැත",
+    "emptyBody": "බිල්පත්, මිල සහ අවසර වෙනස්කම් මෙහි දිස්වේ.",
+    "newer": "නව",
+    "older": "පැරණි",
+    "action": {
+      "bill_created": "බිල සාදන ලදී",
+      "bill_discount": "වට්ටමක් දෙන ලදී",
+      "bill_payment": "ගෙවීමක් ලැබිණි",
+      "bill_price_changed": "බිලක මිල වෙනස් විය",
+      "bill_refunded": "මුදල් ආපසු දීම",
+      "bill_voided": "බිල අවලංගු විය",
+      "branch_created": "ශාඛාවක් එක් විය",
+      "campaign_sent": "අලෙවිකරණ SMS යැවිණි",
+      "cash_closed": "දවස වසන ලදී",
+      "service_created": "සේවාවක් එක් විය",
+      "service_price_changed": "සේවා මිල වෙනස් විය",
+      "service_staff_price_changed": "කාර්ය මණ්ඩල මිල වෙනස් විය",
+      "service_template_applied": "සේවා ලැයිස්තුවක් එක් විය",
+      "sms_connected": "SMS ගිණුම සම්බන්ධ විය",
+      "sms_disconnected": "SMS ගිණුම විසන්ධි විය",
+      "staff_invited": "කාර්ය මණ්ඩලයට ආරාධනා",
+      "staff_permissions_changed": "අවසර වෙනස් විය"
+    }
   }
 }
