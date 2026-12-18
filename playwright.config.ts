@@ -1,0 +1,27 @@
+import { defineConfig, devices } from "@playwright/test";
+import { pointAtTestDatabase } from "./tests/env";
+
+pointAtTestDatabase();
+
+export default defineConfig({
+  testDir: "tests/e2e",
+  globalSetup: "./tests/global-setup.ts",
+  workers: 1,
+  timeout: 90_000,
+  expect: { timeout: 15_000 },
+  use: { baseURL: "http://localhost:3100", trace: "retain-on-failure" },
+  projects: [
+    { name: "phone-360", use: { ...devices["Pixel 7"], viewport: { width: 360, height: 740 } } },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+  ],
+  webServer: {
+    // Started directly (not through pnpm), so Playwright can stop it.
+    command: "node_modules/.bin/next dev -p 3100",
+    gracefulShutdown: { signal: "SIGTERM", timeout: 5000 },
+    url: "http://localhost:3100/sign-in",
+    // Never reuse a dev server: it would be writing to the development database.
+    reuseExistingServer: false,
+    env: { DATABASE_URL: process.env.DATABASE_URL ?? "", MESSAGING_PROVIDER: "fake" },
+    timeout: 120_000,
+  },
+});

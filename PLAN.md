@@ -1,7 +1,7 @@
 # SalonDesk: build plan
 
 "SalonDesk" is a placeholder name. It lives in one file (`src/config/brand.ts`) so it can be changed in one edit.
-Status: approved. Checkpoint 1a in progress.
+Status: approved. Checkpoint 1a (foundation) is built.
 
 ## 1. Architecture
 
@@ -23,7 +23,7 @@ Worker (pg-boss): reminders, campaigns, SMS delivery, renewals ─────�
 | Framework | Next.js App Router, TypeScript strict, Tailwind, shadcn/ui | As briefed. Latest stable versions, pinned at scaffold time |
 | Database | PostgreSQL + Prisma, in Docker for development | As briefed |
 | Jobs | pg-boss | Uses Postgres, so there is no Redis to run |
-| Auth | Better Auth (email and phone OTP, TOTP) | First task in 1a is to confirm TOTP can be required after an OTP sign-in. If not, we add our own second step |
+| Auth | Better Auth for email and phone OTP; our own TOTP step | Better Auth asks for TOTP only after password-style sign-ins, so the second step is ours |
 | PWA | Serwist service worker, Dexie for IndexedDB | |
 | Calendar | Own grid with dnd-kit | FullCalendar's per-stylist columns need a paid licence |
 | PDF, posters, share images | Headless Chromium for PDF, `next/og` for share images | Sinhala and Tamil shaping is reliable in a browser engine. Share images must be checked for this; fall back to Chromium |

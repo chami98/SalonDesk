@@ -9,7 +9,7 @@ Needs Node 26, pnpm and Docker.
 
 ```sh
 pnpm install
-pnpm setup     # creates .env, starts Postgres, migrates, seeds
+pnpm dev:setup # creates .env, starts Postgres, migrates, seeds
 pnpm dev       # http://localhost:3100
 ```
 
@@ -20,4 +20,6 @@ Sign-in codes are not really sent in development. Read them at
 
 ```sh
 pnpm typecheck && pnpm lint && pnpm test
+pnpm exec playwright install chromium   # once
+pnpm test:e2e                           # stop `pnpm dev` first
 ```

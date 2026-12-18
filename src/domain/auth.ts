@@ -64,9 +64,13 @@ export const auth = betterAuth({
     storage: "database",
     window: 60,
     max: 100,
+    // Per IP. Generous on purpose: salon Wi-Fi and mobile carriers put many people
+    // behind one address. Each number and each code has its own tight limit.
     customRules: {
       "/email-otp/send-verification-otp": { window: 3600, max: 30 },
       "/phone-number/send-otp": { window: 3600, max: 30 },
+      "/sign-in/email-otp": { window: 60, max: 20 },
+      "/phone-number/verify": { window: 60, max: 20 },
     },
   },
   disabledPaths: [
