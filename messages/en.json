@@ -138,7 +138,8 @@
     "messaging": "SMS settings",
     "reports": "Reports",
     "audit": "Activity log",
-    "subscription": "Plan and data"
+    "subscription": "Plan and data",
+    "holidays": "Holidays and closures"
   },
   "theme": {
     "light": "Light",
@@ -508,7 +509,16 @@
     "cost": "{people} people · {parts} parts · about {cost}",
     "overCap": "This is more than your monthly limit on the shared account. Some will not be sent.",
     "send": "Send to {people}",
-    "queued": "Queued. Marketing is sent between 8am and 8pm."
+    "queued": "Queued. Marketing is sent between 8am and 8pm.",
+    "startFrom": "Start from",
+    "ownWords": "My own words",
+    "season": {
+      "avurudu": "Avurudu",
+      "christmas": "Christmas",
+      "deepavali": "Deepavali",
+      "ramadan": "Ramadan",
+      "wedding": "Wedding season"
+    }
   },
   "optOut": {
     "title": "Stop offers",
@@ -647,5 +657,22 @@
     "branches": "Branches",
     "staff": "Staff",
     "sms": "SMS a month"
+  },
+  "special": {
+    "thisDay": "About this day",
+    "closed": "Closed",
+    "closures": "Closed days",
+    "allBranches": "All branches",
+    "close": "Close",
+    "open": "Open",
+    "reason": "Reason",
+    "holidays": "Holidays and Poya days",
+    "check": "The starting list is an estimate. Check the dates against the official gazette and edit them.",
+    "import": "Add 2027 holidays",
+    "name": "Name",
+    "closedThen": "Closed on this day",
+    "nekath": "Nekath times",
+    "nekathHint": "Offered for online booking even outside your usual hours.",
+    "time": "Time"
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { DayNotes } from "./day-notes";
 import { CalendarPlus, ChevronLeft, ChevronRight, GripVertical, UserPlus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -90,6 +91,7 @@ function Calendar({ data }: { data: Snapshot }) {
           </Button>
         ))}
       </div>
+      <DayNotes data={data} date={date} branchId={branchId} />
       <div className="flex items-center gap-1">
         <Button variant="ghost" size="icon" aria-label={t("booking.previous")} onClick={() => setDate(addDays(date, view === "day" ? -1 : -7))}>
           <ChevronLeft aria-hidden />

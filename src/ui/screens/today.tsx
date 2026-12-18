@@ -12,6 +12,7 @@ import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { Section } from "@/ui/fields";
 import { BookingDetail } from "./booking-detail";
+import { DayNotes } from "./day-notes";
 import { customerLabel, money, WithData } from "./common";
 import { NewBooking } from "./new-booking";
 
@@ -49,6 +50,7 @@ function Today({ data }: { data: Snapshot }) {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-semibold">{t("nav.today")}</h1>
+      <DayNotes data={data} date={today} branchId={branchId} />
       <div className="grid grid-cols-2 gap-2">
         {can(data.me.role, "booking.manage") && (
           <Button size="lg" onClick={() => setWalkIn(true)}><UserPlus aria-hidden />{t("booking.walkIn")}</Button>

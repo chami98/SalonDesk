@@ -167,6 +167,10 @@ model Tenant {
   deleteRequestedAt DateTime?    @db.Timestamptz
   subscription      Subscription?
   subPayments       SubPayment[]
+
+  holidays   Holiday[]
+  closures   Closure[]
+  nekathTimes AuspiciousTime[]
 }
 
 model Branch {
@@ -754,4 +758,40 @@ model SubPayment {
 
   @@unique([tenantId, id])
   @@index([status])
+}
+
+/// Each salon keeps its own list, so a changed or extra holiday is an edit.
+model Holiday {
+  id       String   @id @default(uuid(7)) @db.Uuid
+  tenantId String   @db.Uuid
+  date     DateTime @db.Date
+  name     String
+  /// No online booking on this day.
+  closed   Boolean  @default(false)
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, date, name])
+}
+
+model Closure {
+  id       String   @id @default(uuid(7)) @db.Uuid
+  tenantId String   @db.Uuid
+  /// Null closes every branch.
+  branchId String?  @db.Uuid
+  fromDate DateTime @db.Date
+  toDate   DateTime @db.Date
+  reason   String
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+/// Nekath times a salon chooses to offer, even outside its usual hours.
+model AuspiciousTime {
+  id       String   @id @default(uuid(7)) @db.Uuid
+  tenantId String   @db.Uuid
+  date     DateTime @db.Date
+  minutes  Int
+  label    String
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, date, minutes])
 }

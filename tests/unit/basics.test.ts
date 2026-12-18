@@ -48,3 +48,12 @@ it("has the same message keys in all three languages", () => {
   expect(keys(si)).toEqual(keys(en));
   expect(keys(ta)).toEqual(keys(en));
 });
+
+it("has the same message keys in all three languages, none containing a dot", async () => {
+  const keys = (o: object, at = ""): string[] =>
+    Object.entries(o).flatMap(([k, v]) => (typeof v === "object" ? keys(v as object, `${at}${k}/`) : [`${at}${k}`]));
+  const [en, si, ta] = await Promise.all(["en", "si", "ta"].map(async (l) => keys((await import(`../../messages/${l}.json`)).default).sort()));
+  expect(si).toEqual(en);
+  expect(ta).toEqual(en);
+  expect(en!.filter((k) => k.includes("."))).toEqual([]);
+});

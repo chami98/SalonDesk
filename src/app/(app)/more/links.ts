@@ -1,4 +1,4 @@
-import { CreditCard, BarChart3, History, Megaphone, MessageSquare, Banknote, Printer, ReceiptText, Globe, CalendarClock, Palette, QrCode, Scissors, ShieldCheck, Store, MapPin, UsersRound, type LucideIcon } from "lucide-react";
+import { CalendarOff, CreditCard, BarChart3, History, Megaphone, MessageSquare, Banknote, Printer, ReceiptText, Globe, CalendarClock, Palette, QrCode, Scissors, ShieldCheck, Store, MapPin, UsersRound, type LucideIcon } from "lucide-react";
 import type { Permission } from "@/domain/permissions";
 
 export const moreLinks: { href: string; key: string; icon: LucideIcon; needs?: Permission }[] = [
@@ -14,6 +14,7 @@ export const moreLinks: { href: string; key: string; icon: LucideIcon; needs?: P
   { href: "/marketing", key: "marketing", icon: Megaphone, needs: "salon.manage" },
   { href: "/more/messaging", key: "messaging", icon: MessageSquare, needs: "salon.manage" },
   { href: "/more/subscription", key: "subscription", icon: CreditCard, needs: "salon.manage" },
+  { href: "/more/holidays", key: "holidays", icon: CalendarOff, needs: "branch.manage" },
   { href: "/more/salon", key: "salon", icon: Store, needs: "salon.manage" },
   { href: "/more/page", key: "publicPage", icon: Globe, needs: "salon.manage" },
   { href: "/more/qr", key: "qr", icon: QrCode, needs: "branch.manage" },

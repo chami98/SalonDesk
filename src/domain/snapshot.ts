@@ -2,6 +2,7 @@ import { db } from "@/db";
 import type { Snapshot } from "@/offline/types";
 import { addDays, atMinutes, colomboDate } from "@/lib/time";
 import { deviceCode } from "./devices";
+import { dayNotes } from "./special-days";
 import { can, type Actor } from "./permissions";
 
 /** Everything a device needs to keep the front desk working, scoped to the user. */
@@ -38,6 +39,7 @@ export async function snapshot(actor: Actor, range?: { from: string; to: string 
     const products = await tx.product.findMany({ where: { hidden: false }, orderBy: { name: "asc" } });
     const taxes = await tx.taxRate.findMany({ where: { active: true }, orderBy: { name: "asc" } });
     const printers = await tx.printer.findMany();
+    const notes = await dayNotes(tx, addDays(today, -30), addDays(today, 120));
     const code = deviceId ? await deviceCode(tx, actor.ctx.tenantId, deviceId) : "";
     // A stylist gets only the names on their branches' bookings, never the list or numbers.
     const customers = await tx.customer.findMany({
@@ -55,6 +57,7 @@ export async function snapshot(actor: Actor, range?: { from: string; to: string 
         name: tenant.name, slug: tenant.slug, publicUrl: `${process.env.BETTER_AUTH_URL}/${tenant.slug}`,
         phone: tenant.phone, taxInclusive: tenant.taxInclusive, receiptFooter: tenant.receiptFooter,
       },
+      dayNotes: notes,
       deviceCode: code,
       products: products.map((p) => ({ id: p.id, name: p.name, priceCents: Number(p.priceCents) })),
       taxes: taxes.map((x) => ({ name: x.name, basisPoints: x.basisPoints })),

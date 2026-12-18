@@ -48,6 +48,7 @@ export type Snapshot = {
   taxes: { name: string; basisPoints: number }[];
   printers: { branchId: string; widthMm: 58 | 80; method: "system" | "bluetooth" | "usb" }[];
   bills: SnapBill[];
+  dayNotes: { date: string; branchId: string | null; text: string; closed: boolean }[];
   branches: SnapBranch[];
   staff: SnapStaff[];
   categories: ({ id: string } & Names)[];

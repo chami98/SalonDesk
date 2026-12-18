@@ -2,12 +2,13 @@
 // of one salon, found by its address or a secret link, and returns only public fields.
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
+import { closedOn } from "./special-days";
 import { deliver, queueFromTemplate } from "./messaging";
 import { db, type TenantContext, type Tx } from "@/db";
 import { allow } from "@/db/throttle";
 import type { ThemeName } from "@/config/themes";
+import { busyIntervals, overlaps, forStaff } from "@/lib/booking-time";
 import { freeSlots, type StaffDay } from "@/lib/availability";
-import { forStaff } from "@/lib/booking-time";
 import { toLkMobile } from "@/lib/phone";
 import { addDays, atMinutes, colomboDate, minutesInto, timeLabel, weekdayOf } from "@/lib/time";
 import { uuidv7 } from "@/lib/uuid";
@@ -103,7 +104,9 @@ async function slotsFor(tx: Tx, q: z.infer<typeof slotQuery>, ignoreBooking?: st
   if (q.date < today || q.date > addDays(today, HORIZON_DAYS)) return [];
   const branch = await tx.branch.findFirst({ where: { id: q.branchId, active: true }, include: { hours: true } });
   const hours = branch?.hours.find((h) => h.weekday === weekdayOf(q.date));
-  if (!branch || !hours) return [];
+  if (!branch || (await closedOn(tx, branch.id, q.date))) return [];
+  const nekath = await tx.auspiciousTime.findMany({ where: { date: new Date(q.date) } });
+  if (!hours && !nekath.length) return [];
   const services = await tx.service.findMany({ where: { id: { in: q.serviceIds }, hidden: false }, include: { staff: true } });
   if (q.serviceIds.some((id) => !services.some((s) => s.id === id))) return [];
   const dayStart = atMinutes(q.date, 0);
@@ -134,7 +137,19 @@ async function slotsFor(tx: Tx, q: z.infer<typeof slotQuery>, ignoreBooking?: st
     };
   });
   const notBefore = q.date === today ? minutesInto(q.date, new Date()) + LEAD_MIN : 0;
-  return freeSlots({ from: hours.openMin, to: hours.closeMin }, days, notBefore);
+  const slots = hours ? freeSlots({ from: hours.openMin, to: hours.closeMin }, days, notBefore) : [];
+  // Nekath times are offered whatever the usual hours and shifts are, to anyone free and not on leave.
+  const onLeave = new Set(staff.filter((s) => s.leaves.length).map((s) => s.id));
+  for (const n of nekath) {
+    if (n.minutes < notBefore || slots.some((s) => s.start === n.minutes)) continue;
+    const free = days.find((d) => {
+      if (onLeave.has(d.staffId) || !d.items?.length) return false;
+      const { intervals } = busyIntervals(d.items);
+      return !intervals.some((i) => d.busy.some((b) => overlaps({ from: n.minutes + i.from, to: n.minutes + i.to }, b)));
+    });
+    if (free) slots.push({ start: n.minutes, staffId: free.staffId });
+  }
+  return slots.sort((a, b) => a.start - b.start);
 }
 
 export async function publicSlots(slug: string, input: z.input<typeof slotQuery>, ip: string): Promise<number[]> {
