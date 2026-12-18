@@ -44,7 +44,7 @@ function Today({ data }: { data: Snapshot }) {
   const takings = data.bills
     .filter((b) => b.branchId === branchId && b.status !== "VOID")
     .flatMap((b) => b.payments)
-    .filter((p) => p.date === today)
+    .filter((p) => p.date === today && p.method !== "DEPOSIT")
     .reduce((n, p) => n + p.amountCents, 0);
 
   return (

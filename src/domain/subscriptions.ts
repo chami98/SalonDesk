@@ -2,7 +2,8 @@ import { z } from "zod";
 import { db, identityDb, system, type TenantContext } from "@/db";
 import { addDays, colomboDate } from "@/lib/time";
 import { sms } from "@/providers/messaging";
-import { onlinePaymentAvailable } from "@/providers/payment";
+import { checkout, paidInFull } from "@/providers/payhere";
+import { onlinePaymentAvailable, platformMerchant, testPaymentAllowed } from "@/providers/payment";
 import { storage } from "@/providers/storage";
 import { audit } from "./audit";
 import { entitlements, trialDays } from "./entitlements";
@@ -79,7 +80,7 @@ export async function settle(ctx: TenantContext, paymentId: string, approve: boo
 /** The test provider's "pay" button. */
 export async function completeTestPayment(actor: Actor, paymentId: string) {
   authorize(actor, "salon.manage");
-  if (!onlinePaymentAvailable()) throw new DomainError("forbidden");
+  if (!testPaymentAllowed()) throw new DomainError("forbidden");
   const p = await db.forContext(actor.ctx, (tx) => tx.subPayment.findUnique({ where: { id: z.uuid().parse(paymentId) } }));
   if (p?.method !== "online") throw new DomainError("notFound");
   await settle(actor.ctx, paymentId, true, null);
@@ -113,4 +114,32 @@ export async function renewalReminders(today = colomboDate()) {
     );
     await sms.send(s.owner_phone, `${s.name}: your ${paid ? "plan" : "free trial"} ends on ${until}. Renew: ${process.env.BETTER_AUTH_URL}/more/subscription`).catch(() => {});
   }
+}
+
+/** The PayHere form for a plan payment, when the platform has a merchant account. */
+export async function platformCheckout(actor: Actor, payment: { id: string; amountCents: bigint; planId: string }, name: string) {
+  authorize(actor, "salon.manage");
+  const merchant = platformMerchant();
+  if (!merchant) return null;
+  return checkout(merchant, {
+    id: payment.id,
+    cents: payment.amountCents,
+    item: `Plan: ${payment.planId}`,
+    name,
+    phone: "0000000000",
+    returnUrl: `${process.env.BETTER_AUTH_URL}/more/subscription`,
+    notifyUrl: `${process.env.BETTER_AUTH_URL}/api/payhere`,
+  });
+}
+
+export async function planNotice(form: Record<string, string>): Promise<boolean> {
+  const merchant = platformMerchant();
+  const id = z.uuid().safeParse(form.order_id);
+  const tenantId = id.success ? await system.subPaymentOwner(id.data) : null;
+  if (!merchant || !id.success || !tenantId) return false;
+  const ctx: TenantContext = { userId: "00000000-0000-0000-0000-000000000000", tenantId, branchIds: "*" };
+  const p = await db.forContext(ctx, (tx) => tx.subPayment.findUnique({ where: { id: id.data } }));
+  if (p?.method !== "online" || !paidInFull(merchant, form, p.amountCents)) return false;
+  await settle(ctx, p.id, true, null);
+  return true;
 }

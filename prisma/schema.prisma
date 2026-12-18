@@ -171,6 +171,9 @@ model Tenant {
   holidays   Holiday[]
   closures   Closure[]
   nekathTimes AuspiciousTime[]
+
+  paymentSettings PaymentSettings?
+  deposits        Deposit[]
 }
 
 model Branch {
@@ -355,6 +358,7 @@ model Service {
   bufferMin     Int             @default(0)
   priceCents    BigInt
   priceFrom     Boolean         @default(false)
+  depositCents BigInt @default(0)
   hidden        Boolean         @default(false)
   sortOrder     Int
   tenant        Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
@@ -571,6 +575,8 @@ enum PayMethod {
   CARD
   BANK
   QR
+  /// Taken before the visit and set against the bill.
+  DEPOSIT
 }
 
 model Bill {
@@ -794,4 +800,42 @@ model AuspiciousTime {
   tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@unique([tenantId, date, minutes])
+}
+
+model PaymentSettings {
+  tenantId           String  @id @db.Uuid
+  /// Ask for a deposit after this many missed bookings; 0 turns that rule off.
+  noShowThreshold    Int     @default(0)
+  noShowDepositCents BigInt  @default(0)
+  /// An unpaid deposit releases the time after this many hours; 0 never does.
+  holdHours          Int     @default(24)
+  bankDetails        String?
+  qrImageId          String? @db.Uuid
+  payhereMerchantId  String?
+  /// AES-GCM sealed.
+  payhereSecret      String?
+  payhereSandbox     Boolean @default(true)
+  tenant             Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model Deposit {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  tenantId      String    @db.Uuid
+  branchId      String    @db.Uuid
+  bookingId     String    @db.Uuid
+  amountCents   BigInt
+  /// REQUESTED, SUBMITTED (slip sent), PAID, REJECTED or REFUNDED.
+  status        String    @default("REQUESTED")
+  method        String?
+  slipMime      String?
+  gatewayRef    String?
+  expiresAt     DateTime? @db.Timestamptz
+  paidDate      DateTime? @db.Date
+  refundedDate  DateTime? @db.Date
+  appliedBillId String?   @db.Uuid
+  createdAt     DateTime  @default(now()) @db.Timestamptz
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, bookingId])
+  @@index([status])
 }

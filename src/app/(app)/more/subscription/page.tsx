@@ -2,12 +2,13 @@ import { getTranslations } from "next-intl/server";
 import { deletionAction, testPayAction } from "@/app/_actions/account";
 import { formatLkr } from "@/domain/money";
 import { requireWorkspace } from "@/domain/session";
-import { overview } from "@/domain/subscriptions";
+import { overview, platformCheckout } from "@/domain/subscriptions";
 import { colomboDate } from "@/lib/time";
 import { onlinePaymentAvailable } from "@/providers/payment";
 import { Button } from "@/ui/button";
 import { Badge, Field, PageTitle, Section } from "@/ui/fields";
 import { ActionButton, ActionForm } from "@/ui/form";
+import { PayHereForm } from "@/ui/payhere-form";
 import { PayForm } from "./slip-form";
 
 export default async function SubscriptionPage({ searchParams }: { searchParams: Promise<{ pay?: string }> }) {
@@ -17,14 +18,15 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
   const { pay } = await searchParams;
   const paying = data.payments.find((p) => p.id === pay && p.status === "PENDING" && p.method === "online");
   const { current } = data;
+  const form = paying ? await platformCheckout(workspace, paying, workspace.user.name) : null;
 
   return (
     <div className="flex flex-col gap-4">
       <PageTitle>{t("more.subscription")}</PageTitle>
       {paying && (
-        <Section title={t("plan.testPayment")}>
+        <Section title={form ? t("plan.pay") : t("plan.testPayment")}>
           <p>{paying.planId} × {paying.months} · {formatLkr(paying.amountCents)}</p>
-          <ActionButton variant="default" action={testPayAction.bind(null, paying.id)}>{t("plan.payNow")}</ActionButton>
+          {form ? <PayHereForm form={form} label={t("plan.payNow")} /> : <ActionButton variant="default" action={testPayAction.bind(null, paying.id)}>{t("plan.payNow")}</ActionButton>}
         </Section>
       )}
       <p role="status" className="rounded-xl border bg-card p-4">

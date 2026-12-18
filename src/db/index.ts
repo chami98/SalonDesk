@@ -53,6 +53,12 @@ export const system = {
     prisma.$queryRaw<
       { id: string; tenant_id: string; salon: string; plan: string; months: number; amount: bigint; method: string; created_at: Date }[]
     >`SELECT id::text, tenant_id::text, salon, plan, months, amount, method, created_at FROM admin_pending_payments()`,
+  depositOwner: async (id: string) =>
+    (await prisma.$queryRaw<{ t: string | null }[]>`SELECT deposit_owner(${id}::uuid)::text AS t`)[0]?.t ?? null,
+  subPaymentOwner: async (id: string) =>
+    (await prisma.$queryRaw<{ t: string | null }[]>`SELECT subpayment_owner(${id}::uuid)::text AS t`)[0]?.t ?? null,
+  expiredDeposits: () =>
+    prisma.$queryRaw<{ tenant_id: string; deposit_id: string }[]>`SELECT tenant_id::text, deposit_id::text FROM expired_deposits()`,
   optOut: (customerId: string) => prisma.$queryRaw<{ name: string | null }[]>`SELECT opt_out(${customerId}::uuid) AS name`,
 };
 

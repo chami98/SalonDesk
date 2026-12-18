@@ -40,6 +40,7 @@ export async function snapshot(actor: Actor, range?: { from: string; to: string 
     const taxes = await tx.taxRate.findMany({ where: { active: true }, orderBy: { name: "asc" } });
     const printers = await tx.printer.findMany();
     const notes = await dayNotes(tx, addDays(today, -30), addDays(today, 120));
+    const deposits = await tx.deposit.findMany({ where: { bookingId: { in: bookings.map((b) => b.id) } } });
     const code = deviceId ? await deviceCode(tx, actor.ctx.tenantId, deviceId) : "";
     // A stylist gets only the names on their branches' bookings, never the list or numbers.
     const customers = await tx.customer.findMany({
@@ -100,6 +101,7 @@ export async function snapshot(actor: Actor, range?: { from: string; to: string 
         consent: Boolean(c.consentAt) && !c.optedOutAt,
       })),
       bookings: bookings.map((b) => ({
+        deposit: deposits.filter((d) => d.bookingId === b.id).map((d) => ({ amountCents: Number(d.amountCents), status: d.status, applied: Boolean(d.appliedBillId) }))[0],
         id: b.id, branchId: b.branchId, customerId: b.customerId, status: b.status, source: b.source,
         startsAt: b.startsAt.toISOString(), endsAt: b.endsAt.toISOString(), note: b.note,
         items: b.items.map((i) => ({

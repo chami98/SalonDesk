@@ -2,6 +2,7 @@
 // of one salon, found by its address or a secret link, and returns only public fields.
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
+import { depositFor, requestDepositIfNeeded, submitSlip } from "./deposits";
 import { closedOn } from "./special-days";
 import { deliver, queueFromTemplate } from "./messaging";
 import { db, type TenantContext, type Tx } from "@/db";
@@ -207,6 +208,8 @@ export async function confirmBooking(slug: string, input: z.input<typeof confirm
       { id: randomUUID(), branchId: data.branchId, startsAt: startsAt.toISOString(), items: data.serviceIds.map((serviceId) => ({ serviceId, staffId: slot.staffId })) },
       { source: "ONLINE", tokenHash: tokenHash(token), customerId },
     );
+    const booking = await tx.booking.findUniqueOrThrow({ where: { tokenHash: tokenHash(token) } });
+    await requestDepositIfNeeded(tx, id, { id: booking.id, branchId: data.branchId, customerId, serviceIds: data.serviceIds, startsAt });
     const tenant = await tx.tenant.findUniqueOrThrow({ where: { id } });
     return queueFromTemplate(tx, id, "booking_confirmation", phone, {
       salon: tenant.name,
@@ -228,6 +231,12 @@ async function byToken(token: string) {
   return row ?? null;
 }
 
+export async function uploadDepositSlip(token: string, method: "bank" | "qr", bytes: Uint8Array) {
+  const found = await byToken(token);
+  if (!found) throw new DomainError("notFound");
+  await submitSlip(found.tenant, found.booking, method === "qr" ? "qr" : "bank", bytes);
+}
+
 export async function managedBooking(token: string) {
   const found = await byToken(token);
   if (!found) return null;
@@ -241,6 +250,7 @@ export async function managedBooking(token: string) {
       ["BOOKED", "CONFIRMED"].includes(booking.status) && booking.startsAt.getTime() - Date.now() > CHANGE_CUTOFF_MIN * 60_000;
     return {
       salon,
+      deposit: await depositFor(tx, found.tenant, booking.id, `${process.env.BETTER_AUTH_URL}/b/${token}`),
       changeable,
       status: booking.status,
       startsAt: booking.startsAt.toISOString(),

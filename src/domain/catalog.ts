@@ -26,6 +26,7 @@ export const serviceInput = categoryInput.extend({
   bufferMin: minutes(0, 240),
   price: rupees,
   priceFrom: z.boolean(),
+  deposit: rupees.optional(),
 });
 
 async function nextOrder(tx: Tx, model: "serviceCategory" | "service", categoryId?: string) {
@@ -48,8 +49,8 @@ export async function createCategory(actor: Actor, input: z.input<typeof categor
 /** Creates (no id) or updates a service. Price changes are audited. */
 export async function saveService(actor: Actor, id: string | null, input: z.input<typeof serviceInput>) {
   authorize(actor, "catalog.manage");
-  const { price, ...rest } = serviceInput.parse(input);
-  const data = { ...rest, priceCents: price };
+  const { price, deposit, ...rest } = serviceInput.parse(input);
+  const data = { ...rest, priceCents: price, depositCents: deposit };
   return db.forContext(actor.ctx, async (tx) => {
     if (!(await tx.serviceCategory.findUnique({ where: { id: data.categoryId } }))) throw new DomainError("notFound");
     if (!id) {

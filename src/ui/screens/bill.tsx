@@ -68,6 +68,8 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
   const totals = billTotals(lines, discount, data.taxes, data.salon.taxInclusive, Number.isNaN(tip) ? 0 : tip);
   const match = data.customers.find((c) => c.phone && c.phone === toLkMobile(phone));
   const done = data.bills.find((b) => b.id === doneId);
+  const held = booking?.deposit?.status === "PAID" && !booking.deposit.applied ? Math.min(booking.deposit.amountCents, totals.due) : 0;
+  const toPay = totals.due - held;
 
   function add(line: SnapLine) {
     setError("");
@@ -81,9 +83,9 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
 
   function save(payments: { method: PayMethod; amountCents: number }[]) {
     const paid = payments.reduce((n, p) => n + p.amountCents, 0);
-    if (Number.isNaN(paid) || Number.isNaN(tip) || Number.isNaN(discountValue) || paid > totals.due) return setError(t("bill.badAmounts"));
+    if (Number.isNaN(paid) || Number.isNaN(tip) || Number.isNaN(discountValue) || paid > toPay) return setError(t("bill.badAmounts"));
     if (phone && !toLkMobile(phone)) return setError(t("booking.badPhone"));
-    if (paid < totals.due && !toLkMobile(phone) && !customerName.trim()) return setError(t("bill.creditNeedsCustomer"));
+    if (paid < toPay && !toLkMobile(phone) && !customerName.trim()) return setError(t("bill.creditNeedsCustomer"));
     const branch = data.branches.find((b) => b.id === (booking?.branchId ?? branchId))!;
     const id = uuidv7();
     // Not awaited: the bill is saved on this device first, so the counter never waits on the network.
@@ -146,12 +148,13 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
             {totals.tip > 0 && (<><dt>{t("receipt.tip")}</dt><dd>{money(totals.tip)}</dd></>)}
             <dt className="text-xl font-bold">{t("receipt.total")}</dt>
             <dd className="text-xl font-bold" data-testid="total">{money(totals.due)}</dd>
+            {held > 0 && (<><dt>{t("receipt.deposit")}</dt><dd>-{money(held)}</dd><dt className="font-semibold">{t("receipt.balance")}</dt><dd className="font-semibold">{money(toPay)}</dd></>)}
           </dl>
         </section>
       )}
       {lines.length > 0 && (
         <div className="grid grid-cols-2 gap-2">
-          <Button size="lg" onClick={() => save([{ method: "CASH", amountCents: totals.due }])}><Banknote aria-hidden />{t("receipt.cash")}</Button>
+          <Button size="lg" onClick={() => save([{ method: "CASH", amountCents: toPay }])}><Banknote aria-hidden />{t("receipt.cash")}</Button>
           <Button size="lg" variant="outline" onClick={() => setMore(true)}>{t("bill.options")}</Button>
         </div>
       )}
@@ -195,7 +198,7 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
       )}
 
       {more && (
-        <Sheet title={`${t("bill.options")} · ${money(totals.due)}`} onClose={() => setMore(false)}>
+        <Sheet title={`${t("bill.options")} · ${money(toPay)}`} onClose={() => setMore(false)}>
           <Field label={t("booking.phone")} name="phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} hint={match?.name} />
           <Field label={t("booking.customerName")} name="customer" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
           <div className="flex items-end gap-2">
@@ -213,7 +216,7 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
                 <Field label={m === "QR" ? "LankaQR" : t(`receipt.${m.toLowerCase()}`)} name={`pay-${m}`} inputMode="decimal" value={paying[m]} onChange={(e) => setPaying({ ...paying, [m]: e.target.value })} />
                 <Button variant="ghost" onClick={() => {
                   const others = PAY_METHODS.filter((x) => x !== m).reduce((n, x) => n + (toCents(paying[x]) || 0), 0);
-                  setPaying({ ...paying, [m]: toRupeeInput(BigInt(Math.max(0, totals.due - others))) });
+                  setPaying({ ...paying, [m]: toRupeeInput(BigInt(Math.max(0, toPay - others))) });
                 }}>{t("bill.rest")}</Button>
               </div>
             ))}

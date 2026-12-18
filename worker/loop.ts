@@ -1,3 +1,4 @@
+import { releaseUnpaid } from "@/domain/deposits";
 import { processDue } from "@/domain/messaging";
 import { renewalReminders } from "@/domain/subscriptions";
 
@@ -11,6 +12,7 @@ export function startWorker() {
   state.salondeskWorker = true;
   const tick = async () => {
     try {
+      await releaseUnpaid();
       await processDue();
       if (Date.now() - lastRenewals > 3_600_000) {
         lastRenewals = Date.now();

@@ -8,6 +8,8 @@ import { managedBooking } from "@/domain/public";
 import { colomboDate, timeLabel } from "@/lib/time";
 import { Button } from "@/ui/button";
 import { LanguageSwitcher } from "@/ui/language-switcher";
+import { PayHereForm } from "@/ui/payhere-form";
+import { SlipUpload } from "./deposit";
 import { ManageActions } from "./actions-view";
 
 // The link is a secret: keep it out of search engines and referrer headers.
@@ -40,6 +42,25 @@ export default async function ManagePage({ params, searchParams }: { params: Pro
             ))}
           </ul>
         </section>
+        {b.deposit && b.status !== "CANCELLED" && (
+          <section className="flex flex-col gap-3 rounded-xl border-2 bg-card p-4">
+            <p role="status" className="font-semibold">{t(`deposit.customer.${b.deposit.status}`, { amount: formatLkr(BigInt(b.deposit.amountCents)) })}</p>
+            {b.deposit.expiresAt && ["REQUESTED", "REJECTED"].includes(b.deposit.status) && (
+              <p className="text-sm">{t("deposit.until", { date: colomboDate(new Date(b.deposit.expiresAt)), time: timeLabel(b.deposit.expiresAt) })}</p>
+            )}
+            {b.deposit.payhere && <PayHereForm form={b.deposit.payhere} label={t("deposit.payOnline")} />}
+            {b.deposit.qrImageId && (
+              <figure className="flex flex-col items-center gap-1">
+                {/* The salon's own LankaQR code. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/media/${b.deposit.qrImageId}`} alt={t("deposit.qrAlt")} className="max-w-60" />
+                <figcaption className="text-sm">{t("deposit.qrAlt")}</figcaption>
+              </figure>
+            )}
+            {b.deposit.bankDetails && <p className="whitespace-pre-line text-sm">{b.deposit.bankDetails}</p>}
+            {(b.deposit.bankDetails || b.deposit.qrImageId) && <SlipUpload token={token} hasQr={Boolean(b.deposit.qrImageId)} />}
+          </section>
+        )}
         {b.status !== "CANCELLED" && (
           <div className="grid grid-cols-2 gap-2">
             {b.branch.mapUrl && <Button asChild variant="outline"><a href={b.branch.mapUrl} target="_blank" rel="noreferrer"><MapPin aria-hidden />{t("public.directions")}</a></Button>}

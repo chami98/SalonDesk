@@ -21,6 +21,7 @@ export type SnapItem = {
   priceCents: number; priceFrom: boolean;
 };
 export type SnapBooking = {
+  deposit?: { amountCents: number; status: string; applied: boolean };
   id: string; branchId: string; customerId: string | null; status: BookingStatus; source: BookingSource;
   startsAt: string; endsAt: string; note: string | null; items: SnapItem[];
   /** True until the server has confirmed it. */
@@ -33,7 +34,7 @@ export type SnapBill = {
   id: string; branchId: string; number: string; customerId: string | null; bookingId: string | null; createdAt: string;
   status: "PAID" | "PARTIAL" | "UNPAID" | "VOID";
   lines: (SnapLine & { totalCents: number })[];
-  payments: { method: PayMethod; amountCents: number; date: string }[];
+  payments: { method: PayMethod | "DEPOSIT"; amountCents: number; date: string }[];
   subtotalCents: number; discountCents: number; taxCents: number; taxInclusive: boolean; tipCents: number;
   totalCents: number; paidCents: number; refundedCents: number;
   pending?: boolean;

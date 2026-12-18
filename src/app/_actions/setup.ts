@@ -65,6 +65,7 @@ export async function saveServiceAction(id: string | null, _: State, f: FormData
       bufferMin: text(f, "bufferMin") || "0",
       price: text(f, "price"),
       priceFrom: checked(f, "priceFrom"),
+      deposit: text(f, "deposit") || "0",
     }),
   );
 }

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { db, type Tx } from "@/db";
 import { allow } from "@/db/throttle";
+import { uuidv7 } from "@/lib/uuid";
 import { queueFromTemplate } from "./messaging";
 import { billStatus, billTotals } from "@/lib/bill-math";
 import { toLkMobile } from "@/lib/phone";
@@ -72,6 +73,13 @@ export async function createBill(tx: Tx, actor: Actor, input: z.input<typeof bil
   const number = clash ? `${data.number}-${data.id.slice(-4).toUpperCase()}` : data.number;
   const createdAt = new Date(data.createdAt);
 
+  // A deposit already paid for this booking comes off what is owed.
+  const deposit = booking
+    ? await tx.deposit.findFirst({ where: { bookingId: booking.id, status: "PAID", appliedBillId: null } })
+    : null;
+  const fromDeposit = deposit ? Math.min(Number(deposit.amountCents), totals.due - paid) : 0;
+  const settled = paid + fromDeposit;
+
   await tx.bill.create({
     data: {
       id: data.id,
@@ -83,14 +91,14 @@ export async function createBill(tx: Tx, actor: Actor, input: z.input<typeof bil
       businessDate: day(createdAt),
       createdAt,
       createdBy: actor.ctx.userId,
-      status: billStatus(totals.due, paid),
+      status: billStatus(totals.due, settled),
       subtotalCents: totals.subtotal,
       discountCents: totals.discount,
       taxCents: totals.tax,
       taxInclusive: data.taxInclusive,
       tipCents: totals.tip,
       totalCents: totals.total,
-      paidCents: paid,
+      paidCents: settled,
     },
   });
   await tx.billLine.createMany({
@@ -109,6 +117,12 @@ export async function createBill(tx: Tx, actor: Actor, input: z.input<typeof bil
     })),
   });
   await addPayments(tx, actor, { id: data.id, branchId: data.branchId }, data.payments, createdAt);
+  if (deposit && fromDeposit > 0) {
+    await tx.deposit.update({ where: { id: deposit.id }, data: { appliedBillId: data.id } });
+    await tx.payment.create({
+      data: { id: uuidv7(), tenantId, branchId: data.branchId, billId: data.id, method: "DEPOSIT", amountCents: fromDeposit, businessDate: day(createdAt), createdAt },
+    });
+  }
   if (booking && !["CANCELLED", "NO_SHOW"].includes(booking.status)) {
     await tx.booking.update({ where: { id: booking.id }, data: { status: "DONE" } });
   }
@@ -164,6 +178,8 @@ export async function voidBill(actor: Actor, billId: string, why: string) {
     if (!bill) throw new DomainError("notFound");
     if (bill.status === "VOID" || bill.refundedCents > 0n) throw new DomainError("invalid");
     await tx.bill.update({ where: { id: billId }, data: { status: "VOID", voidReason: text, voidedAt: new Date() } });
+    // The deposit can be used again on the corrected bill.
+    await tx.deposit.updateMany({ where: { appliedBillId: billId }, data: { appliedBillId: null } });
     await audit(tx, actor.ctx, "bill.voided", "Bill", billId, { number: bill.number, reason: text, total: String(bill.totalCents) }, bill.branchId);
   });
 }

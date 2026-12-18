@@ -139,7 +139,9 @@
     "reports": "Reports",
     "audit": "Activity log",
     "subscription": "Plan and data",
-    "holidays": "Holidays and closures"
+    "holidays": "Holidays and closures",
+    "deposits": "Deposits",
+    "depositRules": "Deposit rules"
   },
   "theme": {
     "light": "Light",
@@ -231,7 +233,8 @@
     "moveDown": "Move down",
     "perStylist": "Per stylist",
     "offered": "Does this service",
-    "sameIfEmpty": "Leave empty to use the usual price"
+    "sameIfEmpty": "Leave empty to use the usual price",
+    "deposit": "Deposit for online booking (Rs)"
   },
   "staff": {
     "add": "Add staff member",
@@ -416,7 +419,8 @@
     "bank": "Bank",
     "printFailed": "Could not reach the printer. Check it is on and try again.",
     "smsSent": "SMS is on its way",
-    "smsWaiting": "SMS will be sent when you are back online"
+    "smsWaiting": "SMS will be sent when you are back online",
+    "deposit": "Deposit"
   },
   "cash": {
     "title": "Day-end cash-up",
@@ -482,7 +486,8 @@
     "kind": {
       "booking_confirmation": "Booking confirmation",
       "booking_reminder": "Reminder",
-      "receipt": "Receipt"
+      "receipt": "Receipt",
+      "deposit_received": "Deposit received"
     },
     "log": "Sent messages",
     "noLog": "Nothing sent yet.",
@@ -587,7 +592,12 @@
       "salon_delete_cancelled": "Deletion cancelled",
       "salon_exported": "All data downloaded",
       "customer_exported": "Customer data downloaded",
-      "customer_erased": "Customer erased"
+      "customer_erased": "Customer erased",
+      "deposit_received": "Deposit received",
+      "deposit_rejected": "Deposit slip rejected",
+      "deposit_refunded": "Deposit returned",
+      "deposit_expired": "Booking released, no deposit",
+      "payments_settings_changed": "Payment settings changed"
     }
   },
   "plan": {
@@ -674,5 +684,44 @@
     "nekath": "Nekath times",
     "nekathHint": "Offered for online booking even outside your usual hours.",
     "time": "Time"
+  },
+  "deposit": {
+    "none": "No deposits waiting",
+    "noneBody": "Deposits asked for online bookings appear here.",
+    "status": {
+      "REQUESTED": "Not paid",
+      "SUBMITTED": "Slip to check",
+      "PAID": "Paid",
+      "REJECTED": "Slip rejected",
+      "REFUNDED": "Returned"
+    },
+    "customer": {
+      "REQUESTED": "Pay a deposit of {amount} to keep this time.",
+      "SUBMITTED": "We have your slip for {amount} and will check it.",
+      "PAID": "Deposit of {amount} received.",
+      "REJECTED": "We could not match your payment of {amount}. Please send the slip again.",
+      "REFUNDED": "Deposit of {amount} returned."
+    },
+    "until": "Pay before {date} {time}, or the time is released.",
+    "payOnline": "Pay online (PayHere)",
+    "qrAlt": "Scan with your bank app (LankaQR)",
+    "sendSlip": "Then send a photo of the payment",
+    "received": "Money received",
+    "confirmReceived": "Tap again to confirm",
+    "refunded": "Returned to customer",
+    "confirmRefund": "Tap again if you have paid it back",
+    "perService": "Set each service's deposit in",
+    "rules": "When to ask",
+    "noShows": "Ask after this many missed bookings (0 = never)",
+    "noShowAmount": "Deposit for them (Rs)",
+    "hold": "Hours to hold an unpaid booking (0 = no limit)",
+    "ways": "How customers pay",
+    "bank": "Bank account details",
+    "qr": "Picture of your LankaQR code",
+    "qrSaved": "A code is saved. Choose a file to replace it.",
+    "merchantId": "PayHere merchant ID",
+    "merchantSecret": "PayHere merchant secret",
+    "secretSaved": "Saved. Leave empty to keep it.",
+    "sandbox": "Test mode (PayHere sandbox)"
   }
 }

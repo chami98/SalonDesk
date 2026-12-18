@@ -34,16 +34,23 @@ export function applyOp(s: Snapshot, op: Op): Snapshot {
       if (s.bills.some((b) => b.id === p.id)) return s;
       const saved = p.customer ? saveCustomer(s.customers, p.customer) : null;
       const t = billTotals(p.lines, p.discount, p.taxes, p.taxInclusive, p.tipCents);
-      const paid = p.payments.reduce((n, x) => n + x.amountCents, 0);
+      let paid = p.payments.reduce((n, x) => n + x.amountCents, 0);
+      const held = s.bookings.find((b) => b.id === p.bookingId)?.deposit;
+      const fromDeposit = held?.status === "PAID" && !held.applied ? Math.min(held.amountCents, t.due - paid) : 0;
+      paid += fromDeposit;
       const bill: SnapBill = {
         id: p.id, branchId: p.branchId, number: p.number, createdAt: p.createdAt, customerId: saved?.id ?? null,
         bookingId: p.bookingId ?? null, status: billStatus(t.due, paid),
         lines: p.lines.map((l, i) => ({ ...l, totalCents: t.lineTotals[i]! })),
-        payments: p.payments.map((x) => ({ method: x.method, amountCents: x.amountCents, date: colomboDate(new Date(p.createdAt)) })),
+        payments: [...p.payments, ...(fromDeposit ? [{ method: "DEPOSIT" as const, amountCents: fromDeposit }] : [])].map((x) => ({
+          method: x.method, amountCents: x.amountCents, date: colomboDate(new Date(p.createdAt)),
+        })),
         subtotalCents: t.subtotal, discountCents: t.discount, taxCents: t.tax, taxInclusive: p.taxInclusive, tipCents: t.tip,
         totalCents: t.total, paidCents: paid, refundedCents: 0, pending: true,
       };
-      const bookings = s.bookings.map((b) => (b.id === p.bookingId ? { ...b, status: "DONE" as const } : b));
+      const bookings = s.bookings.map((b) =>
+        b.id === p.bookingId ? { ...b, status: "DONE" as const, deposit: b.deposit && fromDeposit ? { ...b.deposit, applied: true } : b.deposit } : b,
+      );
       return { ...s, customers: saved?.customers ?? s.customers, bills: [bill, ...s.bills], bookings };
     }
     case "bill.payment": {

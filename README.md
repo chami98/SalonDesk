@@ -47,7 +47,8 @@ Settings are in [.env.example](.env.example).
 - No email provider: email sign-in codes only reach the test inbox.
 - Text.lk and Notify.lk are built from their documentation and have not been
   run against live accounts.
-- No online payment gateway; plans can be paid by bank slip.
+- PayHere (deposits and plan payments) is built from its documentation and has
+  not been run against a sandbox or live merchant.
 - Thermal printing has not been tried on a real printer.
 - Sinhala and Tamil wording needs review by native speakers.
 - Plan prices are placeholders; change them at `/admin`.
