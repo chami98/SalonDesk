@@ -78,6 +78,7 @@ export async function exportSalon(actor: Actor) {
       bills: await tx.bill.findMany({ include: { lines: true, payments: true, refunds: true } }),
       cashSessions: await tx.cashSession.findMany(),
       deposits: await tx.deposit.findMany(),
+      supportTickets: await tx.supportTicket.findMany(),
       feedback: await tx.feedback.findMany(),
       queueEntries: await tx.queueEntry.findMany(),
       pointsEntries: await tx.pointsEntry.findMany(),

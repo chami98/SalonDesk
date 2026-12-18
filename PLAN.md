@@ -1,7 +1,7 @@
 # SalonDesk: build plan
 
 "SalonDesk" is a placeholder name. It lives in one file (`src/config/brand.ts`) so it can be changed in one edit.
-Status: approved. Phases 1 and 2 are built, and checkpoints 3a to 3d.
+Status: approved. All checkpoints in phases 1 to 3 are built.
 
 ## 1. Architecture
 

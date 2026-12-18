@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { adminOverview, decidePayment, deleteSalon, savePlan } from "@/domain/admin";
+import { adminOverview, answerTicket, decidePayment, deleteSalon, grantPlan, savePlan } from "@/domain/admin";
 import { DomainError } from "@/domain/errors";
 import { requireAdmin } from "@/domain/session";
 import { text, type State } from "./run";
@@ -22,6 +22,12 @@ export async function decideAction(tenantId: string, paymentId: string, approve:
 }
 export async function deleteSalonAction(tenantId: string) {
   return asAdmin((a) => deleteSalon(a, tenantId));
+}
+export async function grantAction(tenantId: string, _: State, f: FormData) {
+  return asAdmin((a) => grantPlan(a, tenantId, { planId: text(f, "planId"), paidUntil: text(f, "paidUntil"), reason: text(f, "reason") }));
+}
+export async function answerAction(tenantId: string, ticketId: string, _: State, f: FormData) {
+  return asAdmin((a) => answerTicket(a, tenantId, ticketId, text(f, "reply"), f.get("close") === "on"));
 }
 export async function planAction(id: string, _: State, f: FormData) {
   return asAdmin(async () => {

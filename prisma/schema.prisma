@@ -185,6 +185,7 @@ model Tenant {
   salaryRuns      SalaryRun[]
   payrollSettings PayrollSettings?
 
+  supportTickets   SupportTicket[]
   followUpSettings FollowUpSettings?
   feedback         Feedback[]
   queueEntries     QueueEntry[]
@@ -1262,6 +1263,21 @@ model Feedback {
   rating    Int
   comment   String    @default("")
   handledAt DateTime? @db.Timestamptz
+  createdAt DateTime  @default(now()) @db.Timestamptz
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+}
+
+model SupportTicket {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  tenantId  String    @db.Uuid
+  subject   String
+  body      String
+  reply     String?
+  repliedAt DateTime? @db.Timestamptz
+  closedAt  DateTime? @db.Timestamptz
+  createdBy String    @db.Uuid
   createdAt DateTime  @default(now()) @db.Timestamptz
   tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 

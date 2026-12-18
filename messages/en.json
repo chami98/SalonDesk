@@ -150,7 +150,8 @@
     "stock": "Stock",
     "loyalty": "Vouchers, packages and points",
     "queue": "Queue and waiting list",
-    "feedback": "Ratings and follow-ups"
+    "feedback": "Ratings and follow-ups",
+    "support": "Help and support"
   },
   "theme": {
     "light": "Light",
@@ -633,7 +634,8 @@
       "voucher_sold": "Voucher sold",
       "package_sold": "Package sold",
       "sale_voided": "Sale cancelled",
-      "loyalty_changed": "Points rules changed"
+      "loyalty_changed": "Points rules changed",
+      "subscription_granted": "Plan changed by support"
     }
   },
   "plan": {
@@ -702,7 +704,17 @@
     "price": "Price a month (Rs)",
     "branches": "Branches",
     "staff": "Staff",
-    "sms": "SMS a month"
+    "sms": "SMS a month",
+    "search": "Find a salon or phone",
+    "history": "Recent decisions",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "owner": "Owner's phone",
+    "plan": "Plan",
+    "billsMonth": "Bills this month",
+    "bookingsMonth": "Bookings this month",
+    "grant": "Change plan or date",
+    "reason": "Reason"
   },
   "special": {
     "thisDay": "About this day",
@@ -1013,5 +1025,18 @@
     "consentOnly": "Sent only to customers who agreed to offers",
     "birthday": "Send birthday wishes",
     "summary": "Send me a summary each evening"
+  },
+  "support": {
+    "title": "Support requests",
+    "noneOpen": "Nothing open",
+    "reply": "Reply",
+    "close": "Close this request",
+    "ask": "Ask us for help",
+    "subject": "Subject",
+    "message": "What do you need?",
+    "send": "Send",
+    "yours": "Your requests",
+    "open": "Open",
+    "closed": "Closed"
   }
 }

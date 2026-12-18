@@ -3,7 +3,11 @@ import { depositSlipKey } from "./deposits";
 import { photoKey } from "./profile";
 import { db, identityDb, system, type TenantContext } from "@/db";
 import { storage } from "@/providers/storage";
+import { colomboDate } from "@/lib/time";
+import { audit } from "./audit";
+import { entitlements } from "./entitlements";
 import { DomainError } from "./errors";
+import { platformUsage } from "./messaging";
 import { settle, slipKey } from "./subscriptions";
 
 /** Platform staff are named in the environment, never in a salon's data. */
@@ -19,6 +23,8 @@ export async function adminOverview() {
   return {
     salons: await system.salons(),
     payments: await system.pendingPayments(),
+    history: await system.recentPayments(),
+    tickets: await system.tickets(),
     plans: await identityDb.plan.findMany({ orderBy: { sortOrder: "asc" } }),
   };
 }
@@ -61,4 +67,47 @@ export async function deleteSalon(admin: Admin, tenantId: string) {
     return [...photos.map((p) => photoKey(ctx.tenantId, p.id)), ...deposits.map((d) => depositSlipKey(ctx.tenantId, d.id)), ...media.map((m) => `${ctx.tenantId}/${m.id}`), ...slips.map((s) => slipKey(ctx.tenantId, s.id))];
   });
   await Promise.all(files.map((f) => storage.remove(f)));
+}
+
+/** Counts and settings only. Platform staff are not shown a salon's customers or bills. */
+export async function salonDetail(admin: Admin, tenantId: string) {
+  if (!z.uuid().safeParse(tenantId).success) return null;
+  const salon = (await system.salons()).find((s) => s.id === tenantId);
+  if (!salon) return null;
+  const since = new Date(`${colomboDate().slice(0, 7)}-01`);
+  return db.forContext(scope(admin, tenantId), async (tx) => ({
+    salon,
+    current: await entitlements(tx, tenantId),
+    plans: await tx.plan.findMany({ orderBy: { sortOrder: "asc" } }),
+    branches: await tx.branch.count({ where: { active: true } }),
+    staff: await tx.staffProfile.count({ where: { active: true } }),
+    bills: await tx.bill.count({ where: { businessDate: { gte: since }, status: { not: "VOID" } } }),
+    bookings: await tx.booking.count({ where: { createdAt: { gte: since } } }),
+    sms: (await platformUsage(tx, tenantId)),
+  }));
+}
+
+export const grantInput = z.object({ planId: z.string().min(1).max(30), paidUntil: z.iso.date(), reason: z.string().trim().min(3).max(200) });
+
+/** For cash payments, goodwill and fixing mistakes. Written to the salon's own audit log. */
+export async function grantPlan(admin: Admin, tenantId: string, input: z.input<typeof grantInput>) {
+  const data = grantInput.parse(input);
+  const ctx = scope(admin, tenantId);
+  if (!(await identityDb.plan.findUnique({ where: { id: data.planId } }))) throw new DomainError("notFound");
+  await db.forContext(ctx, async (tx) => {
+    const values = { planId: data.planId, paidUntil: new Date(data.paidUntil) };
+    await tx.subscription.upsert({ where: { tenantId: ctx.tenantId }, create: { tenantId: ctx.tenantId, ...values }, update: values });
+    await audit(tx, ctx, "subscription.granted", "Tenant", ctx.tenantId, data);
+  });
+}
+
+export async function answerTicket(admin: Admin, tenantId: string, ticketId: string, reply: string, close: boolean) {
+  const text = z.string().trim().max(2000).parse(reply);
+  await db.forContext(scope(admin, tenantId), async (tx) => {
+    const done = await tx.supportTicket.updateMany({
+      where: { id: z.uuid().parse(ticketId) },
+      data: { ...(text ? { reply: text, repliedAt: new Date() } : {}), ...(close ? { closedAt: new Date() } : {}) },
+    });
+    if (!done.count) throw new DomainError("notFound");
+  });
 }

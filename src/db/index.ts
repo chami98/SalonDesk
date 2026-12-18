@@ -47,6 +47,12 @@ export const system = {
   followUpTenants: (today: string) =>
     prisma.$queryRaw<{ id: string; name: string; slug: string; owner_phone: string | null }[]>`
       SELECT id::text, name, slug, owner_phone FROM follow_up_tenants(${today}::date)`,
+  tickets: () =>
+    prisma.$queryRaw<{ id: string; tenant_id: string; salon: string; subject: string; body: string; reply: string | null; created_at: Date }[]>`
+      SELECT id::text, tenant_id::text, salon, subject, body, reply, created_at FROM admin_tickets()`,
+  recentPayments: () =>
+    prisma.$queryRaw<{ id: string; salon: string; plan: string; months: number; amount: bigint; method: string; status: string; decided_at: Date | null }[]>`
+      SELECT id::text, salon, plan, months, amount, method, status, decided_at FROM admin_recent_payments()`,
   salons: () =>
     prisma.$queryRaw<
       { id: string; name: string; slug: string; created_at: Date; plan: string | null; trial_ends: Date | null; paid_until: Date | null;
