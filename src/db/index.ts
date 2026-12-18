@@ -25,6 +25,10 @@ async function scoped<T>(
 }
 
 export const db = {
+  /** No scope at all: row-level security hides every tenant row. */
+  anonymous<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
+    return scoped({}, work);
+  },
   /** All tenant data access goes through here; Postgres RLS enforces the scope. */
   forContext<T>(ctx: TenantContext, work: (tx: Tx) => Promise<T>): Promise<T> {
     const branchIds = ctx.branchIds === "*" ? "*" : ctx.branchIds.join(",");

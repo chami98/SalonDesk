@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { z } from "zod";
+import { acceptInvite } from "@/domain/invites";
 import { createSalon, createSalonInput } from "@/domain/salon";
 import { requireSignedIn, requireVerified } from "@/domain/session";
 import { confirmTotp, disableTotp, startTotp, verifyTotpForSession } from "@/domain/totp";
@@ -23,7 +24,13 @@ export async function createSalonAction(_: { error: boolean }, form: FormData) {
   const input = createSalonInput.safeParse(Object.fromEntries(form));
   if (!input.success) return { error: true };
   await createSalon(s.user.id, input.data);
-  redirect("/today");
+  redirect("/setup/salon");
+}
+
+export async function acceptInviteAction(staffId: string) {
+  const s = await requireVerified();
+  if (await acceptInvite(s.user.id, z.uuid().parse(staffId))) redirect("/today");
+  redirect("/welcome");
 }
 
 export async function verifyTotpAction(_: { error: boolean }, form: FormData) {

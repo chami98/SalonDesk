@@ -12,6 +12,7 @@ import { email, sms } from "@/providers/messaging";
 
 const OTP_TTL_SECONDS = 300;
 const OTP_ATTEMPTS = 3;
+const FRESH_MS = 24 * 60 * 60 * 1000;
 
 /** What a session may call before it has passed the second (TOTP) step. */
 const ALLOWED_BEFORE_MFA = new Set([
@@ -30,7 +31,7 @@ async function sendPhoneCode(to: string, code: string) {
     expiresAt: new Date(Date.now() + OTP_TTL_SECONDS * 1000),
   };
   await identityDb.phoneOtp.upsert({ where: { phoneNumber: to }, create: { phoneNumber: to, ...data }, update: data });
-  await sms.send(to, `Your sign-in code is ${code}. It expires in 5 minutes.`);
+  await sms.send(to, `Your code is ${code}. It expires in 5 minutes.`);
 }
 
 async function verifyPhoneCode(to: string, code: string): Promise<boolean> {
@@ -71,6 +72,8 @@ export const auth = betterAuth({
       "/phone-number/send-otp": { window: 3600, max: 30 },
       "/sign-in/email-otp": { window: 60, max: 20 },
       "/phone-number/verify": { window: 60, max: 20 },
+      "/email-otp/request-email-change": { window: 3600, max: 10 },
+      "/email-otp/change-email": { window: 60, max: 10 },
     },
   },
   disabledPaths: [
@@ -91,7 +94,7 @@ export const auth = betterAuth({
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
       const body = ctx.body as
-        | { email?: string; phoneNumber?: string; updatePhoneNumber?: boolean; type?: string }
+        | { email?: string; newEmail?: string; phoneNumber?: string; updatePhoneNumber?: boolean; type?: string }
         | undefined;
 
       const session = await getSessionFromCtx(ctx);
@@ -101,13 +104,21 @@ export const auth = betterAuth({
         }
       }
 
+      // Adding a sign-in method can take over an account, so it needs a recent sign-in.
+      const linking = ctx.path.startsWith("/email-otp/") && ctx.path.includes("change") || body?.updatePhoneNumber;
+      if (linking && (!session || Date.now() - new Date(session.session.createdAt).getTime() > FRESH_MS)) {
+        throw new APIError("FORBIDDEN", { message: "Sign in again first", code: "NOT_FRESH" });
+      }
+
       // Per-recipient limit, checked before anything is sent.
       const sending =
         ctx.path === "/email-otp/send-verification-otp"
           ? body?.email?.toLowerCase()
           : ctx.path === "/phone-number/send-otp"
             ? body?.phoneNumber
-            : undefined;
+            : ctx.path === "/email-otp/request-email-change"
+              ? body?.newEmail?.toLowerCase()
+              : undefined;
       if (sending && !(await allow(`otp:${sending}`, 3, 600))) {
         throw new APIError("TOO_MANY_REQUESTS", { message: "Too many codes requested" });
       }
@@ -122,6 +133,7 @@ export const auth = betterAuth({
       expiresIn: OTP_TTL_SECONDS,
       allowedAttempts: OTP_ATTEMPTS,
       storeOTP: "hashed",
+      changeEmail: { enabled: true },
       sendVerificationOTP: async ({ email: to, otp }) => {
         await email.send(to, "Your sign-in code", `Your sign-in code is ${otp}. It expires in 5 minutes.`);
       },

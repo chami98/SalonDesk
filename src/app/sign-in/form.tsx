@@ -67,6 +67,7 @@ export function SignInForm() {
   return (
     <form
       noValidate
+      method="post"
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();

@@ -1,4 +1,5 @@
 import type { Role } from "@/generated/prisma/enums";
+import { DomainError } from "./errors";
 
 const matrix = {
   "today.view": ["OWNER", "MANAGER", "RECEPTIONIST", "STYLIST"],
@@ -7,10 +8,18 @@ const matrix = {
   "customers.view": ["OWNER", "MANAGER", "RECEPTIONIST"],
   "salon.manage": ["OWNER"],
   "branch.manage": ["OWNER", "MANAGER"],
+  "catalog.manage": ["OWNER", "MANAGER"],
+  "staff.manage": ["OWNER", "MANAGER"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof matrix;
 
 export function can(role: Role, permission: Permission): boolean {
   return (matrix[permission] as readonly Role[]).includes(role);
+}
+
+export type Actor = { ctx: import("@/db").TenantContext; role: Role };
+
+export function authorize(actor: { role: Role }, permission: Permission): void {
+  if (!can(actor.role, permission)) throw new DomainError("forbidden");
 }

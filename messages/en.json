@@ -6,7 +6,16 @@
     "errorBody": "Your data is safe. Please try again.",
     "offline": "No internet connection",
     "back": "Back",
-    "language": "Language"
+    "language": "Language",
+    "save": "Save",
+    "saved": "Saved",
+    "cancel": "Cancel",
+    "add": "Add",
+    "remove": "Remove",
+    "confirmRemove": "Tap again to remove",
+    "inactive": "Inactive",
+    "activate": "Activate",
+    "deactivate": "Deactivate"
   },
   "auth": {
     "title": "Sign in",
@@ -33,7 +42,9 @@
     "salonName": "Salon name",
     "branchName": "Branch name or town",
     "create": "Create salon",
-    "invalid": "Fill in all three fields"
+    "invalid": "Fill in all three fields",
+    "invitedTo": "{salon} invited you as {role}",
+    "join": "Join this salon"
   },
   "nav": {
     "today": "Today",
@@ -62,7 +73,13 @@
   },
   "more": {
     "appearance": "Appearance",
-    "security": "Security"
+    "security": "Security",
+    "salon": "Salon details",
+    "branches": "Branches",
+    "services": "Services",
+    "staff": "Staff",
+    "schedule": "My schedule",
+    "qr": "QR code"
   },
   "theme": {
     "light": "Light",
@@ -76,6 +93,132 @@
     "manualKey": "Or type this key",
     "confirm": "Confirm",
     "backupTitle": "Save these backup codes. Each works once and they are shown only now.",
-    "turnOff": "Turn off (enter a code)"
+    "turnOff": "Turn off (enter a code)",
+    "methods": "Sign-in methods",
+    "addPhone": "Add a phone number",
+    "addEmail": "Add an email",
+    "signInAgain": "For safety, sign out and sign in again first",
+    "cannotAdd": "Could not add it. It may belong to another account, or the code is wrong."
+  },
+  "errors": {
+    "forbidden": "You are not allowed to do that",
+    "notFound": "That no longer exists",
+    "invalid": "Check the details and try again",
+    "duplicate": "That is already in use",
+    "tooMany": "Too many tries. Please wait."
+  },
+  "roles": {
+    "OWNER": "Owner",
+    "MANAGER": "Branch manager",
+    "RECEPTIONIST": "Receptionist / cashier",
+    "STYLIST": "Stylist"
+  },
+  "week": {
+    "d0": "Sunday",
+    "d1": "Monday",
+    "d2": "Tuesday",
+    "d3": "Wednesday",
+    "d4": "Thursday",
+    "d5": "Friday",
+    "d6": "Saturday",
+    "from": "From",
+    "to": "To",
+    "branch": "Branch"
+  },
+  "salon": {
+    "phone": "Salon phone"
+  },
+  "branch": {
+    "name": "Branch name",
+    "city": "City",
+    "address": "Address",
+    "phone": "Phone",
+    "mapUrl": "Map link",
+    "add": "Add branch",
+    "details": "Details",
+    "hours": "Opening hours",
+    "confirmDeactivate": "Tap again to close this branch"
+  },
+  "services": {
+    "templates": "Add a ready-made list",
+    "templatesHint": "Prices are examples. Change them to yours.",
+    "template_gents": "Gents",
+    "template_ladies": "Ladies",
+    "template_unisex": "Unisex",
+    "template_bridal": "Bridal",
+    "empty": "No services yet",
+    "add": "Add service",
+    "addCategory": "Add category",
+    "category": "Category",
+    "nameEn": "Name in English",
+    "nameSi": "Name in Sinhala",
+    "nameTa": "Name in Tamil",
+    "price": "Price (Rs)",
+    "priceFrom": "Show as \"from\" this price",
+    "from": "From {price}",
+    "minutes": "{n} min",
+    "duration": "Working time (minutes)",
+    "processing": "Processing time (minutes)",
+    "processingHint": "Stylist is free, e.g. while colour sets",
+    "finish": "Finishing time (minutes)",
+    "buffer": "Cleaning time after (minutes)",
+    "hidden": "Hidden",
+    "hide": "Hide",
+    "show": "Show",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "perStylist": "Per stylist",
+    "offered": "Does this service",
+    "sameIfEmpty": "Leave empty to use the usual price"
+  },
+  "staff": {
+    "add": "Add staff member",
+    "name": "Name",
+    "role": "Access",
+    "jobTitle": "Job title",
+    "titles": "Job titles",
+    "bookable": "Customers can book this person",
+    "branches": "Branches",
+    "contactHint": "Needed only if they will sign in",
+    "invite": "Send invitation to sign in",
+    "inviteAgain": "Send invitation again",
+    "invited": "Invited",
+    "workingDays": "Working days",
+    "leave": "Leave",
+    "addLeave": "Add leave",
+    "note": "Note",
+    "confirmDeactivate": "Tap again to remove their access"
+  },
+  "schedule": {
+    "empty": "No working days set",
+    "emptyBody": "Ask the owner or manager to set them.",
+    "off": "Day off"
+  },
+  "qr": {
+    "hint": "Print it for your counter, or share the link.",
+    "alt": "QR code for {name}",
+    "download": "Download",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "print": "Print"
+  },
+  "public": {
+    "call": "Call",
+    "directions": "Directions"
+  },
+  "setup": {
+    "stepOf": "Step {n} of {total}",
+    "salon": "Salon details",
+    "branch": "Branch address",
+    "hours": "Opening hours",
+    "services": "Services and prices",
+    "staff": "Your team",
+    "qr": "Share your QR code",
+    "next": "Next",
+    "done": "Finish",
+    "later": "Finish later",
+    "checklist": "Setup: {done} of {total} done",
+    "isDone": "Done",
+    "notDone": "Not done"
   }
 }

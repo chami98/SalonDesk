@@ -1,0 +1,13 @@
+import { CalendarClock, Palette, QrCode, Scissors, ShieldCheck, Store, MapPin, UsersRound, type LucideIcon } from "lucide-react";
+import type { Permission } from "@/domain/permissions";
+
+export const moreLinks: { href: string; key: string; icon: LucideIcon; needs?: Permission }[] = [
+  { href: "/more/services", key: "services", icon: Scissors, needs: "catalog.manage" },
+  { href: "/more/staff", key: "staff", icon: UsersRound, needs: "staff.manage" },
+  { href: "/more/schedule", key: "schedule", icon: CalendarClock },
+  { href: "/more/branches", key: "branches", icon: MapPin, needs: "branch.manage" },
+  { href: "/more/salon", key: "salon", icon: Store, needs: "salon.manage" },
+  { href: "/more/qr", key: "qr", icon: QrCode, needs: "branch.manage" },
+  { href: "/more/appearance", key: "appearance", icon: Palette },
+  { href: "/more/security", key: "security", icon: ShieldCheck },
+];

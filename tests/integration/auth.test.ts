@@ -139,3 +139,36 @@ describe("two-step verification", () => {
     expect(await verifyTotpForSession(user.id, session.id, backup)).toBe(false);
   });
 });
+
+describe("adding a sign-in method", () => {
+  it("puts a phone number and an email on one account", async () => {
+    const c = client();
+    const email = newEmail();
+    await signInByEmail(c, email);
+    const id = (await c.call("/get-session")).body.user.id;
+
+    const phoneNumber = newPhone();
+    await c.call("/phone-number/send-otp", { phoneNumber });
+    const res = await c.call("/phone-number/verify", { phoneNumber, code: await lastCode(phoneNumber), updatePhoneNumber: true });
+    expect(res.status).toBe(200);
+
+    const byPhone = client();
+    await byPhone.call("/phone-number/send-otp", { phoneNumber });
+    await byPhone.call("/phone-number/verify", { phoneNumber, code: await lastCode(phoneNumber) });
+    expect((await byPhone.call("/get-session")).body.user.id).toBe(id);
+
+    const added = newEmail();
+    expect((await byPhone.call("/email-otp/request-email-change", { newEmail: added })).status).toBe(200);
+    expect((await byPhone.call("/email-otp/change-email", { newEmail: added, otp: await lastCode(added) })).status).toBe(200);
+    expect((await byPhone.call("/get-session")).body.user.email).toBe(added);
+  });
+
+  it("needs a recent sign-in", async () => {
+    const c = client();
+    await signInByEmail(c, newEmail());
+    const { session } = (await c.call("/get-session")).body;
+    await identityDb.session.update({ where: { id: session.id }, data: { createdAt: new Date(Date.now() - 2 * 86_400_000) } });
+    const res = await c.call("/email-otp/request-email-change", { newEmail: newEmail() });
+    expect(res.status).toBe(403);
+  });
+});
