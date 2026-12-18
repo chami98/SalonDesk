@@ -1,7 +1,7 @@
 # SalonDesk: build plan
 
 "SalonDesk" is a placeholder name. It lives in one file (`src/config/brand.ts`) so it can be changed in one edit.
-Status: approved. Checkpoints 1a to 1e are built.
+Status: approved. Checkpoints 1a to 1f are built.
 
 ## 1. Architecture
 
@@ -15,14 +15,14 @@ Browser (PWA)
         ▼                                     │
 Next.js  ── route handlers / server actions ── domain services ── Prisma ── PostgreSQL
                                                                               ▲
-Worker (pg-boss): reminders, campaigns, SMS delivery, renewals ───────────────┘
+Worker (database outbox): reminders, campaigns, SMS delivery, renewals ───────────────┘
 ```
 
 | Concern | Choice | Reason |
 |---|---|---|
 | Framework | Next.js App Router, TypeScript strict, Tailwind, shadcn/ui | As briefed. Latest stable versions, pinned at scaffold time |
 | Database | PostgreSQL + Prisma, in Docker for development | As briefed |
-| Jobs | pg-boss | Uses Postgres, so there is no Redis to run |
+| Jobs | Message table in Postgres, polled by a small loop | No Redis or queue library; rows are claimed so nothing is sent twice |
 | Auth | Better Auth for email and phone OTP; our own TOTP step | Better Auth asks for TOTP only after password-style sign-ins, so the second step is ours |
 | PWA | Serwist service worker, Dexie for IndexedDB | |
 | Calendar | Own grid with dnd-kit | FullCalendar's per-stylist columns need a paid licence |

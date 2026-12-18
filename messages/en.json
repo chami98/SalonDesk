@@ -132,7 +132,9 @@
     "publicPage": "Public page",
     "bills": "Bills",
     "cashUp": "Day-end cash-up",
-    "billing": "Billing and printers"
+    "billing": "Billing and printers",
+    "marketing": "Marketing SMS",
+    "messaging": "SMS settings"
   },
   "theme": {
     "light": "Light",
@@ -407,7 +409,7 @@
     "card": "Card",
     "bank": "Bank",
     "printFailed": "Could not reach the printer. Check it is on and try again.",
-    "smsSent": "SMS sent",
+    "smsSent": "SMS is on its way",
     "smsWaiting": "SMS will be sent when you are back online"
   },
   "cash": {
@@ -449,5 +451,64 @@
     "wrong": "Wrong PIN",
     "unlock": "Unlock",
     "tooLong": "This device has been offline for more than {days} days. Connect to the internet to continue."
+  },
+  "sms": {
+    "account": "SMS account",
+    "connected": "Connected: {provider}, sender {sender}",
+    "balance": "Balance: Rs {amount}",
+    "noBalance": "See your balance on the provider's website.",
+    "disconnect": "Disconnect",
+    "confirmDisconnect": "Tap again to disconnect",
+    "platform": "Sending through our shared account: {used} of {cap} parts used this month.",
+    "connect": "Connect your own Text.lk or Notify.lk",
+    "testAndSave": "Send test and connect",
+    "provider": "Provider",
+    "senderId": "Sender ID",
+    "apiKey": "API key",
+    "userId": "User ID (Notify.lk only)",
+    "testPhone": "Send the test to",
+    "settings": "Reminders and language",
+    "language": "Language of messages",
+    "reminderHours": "Remind how many hours before (0 = off)",
+    "price": "Price of one SMS part (Rs), for estimates",
+    "templates": "Message wording",
+    "words": "Words you can use",
+    "kind": {
+      "booking_confirmation": "Booking confirmation",
+      "booking_reminder": "Reminder",
+      "receipt": "Receipt"
+    },
+    "log": "Sent messages",
+    "noLog": "Nothing sent yet.",
+    "parts": "{n, plural, one {# part} other {# parts}}",
+    "capReached": "Monthly limit reached",
+    "status": {
+      "QUEUED": "Waiting",
+      "SENDING": "Sending",
+      "SENT": "Sent",
+      "FAILED": "Failed"
+    }
+  },
+  "marketing": {
+    "consentOnly": "Only customers who agreed to offers receive these. Each message carries an opt-out link.",
+    "audience": "Send to",
+    "all": "Everyone who agreed",
+    "recent": "Visited in the last 30 days",
+    "inactive": "Not seen for 60 days or more",
+    "message": "Message",
+    "nameHint": "Write '{'name'}' to include the customer's name.",
+    "preview": "Preview and cost",
+    "size": "{length} characters, {parts} part(s) each",
+    "unicode": "Sinhala, Tamil or emoji make messages shorter per part",
+    "cost": "{people} people · {parts} parts · about {cost}",
+    "overCap": "This is more than your monthly limit on the shared account. Some will not be sent.",
+    "send": "Send to {people}",
+    "queued": "Queued. Marketing is sent between 8am and 8pm."
+  },
+  "optOut": {
+    "title": "Stop offers",
+    "body": "You will no longer get offer messages from this salon. Booking messages still arrive.",
+    "button": "Stop offers",
+    "done": "Done. You will not get more offers."
   }
 }

@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { db, type Tx } from "@/db";
 import { allow } from "@/db/throttle";
+import { queueFromTemplate } from "./messaging";
 import { billStatus, billTotals } from "@/lib/bill-math";
 import { toLkMobile } from "@/lib/phone";
 import { colomboDate } from "@/lib/time";
-import { sms } from "@/providers/messaging";
 import { audit } from "./audit";
 import { customerInput, upsertCustomer } from "./customers";
 import { DomainError } from "./errors";
@@ -232,5 +232,10 @@ export async function smsReceipt(tx: Tx, actor: Actor, input: z.input<typeof rec
   }
   const due = bill.totalCents + bill.tipCents;
   const balance = due - bill.paidCents;
-  await sms.send(to, `${bill.tenant.name}: bill ${bill.number}, total ${formatLkr(due)}${balance > 0n ? `, balance ${formatLkr(balance)}` : ""}. Thank you.`);
+  await queueFromTemplate(tx, actor.ctx.tenantId, "receipt", to, {
+    salon: bill.tenant.name,
+    bill: bill.number,
+    total: formatLkr(due),
+    balance: formatLkr(balance),
+  });
 }

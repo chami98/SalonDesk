@@ -40,6 +40,13 @@ export const db = {
   },
 };
 
+/** Narrow cross-salon reads for the background sender (ids only). */
+export const system = {
+  dueMessages: () => prisma.$queryRaw<{ id: string; tenant_id: string }[]>`SELECT id, tenant_id FROM due_messages()`,
+  reminderTenants: () => prisma.$queryRaw<{ tenant_id: string }[]>`SELECT tenant_id FROM reminder_tenants()`,
+  optOut: (customerId: string) => prisma.$queryRaw<{ name: string | null }[]>`SELECT opt_out(${customerId}::uuid) AS name`,
+};
+
 /** Identity and system tables that hold no tenant data. RLS hides tenant rows here. */
 export const identityDb = {
   user: prisma.user,

@@ -1,4 +1,5 @@
 import { identityDb } from "@/db";
+import { gateway, isFake, type GatewayName } from "./sms-gateways";
 
 export interface SmsProvider {
   send(to: string, body: string): Promise<void>;
@@ -9,17 +10,22 @@ export interface EmailProvider {
 
 function assertFakeAllowed(): void {
   if (process.env.MESSAGING_PROVIDER !== "fake") {
-    throw new Error("Only the fake messaging provider exists so far (checkpoint 1f adds real SMS)");
+    throw new Error("No real email provider is configured yet");
   }
   if (process.env.NODE_ENV === "production" && process.env.ALLOW_FAKE_PROVIDERS !== "true") {
     throw new Error("Fake providers are disabled in production");
   }
 }
 
+/** The platform's own account: sign-in codes, and salons that have not connected one. */
 export const sms: SmsProvider = {
   async send(to, body) {
-    assertFakeAllowed();
-    await identityDb.devMessage.create({ data: { channel: "sms", recipient: to, body } });
+    const name = (isFake() ? "textlk" : process.env.MESSAGING_PROVIDER) as GatewayName;
+    await gateway(name, {
+      apiKey: process.env.PLATFORM_SMS_API_KEY ?? "",
+      userId: process.env.PLATFORM_SMS_USER_ID,
+      senderId: process.env.PLATFORM_SMS_SENDER_ID ?? "",
+    }).send(to, body);
   },
 };
 

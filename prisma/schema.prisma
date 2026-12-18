@@ -159,6 +159,10 @@ model Tenant {
   payments     Payment[]
   refunds      Refund[]
   cashSessions CashSession[]
+
+  messaging MessagingSettings?
+  templates MessageTemplate[]
+  messages  MessageLog[]
 }
 
 model Branch {
@@ -660,4 +664,49 @@ model CashSession {
   tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@unique([branchId, businessDate])
+}
+
+model MessagingSettings {
+  tenantId            String    @id @db.Uuid
+  /// "textlk" or "notifylk"; null means the platform account sends.
+  provider            String?
+  senderId            String?
+  /// AES-GCM sealed JSON. Never sent to the browser.
+  secret              String?
+  connectedAt         DateTime? @db.Timestamptz
+  language            String    @default("en")
+  /// Hours before a booking; 0 turns reminders off.
+  reminderHours       Int       @default(24)
+  centsPerSegment     Int       @default(100)
+  tenant              Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model MessageTemplate {
+  tenantId String @db.Uuid
+  kind     String
+  language String
+  body     String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@id([tenantId, kind, language])
+}
+
+model MessageLog {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  tenantId  String    @db.Uuid
+  kind      String
+  recipient String
+  body      String
+  segments  Int
+  status    String    @default("QUEUED")
+  /// "salon" (their own account) or "platform" (counts against the monthly cap).
+  via       String?
+  error     String?
+  sendAfter DateTime  @default(now()) @db.Timestamptz
+  sentAt    DateTime? @db.Timestamptz
+  createdAt DateTime  @default(now()) @db.Timestamptz
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@index([status, sendAfter])
 }

@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { db, identityDb } from "@/db";
 import { closeDay, refundBill, voidBill } from "@/domain/billing";
 import { applyTemplate } from "@/domain/catalog";
+import { processDue } from "@/domain/messaging";
 import { runOp } from "@/domain/ops";
 import { snapshot } from "@/domain/snapshot";
 import { colomboDate } from "@/lib/time";
@@ -101,6 +102,7 @@ describe("bills", () => {
     await runOp(salon, op);
     const to = "+94713334444";
     await runOp(salon, { opId: uuidv7(), type: "receipt.sms", payload: { billId: op.payload.id, phone: to } });
+    await processDue();
     const sent = await identityDb.devMessage.findFirstOrThrow({ where: { recipient: to }, orderBy: { createdAt: "desc" } });
     expect(sent.body).toContain("Rs 800");
     expect((await snapshot({ ...salon, role: "STYLIST" })).bills).toEqual([]);

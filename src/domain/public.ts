@@ -2,6 +2,7 @@
 // of one salon, found by its address or a secret link, and returns only public fields.
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
+import { deliver, queueFromTemplate } from "./messaging";
 import { db, type TenantContext, type Tx } from "@/db";
 import { allow } from "@/db/throttle";
 import type { ThemeName } from "@/config/themes";
@@ -10,7 +11,6 @@ import { forStaff } from "@/lib/booking-time";
 import { toLkMobile } from "@/lib/phone";
 import { addDays, atMinutes, colomboDate, minutesInto, timeLabel, weekdayOf } from "@/lib/time";
 import { uuidv7 } from "@/lib/uuid";
-import { sms } from "@/providers/messaging";
 import { createBooking, moveBooking, setBookingStatus } from "./bookings";
 import { DomainError } from "./errors";
 import { sendCode, verifyCode } from "./otp";
@@ -177,7 +177,7 @@ export async function confirmBooking(slug: string, input: z.input<typeof confirm
   const token = randomBytes(18).toString("base64url");
   const startsAt = atMinutes(data.date, data.start);
 
-  const summary = await db.forContext(contextFor(id), async (tx) => {
+  const messageId = await db.forContext(contextFor(id), async (tx) => {
     const slot = (await slotsFor(tx, data)).find((s) => s.start === data.start);
     if (!slot) throw new DomainError("clash");
     const existing = await tx.customer.findUnique({ where: { tenantId_phone: { tenantId: id, phone } } });
@@ -193,9 +193,15 @@ export async function confirmBooking(slug: string, input: z.input<typeof confirm
       { source: "ONLINE", tokenHash: tokenHash(token), customerId },
     );
     const tenant = await tx.tenant.findUniqueOrThrow({ where: { id } });
-    return tenant.name;
+    return queueFromTemplate(tx, id, "booking_confirmation", phone, {
+      salon: tenant.name,
+      date: data.date,
+      time: timeLabel(startsAt),
+      link: `${process.env.BETTER_AUTH_URL}/b/${token}`,
+    });
   });
-  await sms.send(phone, `${summary}: booked ${data.date} ${timeLabel(startsAt)}. Change or cancel: ${process.env.BETTER_AUTH_URL}/b/${token}`);
+  // Sent straight away; the background sender picks it up if this fails.
+  await deliver(id, messageId).catch(() => {});
   return token;
 }
 
