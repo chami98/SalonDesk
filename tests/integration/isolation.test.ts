@@ -132,3 +132,13 @@ it("connects as a role that cannot bypass it", async () => {
     FROM pg_roles WHERE rolname = current_user`;
   expect(role).toEqual({ super: false, bypass: false, owns: 0n });
 });
+
+it("ties every id that points at another tenant row to the same salon", async () => {
+  // A foreign key between tenant tables must include tenantId.
+  const loose = await prisma.$queryRaw<{ name: string }[]>`
+    SELECT f.conname::text AS name FROM pg_constraint f
+    JOIN pg_attribute child ON child.attrelid = f.conrelid AND child.attname = 'tenantId'
+    JOIN pg_attribute parent ON parent.attrelid = f.confrelid AND parent.attname = 'tenantId'
+    WHERE f.contype = 'f' AND NOT child.attnum = ANY (f.conkey)`;
+  expect(loose).toEqual([]);
+});

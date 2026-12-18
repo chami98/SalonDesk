@@ -89,7 +89,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
             ))}
           </ul>
           <ActionForm action={usageAction} submit={t("common.save")} resetOnSuccess>
-            <SelectField label={t("booking.services")} name="serviceId" options={d.services.map((s) => ({ value: s.id, label: s.nameEn }))} />
+            <SelectField label={t("common.service")} name="serviceId" options={d.services.map((s) => ({ value: s.id, label: s.nameEn }))} />
             <SelectField label={t("stock.product")} name="productId" options={products} />
             <Field label={t("stock.perService")} name="qty" type="number" min={0} required hint={t("stock.zeroRemoves")} />
           </ActionForm>

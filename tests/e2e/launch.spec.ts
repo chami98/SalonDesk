@@ -13,6 +13,8 @@ async function accessible(page: Page) {
 const SCREENS = [
   "/today", "/calendar", "/bill", "/bills", "/customers", "/more", "/reports", "/marketing", "/cash-up",
   "/more/services", "/more/staff", "/more/billing", "/more/messaging", "/more/subscription", "/more/security", "/privacy",
+  "/money", "/money/rules", "/expenses", "/stock", "/loyalty", "/queue", "/feedback", "/more/support", "/events", "/deposits",
+  "/more/holidays", "/more/packages", "/more/deposits", "/attention",
 ];
 
 test("main screens pass automated accessibility checks, light and dark", async ({ page }) => {

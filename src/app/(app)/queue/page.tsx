@@ -21,7 +21,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
     <>
       <Field label={t("booking.customerName")} name="name" required maxLength={60} />
       <Field label={t("booking.phone")} name="phone" inputMode="tel" maxLength={20} />
-      <SelectField label={t("booking.services")} name="serviceId" options={[{ value: "", label: "—" }, ...d.services.map((s) => ({ value: s.id, label: s.nameEn }))]} />
+      <SelectField label={t("common.service")} name="serviceId" options={[{ value: "", label: "—" }, ...d.services.map((s) => ({ value: s.id, label: s.nameEn }))]} />
       <SelectField label={t("queue.stylist")} name="staffId" options={[{ value: "", label: t("queue.anyone") }, ...d.staff.map((s) => ({ value: s.id, label: s.name }))]} />
     </>
   );

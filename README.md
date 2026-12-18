@@ -52,3 +52,11 @@ Settings are in [.env.example](.env.example).
 - Thermal printing has not been tried on a real printer.
 - Sinhala and Tamil wording needs review by native speakers.
 - Plan prices are placeholders; change them at `/admin`.
+- WhatsApp messages are built from Meta's documentation and have not been sent
+  through a live business account. Each message type needs an approved template.
+- The 2027 holiday list comes from unofficial sources. Check it against the
+  gazette.
+- EPF and ETF rates, event terms and the privacy wording need review by an
+  accountant and a lawyer.
+- Accessibility is checked automatically only; no screen reader testing yet.
+- Touch drag on the calendar has not been tried on a real phone.

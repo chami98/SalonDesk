@@ -18,7 +18,8 @@
     "deactivate": "Deactivate",
     "close": "Close",
     "undo": "Undo",
-    "needFirstLoad": "Connect once to load your salon on this device."
+    "needFirstLoad": "Connect once to load your salon on this device.",
+    "service": "Service"
   },
   "auth": {
     "title": "Sign in",

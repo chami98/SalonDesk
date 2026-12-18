@@ -96,12 +96,12 @@ model PhoneOtp {
 }
 
 model UserTotp {
-  userId       String       @id @db.Uuid
+  userId       String    @id @db.Uuid
   secretEnc    String
-  confirmedAt  DateTime?    @db.Timestamptz
+  confirmedAt  DateTime? @db.Timestamptz
   lastUsedStep Int?
   backupHashes String[]
-  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 /// Fake SMS/email provider writes here (development and tests only).
@@ -164,12 +164,12 @@ model Tenant {
   templates MessageTemplate[]
   messages  MessageLog[]
 
-  deleteRequestedAt DateTime?    @db.Timestamptz
+  deleteRequestedAt DateTime?     @db.Timestamptz
   subscription      Subscription?
   subPayments       SubPayment[]
 
-  holidays   Holiday[]
-  closures   Closure[]
+  holidays    Holiday[]
+  closures    Closure[]
   nekathTimes AuspiciousTime[]
 
   packages      EventPackage[]
@@ -195,11 +195,11 @@ model Tenant {
   packagePlans     PackagePlan[]
   customerPackages CustomerPackage[]
   prepaidSales     PrepaidSale[]
-  colourFormulas ColourFormula[]
-  customerPhotos CustomerPhoto[]
-  suppliers    Supplier[]
-  stockMoves   StockMove[]
-  serviceUsage ServiceUsage[]
+  colourFormulas   ColourFormula[]
+  customerPhotos   CustomerPhoto[]
+  suppliers        Supplier[]
+  stockMoves       StockMove[]
+  serviceUsage     ServiceUsage[]
 
   paymentSettings PaymentSettings?
   deposits        Deposit[]
@@ -218,12 +218,19 @@ model Branch {
   updatedAt DateTime @updatedAt @db.Timestamptz
   tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  members MembershipBranch[]
+  members  MembershipBranch[]
   hours    BranchHours[]
   staff    StaffBranch[]
   bookings Booking[]
   printers Printer[]
   bills    Bill[]
+
+  ref_Expense_branchId     Expense[]     @relation("Expense_branchId")
+  ref_PettyTopUp_branchId  PettyTopUp[]  @relation("PettyTopUp_branchId")
+  ref_PrepaidSale_branchId PrepaidSale[] @relation("PrepaidSale_branchId")
+  ref_StockMove_branchId   StockMove[]   @relation("StockMove_branchId")
+  ref_QueueEntry_branchId  QueueEntry[]  @relation("QueueEntry_branchId")
+  ref_Feedback_branchId    Feedback[]    @relation("Feedback_branchId")
 
   @@unique([tenantId, id])
 }
@@ -319,6 +326,11 @@ model StaffProfile {
   items    BookingItem[]
   segments BusySegment[]
 
+  ref_StaffPay_staffId       StaffPay?        @relation("StaffPay_staffId")
+  ref_Advance_staffId        Advance[]        @relation("Advance_staffId")
+  ref_CommissionRule_staffId CommissionRule[] @relation("CommissionRule_staffId")
+  ref_QueueEntry_staffId     QueueEntry[]     @relation("QueueEntry_staffId")
+
   @@unique([tenantId, id])
   @@unique([tenantId, phone])
   @@unique([tenantId, email])
@@ -334,6 +346,7 @@ model StaffBranch {
   days     WorkingDay[]
 
   @@id([staffId, branchId])
+  @@unique([tenantId, staffId, branchId])
 }
 
 /// At most one shift per weekday, at one branch.
@@ -344,7 +357,7 @@ model WorkingDay {
   weekday    Int
   startMin   Int
   endMin     Int
-  assignment StaffBranch @relation(fields: [staffId, branchId], references: [staffId, branchId], onDelete: Cascade)
+  assignment StaffBranch @relation(fields: [tenantId, staffId, branchId], references: [tenantId, staffId, branchId], onDelete: Cascade)
 
   @@id([staffId, weekday])
 }
@@ -387,13 +400,18 @@ model Service {
   bufferMin     Int             @default(0)
   priceCents    BigInt
   priceFrom     Boolean         @default(false)
-  depositCents BigInt @default(0)
+  depositCents  BigInt          @default(0)
   hidden        Boolean         @default(false)
   sortOrder     Int
   tenant        Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   category      ServiceCategory @relation(fields: [tenantId, categoryId], references: [tenantId, id], onDelete: Cascade)
   staff         StaffService[]
   items         BookingItem[]
+
+  ref_ServiceUsage_serviceId    ServiceUsage[]    @relation("ServiceUsage_serviceId")
+  ref_PackagePlan_serviceId     PackagePlan[]     @relation("PackagePlan_serviceId")
+  ref_CustomerPackage_serviceId CustomerPackage[] @relation("CustomerPackage_serviceId")
+  ref_QueueEntry_serviceId      QueueEntry[]      @relation("QueueEntry_serviceId")
 
   @@unique([tenantId, id])
 }
@@ -414,34 +432,37 @@ model StaffService {
 }
 
 model Customer {
-  id            String    @id @default(uuid(7)) @db.Uuid
-  tenantId      String    @db.Uuid
-  name          String    @default("")
-  phone         String?
-  notes         String?
+  id             String            @id @default(uuid(7)) @db.Uuid
+  tenantId       String            @db.Uuid
+  name           String            @default("")
+  phone          String?
+  notes          String?
   /// Marketing needs explicit consent (PDPA); when and how it was given.
-  consentAt     DateTime? @db.Timestamptz
-  consentSource String?
-  optedOutAt    DateTime? @db.Timestamptz
-  erasedAt      DateTime? @db.Timestamptz
-  preferences   String?
+  consentAt      DateTime?         @db.Timestamptz
+  consentSource  String?
+  optedOutAt     DateTime?         @db.Timestamptz
+  erasedAt       DateTime?         @db.Timestamptz
+  preferences    String?
   /// Shown to anyone serving this person.
-  allergies     String?
+  allergies      String?
   /// Photos are only kept while this is set (PDPA).
-  photoConsentAt DateTime? @db.Timestamptz
-  formulas      ColourFormula[]
-  photos        CustomerPhoto[]
-  referredById  String?          @db.Uuid
+  photoConsentAt DateTime?         @db.Timestamptz
+  formulas       ColourFormula[]
+  photos         CustomerPhoto[]
+  referredById   String?           @db.Uuid
   /// "MM-DD"; the year is not needed, so it is not kept.
-  birthday      String?
+  birthday       String?
   /// Set when a rebooking or birthday text was last queued.
-  nudgedOn      DateTime?        @db.Date
-  points        PointsEntry[]
-  packages      CustomerPackage[]
-  createdAt     DateTime  @default(now()) @db.Timestamptz
-  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  bookings      Booking[]
-  bills         Bill[]
+  nudgedOn       DateTime?         @db.Date
+  points         PointsEntry[]
+  packages       CustomerPackage[]
+  createdAt      DateTime          @default(now()) @db.Timestamptz
+  tenant         Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  bookings       Booking[]
+  bills          Bill[]
+
+  referredByRef             Customer?  @relation("Customer_referredById", fields: [tenantId, referredById], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  ref_Customer_referredById Customer[] @relation("Customer_referredById")
 
   @@unique([tenantId, id])
   @@unique([tenantId, phone])
@@ -568,17 +589,22 @@ model MediaAsset {
 }
 
 model Product {
-  id         String  @id @default(uuid(7)) @db.Uuid
-  tenantId   String  @db.Uuid
-  name       String
-  priceCents BigInt
-  hidden     Boolean @default(false)
+  id                         String         @id @default(uuid(7)) @db.Uuid
+  tenantId                   String         @db.Uuid
+  name                       String
+  priceCents                 BigInt
+  hidden                     Boolean        @default(false)
   /// "retail" is sold; "backbar" is used up doing services.
-  kind       String  @default("retail")
-  unit       String  @default("item")
-  lowAt      Int     @default(0)
-  supplierId String? @db.Uuid
-  tenant     Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  kind                       String         @default("retail")
+  unit                       String         @default("item")
+  lowAt                      Int            @default(0)
+  supplierId                 String?        @db.Uuid
+  tenant                     Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  supplierRef                Supplier?      @relation("Product_supplierId", fields: [tenantId, supplierId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  ref_StockMove_productId    StockMove[]    @relation("StockMove_productId")
+  ref_ServiceUsage_productId ServiceUsage[] @relation("ServiceUsage_productId")
+
+  @@unique([tenantId, id])
 }
 
 /// Rates are settings, never constants. 1800 basis points = 18%.
@@ -661,6 +687,10 @@ model Bill {
   payments Payment[]
   refunds  Refund[]
 
+  ref_StockMove_billId   StockMove[]   @relation("StockMove_billId")
+  ref_PointsEntry_billId PointsEntry[] @relation("PointsEntry_billId")
+  ref_Feedback_billId    Feedback?     @relation("Feedback_billId")
+
   @@unique([tenantId, id])
   @@unique([tenantId, number])
   @@index([branchId, businessDate])
@@ -691,7 +721,7 @@ model Payment {
   branchId     String    @db.Uuid
   billId       String    @db.Uuid
   method       PayMethod
-  refId       String?  @db.Uuid
+  refId        String?   @db.Uuid
   amountCents  BigInt
   businessDate DateTime  @db.Date
   createdAt    DateTime  @db.Timestamptz
@@ -734,23 +764,23 @@ model CashSession {
 }
 
 model MessagingSettings {
-  tenantId            String    @id @db.Uuid
+  tenantId        String    @id @db.Uuid
   /// "textlk" or "notifylk"; null means the platform account sends.
-  provider            String?
-  senderId            String?
+  provider        String?
+  senderId        String?
   /// AES-GCM sealed JSON. Never sent to the browser.
-  secret              String?
-  connectedAt         DateTime? @db.Timestamptz
-  language            String    @default("en")
+  secret          String?
+  connectedAt     DateTime? @db.Timestamptz
+  language        String    @default("en")
   /// Hours before a booking; 0 turns reminders off.
-  reminderHours       Int       @default(24)
-  centsPerSegment     Int       @default(100)
-  waPhoneNumberId     String?
+  reminderHours   Int       @default(24)
+  centsPerSegment Int       @default(100)
+  waPhoneNumberId String?
   /// AES-GCM sealed access token.
-  waSecret            String?
+  waSecret        String?
   /// Name of the approved WhatsApp template for each message kind.
-  waTemplates         Json?
-  tenant              Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  waTemplates     Json?
+  tenant          Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 }
 
 model MessageTemplate {
@@ -799,13 +829,13 @@ model Plan {
 }
 
 model Subscription {
-  tenantId     String    @id @db.Uuid
-  planId       String
-  trialEndsAt  DateTime? @db.Date
-  paidUntil    DateTime? @db.Date
+  tenantId    String    @id @db.Uuid
+  planId      String
+  trialEndsAt DateTime? @db.Date
+  paidUntil   DateTime? @db.Date
   /// The expiry date the salon has already been reminded about.
-  remindedFor  DateTime? @db.Date
-  tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  remindedFor DateTime? @db.Date
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 }
 
 model SubPayment {
@@ -931,22 +961,22 @@ model EventPackage {
 
 /// A wedding or other occasion: several people, several staff, paid in stages.
 model Event {
-  id            String      @id @default(uuid(7)) @db.Uuid
-  tenantId      String      @db.Uuid
-  branchId      String      @db.Uuid
-  customerId    String      @db.Uuid
+  id            String         @id @default(uuid(7)) @db.Uuid
+  tenantId      String         @db.Uuid
+  branchId      String         @db.Uuid
+  customerId    String         @db.Uuid
   kind          EventKind
-  status        EventStatus @default(QUOTE)
-  date          DateTime    @db.Date
-  venue         String      @default("")
-  travelCents   BigInt      @default(0)
+  status        EventStatus    @default(QUOTE)
+  date          DateTime       @db.Date
+  venue         String         @default("")
+  travelCents   BigInt         @default(0)
   /// Time kept free on each side of work done at the venue.
-  travelMin     Int         @default(0)
-  discountCents BigInt      @default(0)
-  terms         String      @default("")
-  notes         String      @default("")
-  createdAt     DateTime    @default(now()) @db.Timestamptz
-  tenant        Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  travelMin     Int            @default(0)
+  discountCents BigInt         @default(0)
+  terms         String         @default("")
+  notes         String         @default("")
+  createdAt     DateTime       @default(now()) @db.Timestamptz
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   lines         EventLine[]
   payments      EventPayment[]
 
@@ -989,44 +1019,49 @@ model EventPayment {
 
 /// The most specific rule wins: this person and item, then the item, then the person, then everyone.
 model CommissionRule {
-  id          String  @id @default(uuid(7)) @db.Uuid
-  tenantId    String  @db.Uuid
+  id          String        @id @default(uuid(7)) @db.Uuid
+  tenantId    String        @db.Uuid
   /// "service" or "product".
   kind        String
-  staffId     String? @db.Uuid
-  refId       String? @db.Uuid
+  staffId     String?       @db.Uuid
+  refId       String?       @db.Uuid
   /// Set for a tier: applies from this much service sales in the month.
   fromCents   BigInt?
   basisPoints Int
-  tenant      Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant      Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  staffRef    StaffProfile? @relation("CommissionRule_staffId", fields: [tenantId, staffId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model StaffPay {
-  staffId        String  @id @db.Uuid
-  tenantId       String  @db.Uuid
-  basicCents     BigInt  @default(0)
-  allowanceCents BigInt  @default(0)
-  epf            Boolean @default(true)
-  tenant         Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  staffId        String       @id @db.Uuid
+  tenantId       String       @db.Uuid
+  basicCents     BigInt       @default(0)
+  allowanceCents BigInt       @default(0)
+  epf            Boolean      @default(true)
+  tenant         Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  staffRef       StaffProfile @relation("StaffPay_staffId", fields: [tenantId, staffId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, staffId])
 }
 
 model PayrollSettings {
-  tenantId            String  @id @db.Uuid
-  epfEmployeeBp       Int     @default(800)
-  epfEmployerBp       Int     @default(1200)
-  etfEmployerBp       Int     @default(300)
-  epfOnCommission     Boolean @default(false)
-  tenant              Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId        String  @id @db.Uuid
+  epfEmployeeBp   Int     @default(800)
+  epfEmployerBp   Int     @default(1200)
+  etfEmployerBp   Int     @default(300)
+  epfOnCommission Boolean @default(false)
+  tenant          Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 }
 
 model Advance {
-  id          String   @id @default(uuid(7)) @db.Uuid
-  tenantId    String   @db.Uuid
-  staffId     String   @db.Uuid
-  date        DateTime @db.Date
+  id          String       @id @default(uuid(7)) @db.Uuid
+  tenantId    String       @db.Uuid
+  staffId     String       @db.Uuid
+  date        DateTime     @db.Date
   amountCents BigInt
-  note        String   @default("")
-  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  note        String       @default("")
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  staffRef    StaffProfile @relation("Advance_staffId", fields: [tenantId, staffId], references: [tenantId, id], onDelete: Cascade)
 }
 
 model Expense {
@@ -1042,6 +1077,8 @@ model Expense {
   createdBy   String   @db.Uuid
   tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
+  branchRef Branch @relation("Expense_branchId", fields: [tenantId, branchId], references: [tenantId, id], onDelete: Cascade)
+
   @@index([branchId, date])
 }
 
@@ -1053,6 +1090,7 @@ model PettyTopUp {
   amountCents BigInt
   fromDrawer  Boolean  @default(false)
   tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  branchRef   Branch   @relation("PettyTopUp_branchId", fields: [tenantId, branchId], references: [tenantId, id], onDelete: Cascade)
 }
 
 /// A month's salary sheet as it was when finalised.
@@ -1067,11 +1105,14 @@ model SalaryRun {
 }
 
 model Supplier {
-  id       String @id @default(uuid(7)) @db.Uuid
-  tenantId String @db.Uuid
-  name     String
-  phone    String @default("")
-  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  id                     String    @id @default(uuid(7)) @db.Uuid
+  tenantId               String    @db.Uuid
+  name                   String
+  phone                  String    @default("")
+  tenant                 Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  ref_Product_supplierId Product[] @relation("Product_supplierId")
+
+  @@unique([tenantId, id])
 }
 
 /// Stock on hand is the sum of these; history is never edited.
@@ -1088,6 +1129,10 @@ model StockMove {
   createdAt DateTime  @default(now()) @db.Timestamptz
   tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
+  branchRef  Branch  @relation("StockMove_branchId", fields: [tenantId, branchId], references: [tenantId, id], onDelete: Cascade)
+  productRef Product @relation("StockMove_productId", fields: [tenantId, productId], references: [tenantId, id], onDelete: Cascade)
+  billRef    Bill?   @relation("StockMove_billId", fields: [tenantId, billId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+
   @@index([productId, branchId])
   @@index([billId])
 }
@@ -1098,6 +1143,9 @@ model ServiceUsage {
   tenantId  String @db.Uuid
   qty       Int
   tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  serviceRef Service @relation("ServiceUsage_serviceId", fields: [tenantId, serviceId], references: [tenantId, id], onDelete: Cascade)
+  productRef Product @relation("ServiceUsage_productId", fields: [tenantId, productId], references: [tenantId, id], onDelete: Cascade)
 
   @@id([serviceId, productId])
 }
@@ -1151,6 +1199,8 @@ model PointsEntry {
   tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   customer   Customer @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: Cascade)
 
+  billRef Bill? @relation("PointsEntry_billId", fields: [tenantId, billId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+
   @@index([customerId])
   @@index([billId])
 }
@@ -1172,17 +1222,18 @@ model Voucher {
 
 /// A "package" is a number of visits for one service; a "membership" is a discount for a period.
 model PackagePlan {
-  id         String  @id @default(uuid(7)) @db.Uuid
-  tenantId   String  @db.Uuid
+  id         String   @id @default(uuid(7)) @db.Uuid
+  tenantId   String   @db.Uuid
   name       String
   kind       String
-  serviceId  String? @db.Uuid
-  uses       Int     @default(0)
-  discountBp Int     @default(0)
+  serviceId  String?  @db.Uuid
+  uses       Int      @default(0)
+  discountBp Int      @default(0)
   priceCents BigInt
   validDays  Int
-  hidden     Boolean @default(false)
-  tenant     Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  hidden     Boolean  @default(false)
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  serviceRef Service? @relation("PackagePlan_serviceId", fields: [tenantId, serviceId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model CustomerPackage {
@@ -1198,6 +1249,8 @@ model CustomerPackage {
   voidedAt   DateTime? @db.Timestamptz
   tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   customer   Customer  @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: Cascade)
+
+  serviceRef Service? @relation("CustomerPackage_serviceId", fields: [tenantId, serviceId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([customerId])
 }
@@ -1219,6 +1272,8 @@ model PrepaidSale {
   createdAt   DateTime  @default(now()) @db.Timestamptz
   tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
+  branchRef Branch @relation("PrepaidSale_branchId", fields: [tenantId, branchId], references: [tenantId, id], onDelete: Cascade)
+
   @@index([branchId, paidDate])
 }
 
@@ -1239,6 +1294,10 @@ model QueueEntry {
   createdAt DateTime  @default(now()) @db.Timestamptz
   calledAt  DateTime? @db.Timestamptz
   tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  branchRef  Branch        @relation("QueueEntry_branchId", fields: [tenantId, branchId], references: [tenantId, id], onDelete: Cascade)
+  serviceRef Service?      @relation("QueueEntry_serviceId", fields: [tenantId, serviceId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
+  staffRef   StaffProfile? @relation("QueueEntry_staffId", fields: [tenantId, staffId], references: [tenantId, id], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([branchId, kind, date, number])
 }
@@ -1266,6 +1325,10 @@ model Feedback {
   createdAt DateTime  @default(now()) @db.Timestamptz
   tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
+  billRef   Bill   @relation("Feedback_billId", fields: [tenantId, billId], references: [tenantId, id], onDelete: Cascade)
+  branchRef Branch @relation("Feedback_branchId", fields: [tenantId, branchId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, billId])
   @@index([tenantId, createdAt])
 }
 
