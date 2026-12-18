@@ -185,6 +185,7 @@ model Tenant {
   salaryRuns      SalaryRun[]
   payrollSettings PayrollSettings?
 
+  queueEntries     QueueEntry[]
   loyaltySettings  LoyaltySettings?
   pointsEntries    PointsEntry[]
   vouchers         Voucher[]
@@ -1212,4 +1213,25 @@ model PrepaidSale {
   tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@index([branchId, paidDate])
+}
+
+/// Walk-ins waiting today ("queue") and people wanting a slot on a day ("waiting").
+model QueueEntry {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  tenantId  String    @db.Uuid
+  branchId  String    @db.Uuid
+  kind      String
+  date      DateTime  @db.Date
+  /// Token number for the day, shown on the TV.
+  number    Int
+  name      String
+  phone     String?
+  serviceId String?   @db.Uuid
+  staffId   String?   @db.Uuid
+  status    String    @default("waiting")
+  createdAt DateTime  @default(now()) @db.Timestamptz
+  calledAt  DateTime? @db.Timestamptz
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, kind, date, number])
 }

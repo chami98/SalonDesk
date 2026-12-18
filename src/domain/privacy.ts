@@ -38,6 +38,7 @@ export async function eraseCustomer(actor: Actor, customerId: string) {
     const customer = await tx.customer.findUnique({ where: { id } });
     if (!customer) throw new DomainError("notFound");
     if (customer.phone) {
+      await tx.queueEntry.updateMany({ where: { phone: customer.phone }, data: { name: "-", phone: null } });
       await tx.messageLog.updateMany({ where: { recipient: customer.phone, status: "QUEUED" }, data: { status: "FAILED", error: "erased" } });
       await tx.messageLog.updateMany({ where: { recipient: customer.phone }, data: { recipient: "erased", body: "" } });
     }
@@ -75,6 +76,7 @@ export async function exportSalon(actor: Actor) {
       bills: await tx.bill.findMany({ include: { lines: true, payments: true, refunds: true } }),
       cashSessions: await tx.cashSession.findMany(),
       deposits: await tx.deposit.findMany(),
+      queueEntries: await tx.queueEntry.findMany(),
       pointsEntries: await tx.pointsEntry.findMany(),
       vouchers: await tx.voucher.findMany(),
       packagePlans: await tx.packagePlan.findMany(),

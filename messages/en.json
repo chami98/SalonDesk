@@ -148,7 +148,8 @@
     "money": "Salaries and profit",
     "expenses": "Expenses and petty cash",
     "stock": "Stock",
-    "loyalty": "Vouchers, packages and points"
+    "loyalty": "Vouchers, packages and points",
+    "queue": "Queue and waiting list"
   },
   "theme": {
     "light": "Light",
@@ -963,5 +964,26 @@
     "pointValue": "One point is worth (Rs)",
     "referralPoints": "Points for referring a friend",
     "referredBy": "Referred by"
+  },
+  "queue": {
+    "now": "Walk-in queue today",
+    "empty": "Nobody is waiting",
+    "emptyBody": "Add walk-ins below to give them a number.",
+    "stylist": "Stylist",
+    "anyone": "Anyone",
+    "add": "Add to queue",
+    "call": "Call",
+    "serving": "Now serving",
+    "next": "Next",
+    "done": "Done",
+    "back": "Back to waiting",
+    "left": "Left",
+    "undo": "Undo",
+    "finished": "Finished today ({n})",
+    "tv": "Open TV display",
+    "waitingList": "Waiting list",
+    "waitingHelp": "People who want a time on a full day. Contact them when one opens.",
+    "addWaiting": "Add to waiting list",
+    "booked": "Booked"
   }
 }

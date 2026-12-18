@@ -18,6 +18,7 @@ const matrix = {
   "customers.erase": ["OWNER"],
   "money.manage": ["OWNER"],
   "expenses.add": ["OWNER", "MANAGER"],
+  "queue.manage": ["OWNER", "MANAGER", "RECEPTIONIST"],
   "events.manage": ["OWNER", "MANAGER", "RECEPTIONIST"],
 } as const satisfies Record<string, readonly Role[]>;
 
