@@ -185,6 +185,10 @@ model Tenant {
   salaryRuns      SalaryRun[]
   payrollSettings PayrollSettings?
 
+  suppliers    Supplier[]
+  stockMoves   StockMove[]
+  serviceUsage ServiceUsage[]
+
   paymentSettings PaymentSettings?
   deposits        Deposit[]
 }
@@ -543,6 +547,11 @@ model Product {
   name       String
   priceCents BigInt
   hidden     Boolean @default(false)
+  /// "retail" is sold; "backbar" is used up doing services.
+  kind       String  @default("retail")
+  unit       String  @default("item")
+  lowAt      Int     @default(0)
+  supplierId String? @db.Uuid
   tenant     Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 }
 
@@ -1025,4 +1034,40 @@ model SalaryRun {
   tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@id([tenantId, month])
+}
+
+model Supplier {
+  id       String @id @default(uuid(7)) @db.Uuid
+  tenantId String @db.Uuid
+  name     String
+  phone    String @default("")
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+/// Stock on hand is the sum of these; history is never edited.
+model StockMove {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  tenantId  String    @db.Uuid
+  branchId  String    @db.Uuid
+  productId String    @db.Uuid
+  qty       Int
+  /// purchase, sale, use or adjust.
+  reason    String
+  expiresOn DateTime? @db.Date
+  billId    String?   @db.Uuid
+  createdAt DateTime  @default(now()) @db.Timestamptz
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([productId, branchId])
+  @@index([billId])
+}
+
+model ServiceUsage {
+  serviceId String @db.Uuid
+  productId String @db.Uuid
+  tenantId  String @db.Uuid
+  qty       Int
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@id([serviceId, productId])
 }

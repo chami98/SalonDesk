@@ -1,6 +1,7 @@
 import { db } from "@/db";
 import type { Snapshot } from "@/offline/types";
 import { addDays, atMinutes, colomboDate } from "@/lib/time";
+import { alertCount } from "./stock";
 import { deviceCode } from "./devices";
 import { eventNotes } from "./events";
 import { dayNotes } from "./special-days";
@@ -37,7 +38,7 @@ export async function snapshot(actor: Actor, range?: { from: string; to: string 
           take: 500,
         })
       : [];
-    const products = await tx.product.findMany({ where: { hidden: false }, orderBy: { name: "asc" } });
+    const products = await tx.product.findMany({ where: { hidden: false, kind: "retail" }, orderBy: { name: "asc" } });
     const taxes = await tx.taxRate.findMany({ where: { active: true }, orderBy: { name: "asc" } });
     const printers = await tx.printer.findMany();
     const notes = [
@@ -45,6 +46,9 @@ export async function snapshot(actor: Actor, range?: { from: string; to: string 
       ...(await eventNotes(tx, addDays(today, -30), addDays(today, 120))),
     ];
     const deposits = await tx.deposit.findMany({ where: { bookingId: { in: bookings.map((b) => b.id) } } });
+    const stockAlerts = can(actor.role, "catalog.manage")
+      ? await alertCount(tx, (await tx.branch.findMany({ where: { active: true }, select: { id: true } })).map((b) => b.id))
+      : 0;
     const code = deviceId ? await deviceCode(tx, actor.ctx.tenantId, deviceId) : "";
     // A stylist gets only the names on their branches' bookings, never the list or numbers.
     const customers = await tx.customer.findMany({
@@ -63,6 +67,7 @@ export async function snapshot(actor: Actor, range?: { from: string; to: string 
         phone: tenant.phone, taxInclusive: tenant.taxInclusive, receiptFooter: tenant.receiptFooter,
       },
       dayNotes: notes,
+      stockAlerts,
       deviceCode: code,
       products: products.map((p) => ({ id: p.id, name: p.name, priceCents: Number(p.priceCents) })),
       taxes: taxes.map((x) => ({ name: x.name, basisPoints: x.basisPoints })),

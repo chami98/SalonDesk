@@ -67,7 +67,8 @@
     "appointments": "Today's appointments",
     "publicLink": "Your public page",
     "open": "Open",
-    "takings": "Taken today"
+    "takings": "Taken today",
+    "stockAlerts": "{n, plural, one {# product needs attention} other {# products need attention}}"
   },
   "calendar": {
     "emptyTitle": "The calendar is not ready yet"
@@ -145,7 +146,8 @@
     "events": "Weddings and events",
     "packages": "Event packages",
     "money": "Salaries and profit",
-    "expenses": "Expenses and petty cash"
+    "expenses": "Expenses and petty cash",
+    "stock": "Stock"
   },
   "theme": {
     "light": "Light",
@@ -612,7 +614,9 @@
       "salary_rates_changed": "EPF/ETF rates changed",
       "commission_changed": "Commission changed",
       "expense_added": "Expense added",
-      "expense_removed": "Expense removed"
+      "expense_removed": "Expense removed",
+      "stock_adjusted": "Stock corrected",
+      "product_price_changed": "Product price changed"
     }
   },
   "plan": {
@@ -868,5 +872,32 @@
     "fromDrawer": "Taken from the cash drawer",
     "thisMonth": "This month",
     "noExpenses": "No expenses yet"
+  },
+  "stock": {
+    "none": "No products yet",
+    "noneBody": "Add what you sell and what you use on customers.",
+    "kind": "Used for",
+    "retail": "Sold to customers",
+    "backbar": "Used in services",
+    "unit": "Unit (item, ml, g)",
+    "lowAt": "Warn when down to",
+    "supplier": "Supplier",
+    "suppliers": "Suppliers",
+    "low": "Low",
+    "expiring": "Expiring",
+    "expires": "{qty} expire {date}",
+    "receive": "Delivery or count correction",
+    "product": "Product",
+    "what": "What happened",
+    "delivery": "Delivery received",
+    "adjust": "Correction (use minus to remove)",
+    "qtyHint": "In the product's unit",
+    "expiry": "Expiry date",
+    "cost": "Cost (Rs)",
+    "notRecorded": "Do not record as expense",
+    "addProduct": "Add a product",
+    "usage": "Used by each service",
+    "perService": "Amount used each time",
+    "zeroRemoves": "0 removes it"
   }
 }

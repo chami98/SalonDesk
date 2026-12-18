@@ -3,6 +3,7 @@ import { db, type Tx } from "@/db";
 import { allow } from "@/db/throttle";
 import { uuidv7 } from "@/lib/uuid";
 import { queueFromTemplate } from "./messaging";
+import { consumeForBill, returnForBill } from "./stock";
 import { billStatus, billTotals } from "@/lib/bill-math";
 import { toLkMobile } from "@/lib/phone";
 import { colomboDate } from "@/lib/time";
@@ -117,6 +118,7 @@ export async function createBill(tx: Tx, actor: Actor, input: z.input<typeof bil
     })),
   });
   await addPayments(tx, actor, { id: data.id, branchId: data.branchId }, data.payments, createdAt);
+  await consumeForBill(tx, tenantId, { id: data.id, branchId: data.branchId, lines: data.lines });
   if (deposit && fromDeposit > 0) {
     await tx.deposit.update({ where: { id: deposit.id }, data: { appliedBillId: data.id } });
     await tx.payment.create({
@@ -178,6 +180,7 @@ export async function voidBill(actor: Actor, billId: string, why: string) {
     if (!bill) throw new DomainError("notFound");
     if (bill.status === "VOID" || bill.refundedCents > 0n) throw new DomainError("invalid");
     await tx.bill.update({ where: { id: billId }, data: { status: "VOID", voidReason: text, voidedAt: new Date() } });
+    await returnForBill(tx, billId);
     // The deposit can be used again on the corrected bill.
     await tx.deposit.updateMany({ where: { appliedBillId: billId }, data: { appliedBillId: null } });
     await audit(tx, actor.ctx, "bill.voided", "Bill", billId, { number: bill.number, reason: text, total: String(bill.totalCents) }, bill.branchId);

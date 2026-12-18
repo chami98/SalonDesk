@@ -65,6 +65,11 @@ function Today({ data }: { data: Snapshot }) {
           <strong className="text-2xl" data-testid="takings">{money(takings)}</strong>
         </p>
       )}
+      {data.stockAlerts > 0 && (
+        <Link href="/stock" className="flex min-h-12 items-center rounded-xl border border-destructive bg-card px-4">
+          {t("today.stockAlerts", { n: data.stockAlerts })}
+        </Link>
+      )}
       <dl className="grid grid-cols-3 gap-2">
         {stats.map((s) => (
           <div key={s.label} className="rounded-xl border bg-card p-3 text-center">
