@@ -146,6 +146,19 @@ model Tenant {
   appliedOps    AppliedOp[]
   page          SalonPage?
   media         MediaAsset[]
+
+  taxInclusive  Boolean @default(true)
+  receiptFooter String?
+
+  products     Product[]
+  taxRates     TaxRate[]
+  printers     Printer[]
+  devices      Device[]
+  bills        Bill[]
+  billLines    BillLine[]
+  payments     Payment[]
+  refunds      Refund[]
+  cashSessions CashSession[]
 }
 
 model Branch {
@@ -165,6 +178,8 @@ model Branch {
   hours    BranchHours[]
   staff    StaffBranch[]
   bookings Booking[]
+  printers Printer[]
+  bills    Bill[]
 
   @@unique([tenantId, id])
 }
@@ -367,6 +382,7 @@ model Customer {
   createdAt     DateTime  @default(now()) @db.Timestamptz
   tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   bookings      Booking[]
+  bills         Bill[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, phone])
@@ -489,4 +505,159 @@ model MediaAsset {
   size      Int
   createdAt DateTime @default(now()) @db.Timestamptz
   tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model Product {
+  id         String  @id @default(uuid(7)) @db.Uuid
+  tenantId   String  @db.Uuid
+  name       String
+  priceCents BigInt
+  hidden     Boolean @default(false)
+  tenant     Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+/// Rates are settings, never constants. 1800 basis points = 18%.
+model TaxRate {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  tenantId    String  @db.Uuid
+  name        String
+  basisPoints Int
+  active      Boolean @default(true)
+  tenant      Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model Printer {
+  branchId String @id @db.Uuid
+  tenantId String @db.Uuid
+  /// 58 or 80
+  widthMm  Int    @default(58)
+  /// system, bluetooth or usb
+  method   String @default("system")
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  branch   Branch @relation(fields: [tenantId, branchId], references: [tenantId, id], onDelete: Cascade)
+}
+
+/// Each billing device numbers its own bills, so offline devices never collide.
+model Device {
+  id       String @id @db.Uuid
+  tenantId String @db.Uuid
+  seq      Int
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, seq])
+}
+
+enum BillStatus {
+  PAID
+  PARTIAL
+  UNPAID
+  VOID
+}
+
+enum PayMethod {
+  CASH
+  CARD
+  BANK
+  QR
+}
+
+model Bill {
+  id            String     @id @db.Uuid
+  tenantId      String     @db.Uuid
+  branchId      String     @db.Uuid
+  number        String
+  customerId    String?    @db.Uuid
+  bookingId     String?    @db.Uuid
+  businessDate  DateTime   @db.Date
+  status        BillStatus
+  subtotalCents BigInt
+  discountCents BigInt
+  taxCents      BigInt
+  taxInclusive  Boolean
+  tipCents      BigInt
+  /// Goods and tax, after discount. Excludes the tip.
+  totalCents    BigInt
+  paidCents     BigInt
+  refundedCents BigInt     @default(0)
+  createdBy     String     @db.Uuid
+  createdAt     DateTime   @db.Timestamptz
+  voidReason    String?
+  voidedAt      DateTime?  @db.Timestamptz
+  tenant        Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  branch        Branch     @relation(fields: [tenantId, branchId], references: [tenantId, id], onDelete: Cascade)
+  customer      Customer?  @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: NoAction)
+
+  lines    BillLine[]
+  payments Payment[]
+  refunds  Refund[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, number])
+  @@index([branchId, businessDate])
+}
+
+model BillLine {
+  id            String  @id @default(uuid(7)) @db.Uuid
+  tenantId      String  @db.Uuid
+  branchId      String  @db.Uuid
+  billId        String  @db.Uuid
+  /// service or product
+  kind          String
+  refId         String? @db.Uuid
+  name          String
+  staffId       String? @db.Uuid
+  qty           Int
+  unitCents     BigInt
+  discountCents BigInt  @default(0)
+  totalCents    BigInt
+  sortOrder     Int
+  tenant        Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  bill          Bill    @relation(fields: [tenantId, billId], references: [tenantId, id], onDelete: Cascade)
+}
+
+model Payment {
+  id           String    @id @db.Uuid
+  tenantId     String    @db.Uuid
+  branchId     String    @db.Uuid
+  billId       String    @db.Uuid
+  method       PayMethod
+  amountCents  BigInt
+  businessDate DateTime  @db.Date
+  createdAt    DateTime  @db.Timestamptz
+  tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  bill         Bill      @relation(fields: [tenantId, billId], references: [tenantId, id], onDelete: Cascade)
+
+  @@index([branchId, businessDate])
+}
+
+model Refund {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  tenantId     String    @db.Uuid
+  branchId     String    @db.Uuid
+  billId       String    @db.Uuid
+  method       PayMethod
+  amountCents  BigInt
+  reason       String
+  businessDate DateTime  @db.Date
+  createdBy    String    @db.Uuid
+  createdAt    DateTime  @default(now()) @db.Timestamptz
+  tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  bill         Bill      @relation(fields: [tenantId, billId], references: [tenantId, id], onDelete: Cascade)
+}
+
+/// The day-end count of one branch's cash.
+model CashSession {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  tenantId      String   @db.Uuid
+  branchId      String   @db.Uuid
+  businessDate  DateTime @db.Date
+  openingCents  BigInt
+  expectedCents BigInt
+  countedCents  BigInt
+  note          String?
+  closedBy      String   @db.Uuid
+  closedAt      DateTime @default(now()) @db.Timestamptz
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, businessDate])
 }

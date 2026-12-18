@@ -1,6 +1,8 @@
+import { billStatus, billTotals } from "@/lib/bill-math";
 import { busyIntervals, forStaff } from "@/lib/booking-time";
+import { colomboDate } from "@/lib/time";
 import { toLkMobile } from "@/lib/phone";
-import type { Op, SnapBooking, SnapCustomer, Snapshot, SnapItem } from "./types";
+import type { Op, SnapBill, SnapBooking, SnapCustomer, Snapshot, SnapItem } from "./types";
 
 const plus = (iso: string, min: number) => new Date(Date.parse(iso) + min * 60_000).toISOString();
 
@@ -25,6 +27,37 @@ function saveCustomer(list: SnapCustomer[], c: { id: string; name: string; phone
 /** What the screen shows: the last server copy plus changes not yet confirmed. */
 export function applyOp(s: Snapshot, op: Op): Snapshot {
   switch (op.type) {
+    case "receipt.sms":
+      return s;
+    case "bill.create": {
+      const p = op.payload;
+      if (s.bills.some((b) => b.id === p.id)) return s;
+      const saved = p.customer ? saveCustomer(s.customers, p.customer) : null;
+      const t = billTotals(p.lines, p.discount, p.taxes, p.taxInclusive, p.tipCents);
+      const paid = p.payments.reduce((n, x) => n + x.amountCents, 0);
+      const bill: SnapBill = {
+        id: p.id, branchId: p.branchId, number: p.number, createdAt: p.createdAt, customerId: saved?.id ?? null,
+        bookingId: p.bookingId ?? null, status: billStatus(t.due, paid),
+        lines: p.lines.map((l, i) => ({ ...l, totalCents: t.lineTotals[i]! })),
+        payments: p.payments.map((x) => ({ method: x.method, amountCents: x.amountCents, date: colomboDate(new Date(p.createdAt)) })),
+        subtotalCents: t.subtotal, discountCents: t.discount, taxCents: t.tax, taxInclusive: p.taxInclusive, tipCents: t.tip,
+        totalCents: t.total, paidCents: paid, refundedCents: 0, pending: true,
+      };
+      const bookings = s.bookings.map((b) => (b.id === p.bookingId ? { ...b, status: "DONE" as const } : b));
+      return { ...s, customers: saved?.customers ?? s.customers, bills: [bill, ...s.bills], bookings };
+    }
+    case "bill.payment": {
+      const p = op.payload;
+      return {
+        ...s,
+        bills: s.bills.map((b) => {
+          if (b.id !== p.billId) return b;
+          const paid = b.paidCents + p.payments.reduce((n, x) => n + x.amountCents, 0);
+          const added = p.payments.map((x) => ({ method: x.method, amountCents: x.amountCents, date: colomboDate(new Date(p.createdAt)) }));
+          return { ...b, paidCents: paid, status: billStatus(b.totalCents + b.tipCents, paid), payments: [...b.payments, ...added], pending: true };
+        }),
+      };
+    }
     case "customer.save":
       return { ...s, customers: saveCustomer(s.customers, op.payload).customers };
     case "booking.create": {

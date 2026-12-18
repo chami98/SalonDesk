@@ -15,13 +15,13 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
   ],
   webServer: {
-    // Started directly (not through pnpm), so Playwright can stop it.
-    command: "node_modules/.bin/next dev -p 3100",
+    // A production build, because offline support only works the real way there.
+    command: "node_modules/.bin/next build && exec node_modules/.bin/next start -p 3100",
     gracefulShutdown: { signal: "SIGTERM", timeout: 5000 },
     url: "http://localhost:3100/sign-in",
     // Never reuse a dev server: it would be writing to the development database.
     reuseExistingServer: false,
-    env: { DATABASE_URL: process.env.DATABASE_URL ?? "", MESSAGING_PROVIDER: "fake" },
-    timeout: 120_000,
+    env: { DATABASE_URL: process.env.DATABASE_URL ?? "", MESSAGING_PROVIDER: "fake", ALLOW_FAKE_PROVIDERS: "true" },
+    timeout: 300_000,
   },
 });

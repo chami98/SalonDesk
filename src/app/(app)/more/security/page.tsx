@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { requireWorkspace } from "@/domain/session";
 import { Section } from "@/ui/fields";
 import { AddMethod } from "./methods";
+import { PinSettings } from "@/ui/pwa/pin-settings";
 import { TotpSettings } from "./totp";
 
 export default async function SecurityPage() {
@@ -19,6 +20,7 @@ export default async function SecurityPage() {
         {email ? <p className="break-all">{email}</p> : <AddMethod kind="email" />}
       </Section>
       <TotpSettings enabled={Boolean(user.totpEnabled)} />
+      <PinSettings />
     </div>
   );
 }

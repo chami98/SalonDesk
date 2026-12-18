@@ -62,3 +62,11 @@
   * { @apply border-border; }
   body { @apply bg-background font-sans text-foreground antialiased; line-height: 1.6; }
 }
+
+/* Printing a receipt prints only the receipt. */
+#print-receipt { display: none; }
+@media print {
+  body:has(> #print-receipt) > :not(#print-receipt) { display: none !important; }
+  body:has(> #print-receipt) { background: white; }
+  #print-receipt { display: block; color: black; padding: 2mm; }
+}

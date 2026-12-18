@@ -5,7 +5,9 @@ export const dynamic = "force-dynamic";
 
 /** Messages "sent" by the fake providers. Never available in production. */
 export default async function DevInbox() {
-  if (process.env.NODE_ENV === "production" || process.env.MESSAGING_PROVIDER !== "fake") notFound();
+  // A production build shows it only when explicitly allowed, for local testing.
+  const allowed = process.env.NODE_ENV !== "production" || process.env.ALLOW_FAKE_PROVIDERS === "true";
+  if (!allowed || process.env.MESSAGING_PROVIDER !== "fake") notFound();
   const messages = await identityDb.devMessage.findMany({ orderBy: { createdAt: "desc" }, take: 30 });
   return (
     <main className="mx-auto max-w-lg p-4">

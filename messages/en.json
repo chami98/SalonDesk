@@ -72,7 +72,40 @@
     "emptyTitle": "The calendar is not ready yet"
   },
   "bill": {
-    "emptyTitle": "Billing is not ready yet"
+    "emptyTitle": "Billing is not ready yet",
+    "history": "Bills",
+    "addServices": "Add services first.",
+    "lines": "Items on this bill",
+    "less": "One less {name}",
+    "more": "One more {name}",
+    "options": "More options",
+    "products": "Products",
+    "split": "How they pay",
+    "rest": "Fill rest",
+    "save": "Save bill",
+    "saved": "Bill saved",
+    "unpaidHint": "Anything left unpaid is kept as the customer's credit.",
+    "badAmounts": "Check the amounts. They cannot exceed the total.",
+    "creditNeedsCustomer": "For an unpaid amount, enter the customer's phone or name",
+    "all": "All",
+    "unpaid": "Unpaid",
+    "none": "No bills here",
+    "noneBody": "New bills appear here.",
+    "status": {
+      "PAID": "Paid",
+      "PARTIAL": "Part paid",
+      "UNPAID": "Unpaid",
+      "VOID": "Voided"
+    },
+    "amount": "Amount (Rs)",
+    "method": "Payment type",
+    "collect": "Record payment",
+    "void": "Void bill",
+    "refund": "Refund",
+    "refunded": "Refunded {amount}",
+    "reason": "Reason",
+    "needReason": "Give a reason",
+    "onlineOnly": "Voiding and refunds need a connection"
   },
   "customers": {
     "emptyTitle": "No customers yet",
@@ -96,7 +129,10 @@
     "staff": "Staff",
     "schedule": "My schedule",
     "qr": "QR code",
-    "publicPage": "Public page"
+    "publicPage": "Public page",
+    "bills": "Bills",
+    "cashUp": "Day-end cash-up",
+    "billing": "Billing and printers"
   },
   "theme": {
     "light": "Light",
@@ -327,7 +363,10 @@
       "booking_create": "New booking",
       "booking_move": "Time change",
       "booking_status": "Status change",
-      "customer_save": "Customer"
+      "customer_save": "Customer",
+      "bill_create": "Bill",
+      "bill_payment": "Payment",
+      "receipt_sms": "Receipt SMS"
     }
   },
   "page": {
@@ -353,5 +392,62 @@
     "preview": "Preview",
     "phone": "Phone",
     "desktop": "Desktop"
+  },
+  "receipt": {
+    "bill": "Bill",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "tax": "Tax",
+    "tip": "Tip",
+    "total": "Total",
+    "paid": "Paid",
+    "balance": "Balance due",
+    "thanks": "Thank you. Come again!",
+    "cash": "Cash",
+    "card": "Card",
+    "bank": "Bank",
+    "printFailed": "Could not reach the printer. Check it is on and try again.",
+    "smsSent": "SMS sent",
+    "smsWaiting": "SMS will be sent when you are back online"
+  },
+  "cash": {
+    "title": "Day-end cash-up",
+    "show": "Show",
+    "taken": "Cash from bills",
+    "opening": "Cash at start of day (Rs)",
+    "counted": "Cash counted now (Rs)",
+    "close": "Close the day",
+    "result": "Expected {expected}, counted {counted}.",
+    "balanced": "Balanced",
+    "over": "{amount} over",
+    "short": "{amount} short"
+  },
+  "billing": {
+    "printer": "Printer",
+    "paper": "Paper width",
+    "connection": "Connection",
+    "system": "Phone or computer print",
+    "bluetooth": "Bluetooth (BLE)",
+    "usb": "USB",
+    "productName": "Product name",
+    "tax": "Taxes",
+    "taxName": "Tax name",
+    "percent": "Percent",
+    "receipt": "Receipt",
+    "inclusive": "Prices already include tax",
+    "footer": "Line at the bottom"
+  },
+  "lock": {
+    "title": "Device PIN",
+    "hint": "Asks for a PIN when the app is opened on this device.",
+    "newPin": "New PIN (4 to 8 digits)",
+    "save": "Set PIN",
+    "remove": "Remove PIN",
+    "set": "PIN set",
+    "removed": "PIN removed",
+    "enter": "Enter your PIN",
+    "wrong": "Wrong PIN",
+    "unlock": "Unlock",
+    "tooLong": "This device has been offline for more than {days} days. Connect to the internet to continue."
   }
 }

@@ -7,6 +7,7 @@ const matrix = {
   "booking.manage": ["OWNER", "MANAGER", "RECEPTIONIST"],
   "booking.status": ["OWNER", "MANAGER", "RECEPTIONIST", "STYLIST"],
   "bill.create": ["OWNER", "MANAGER", "RECEPTIONIST"],
+  "bill.void": ["OWNER", "MANAGER"],
   "customers.view": ["OWNER", "MANAGER", "RECEPTIONIST"],
   "salon.manage": ["OWNER"],
   "branch.manage": ["OWNER", "MANAGER"],

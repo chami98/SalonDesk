@@ -7,7 +7,10 @@ import { idbClear, idbGet, idbSet } from "./idb";
 import type { Op, OpBody, OpResult, Snapshot } from "./types";
 
 type Failed = Op & { error: string };
-type Saved = { userId: string; snapshot: Snapshot | null; queue: Op[]; failed: Failed[]; branchId?: string };
+type Saved = {
+  userId: string; snapshot: Snapshot | null; queue: Op[]; failed: Failed[]; branchId?: string;
+  deviceId?: string; billCounter?: number; syncedAt?: string;
+};
 
 type Store = {
   /** Server copy with unconfirmed changes applied. Null until first load. */
@@ -22,6 +25,9 @@ type Store = {
   dispatch(op: OpBody): Promise<OpResult | null>;
   discard(opId: string): void;
   refresh(): Promise<void>;
+  /** The next bill number for this device; works offline. */
+  nextBillNumber(branchName: string): string;
+  syncedAt?: string;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -54,11 +60,12 @@ export function DataProvider({ userId, children }: { userId: string; children: R
 
   const pull = useCallback(async () => {
     try {
-      const res = await fetch("/api/snapshot", { cache: "no-store" });
+      if (!ref.current.deviceId) update((s) => ({ ...s, deviceId: uuidv7() }));
+      const res = await fetch(`/api/snapshot?device=${ref.current.deviceId}`, { cache: "no-store" });
       if (res.status === 401) return window.location.assign("/sign-in");
       if (!res.ok) throw new Error(String(res.status));
       const snapshot = (await res.json()) as Snapshot;
-      update((s) => ({ ...s, snapshot }));
+      update((s) => ({ ...s, snapshot, syncedAt: new Date().toISOString() }));
       setOnline(true);
       setState("ready");
     } catch {
@@ -154,6 +161,13 @@ export function DataProvider({ userId, children }: { userId: string; children: R
     failed: saved.failed,
     setBranchId: (id) => update((s) => ({ ...s, branchId: id })),
     dispatch,
+    syncedAt: saved.syncedAt,
+    nextBillNumber: (branchName) => {
+      const n = (ref.current.billCounter ?? 0) + 1;
+      update((s) => ({ ...s, billCounter: n }));
+      const prefix = branchName.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "BR";
+      return `${prefix}-${ref.current.snapshot?.deviceCode || "X"}-${String(n).padStart(5, "0")}`;
+    },
     discard: (opId) => update((s) => ({ ...s, failed: s.failed.filter((f) => f.opId !== opId) })),
     refresh,
   };

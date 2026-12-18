@@ -1,10 +1,11 @@
 import { db } from "@/db";
 import type { Snapshot } from "@/offline/types";
 import { addDays, atMinutes, colomboDate } from "@/lib/time";
+import { deviceCode } from "./devices";
 import { can, type Actor } from "./permissions";
 
 /** Everything a device needs to keep the front desk working, scoped to the user. */
-export async function snapshot(actor: Actor, range?: { from: string; to: string }): Promise<Snapshot> {
+export async function snapshot(actor: Actor, range?: { from: string; to: string }, deviceId?: string): Promise<Snapshot> {
   const today = colomboDate();
   const { from, to } = range ?? { from: addDays(today, -7), to: addDays(today, 14) };
   const seesCustomers = can(actor.role, "customers.view");
@@ -26,6 +27,18 @@ export async function snapshot(actor: Actor, range?: { from: string; to: string 
       include: { items: { orderBy: { sortOrder: "asc" } } },
       orderBy: { startsAt: "asc" },
     });
+    const bills = can(actor.role, "bill.create")
+      ? await tx.bill.findMany({
+          where: { OR: [{ businessDate: { gte: new Date(addDays(today, -7)) } }, { status: { in: ["UNPAID", "PARTIAL"] } }] },
+          include: { lines: { orderBy: { sortOrder: "asc" } }, payments: true },
+          orderBy: { createdAt: "desc" },
+          take: 500,
+        })
+      : [];
+    const products = await tx.product.findMany({ where: { hidden: false }, orderBy: { name: "asc" } });
+    const taxes = await tx.taxRate.findMany({ where: { active: true }, orderBy: { name: "asc" } });
+    const printers = await tx.printer.findMany();
+    const code = deviceId ? await deviceCode(tx, actor.ctx.tenantId, deviceId) : "";
     // A stylist gets only the names on their branches' bookings, never the list or numbers.
     const customers = await tx.customer.findMany({
       where: {
@@ -38,7 +51,25 @@ export async function snapshot(actor: Actor, range?: { from: string; to: string 
 
     return {
       me: { userId: actor.ctx.userId, role: actor.role, staffId: me?.id ?? null },
-      salon: { name: tenant.name, slug: tenant.slug, publicUrl: `${process.env.BETTER_AUTH_URL}/${tenant.slug}` },
+      salon: {
+        name: tenant.name, slug: tenant.slug, publicUrl: `${process.env.BETTER_AUTH_URL}/${tenant.slug}`,
+        phone: tenant.phone, taxInclusive: tenant.taxInclusive, receiptFooter: tenant.receiptFooter,
+      },
+      deviceCode: code,
+      products: products.map((p) => ({ id: p.id, name: p.name, priceCents: Number(p.priceCents) })),
+      taxes: taxes.map((x) => ({ name: x.name, basisPoints: x.basisPoints })),
+      printers: printers.map((p) => ({ branchId: p.branchId, widthMm: p.widthMm as 58 | 80, method: p.method as "system" | "bluetooth" | "usb" })),
+      bills: bills.map((b) => ({
+        id: b.id, branchId: b.branchId, number: b.number, customerId: b.customerId, bookingId: b.bookingId,
+        createdAt: b.createdAt.toISOString(), status: b.status, taxInclusive: b.taxInclusive,
+        lines: b.lines.map((l) => ({
+          kind: l.kind as "service" | "product", refId: l.refId ?? "", name: l.name, staffId: l.staffId, qty: l.qty,
+          unitCents: Number(l.unitCents), totalCents: Number(l.totalCents),
+        })),
+        payments: b.payments.map((p) => ({ method: p.method, amountCents: Number(p.amountCents), date: p.businessDate.toISOString().slice(0, 10) })),
+        subtotalCents: Number(b.subtotalCents), discountCents: Number(b.discountCents), taxCents: Number(b.taxCents),
+        tipCents: Number(b.tipCents), totalCents: Number(b.totalCents), paidCents: Number(b.paidCents), refundedCents: Number(b.refundedCents),
+      })),
       branches: branches.map((b) => ({
         id: b.id, name: b.name, city: b.city, phone: b.phone, address: b.address,
         hours: b.hours.map((h) => ({ weekday: h.weekday, openMin: h.openMin, closeMin: h.closeMin })),

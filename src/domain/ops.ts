@@ -1,5 +1,6 @@
 import { z, ZodError } from "zod";
 import { db, type Tx } from "@/db";
+import { createBill, payBill, smsReceipt } from "./billing";
 import { createBooking, moveBooking, setBookingStatus } from "./bookings";
 import { upsertCustomer } from "./customers";
 import { DomainError, isUniqueViolation } from "./errors";
@@ -12,6 +13,9 @@ const handlers: Record<string, Handler> = {
   "booking.move": moveBooking,
   "booking.status": setBookingStatus,
   "customer.save": upsertCustomer,
+  "bill.create": createBill,
+  "bill.payment": payBill,
+  "receipt.sms": smsReceipt,
 };
 
 export const opInput = z.object({ opId: z.uuid(), type: z.string().max(40), payload: z.record(z.string(), z.unknown()) });
