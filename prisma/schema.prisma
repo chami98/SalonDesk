@@ -185,6 +185,8 @@ model Tenant {
   salaryRuns      SalaryRun[]
   payrollSettings PayrollSettings?
 
+  colourFormulas ColourFormula[]
+  customerPhotos CustomerPhoto[]
   suppliers    Supplier[]
   stockMoves   StockMove[]
   serviceUsage ServiceUsage[]
@@ -412,6 +414,13 @@ model Customer {
   consentSource String?
   optedOutAt    DateTime? @db.Timestamptz
   erasedAt      DateTime? @db.Timestamptz
+  preferences   String?
+  /// Shown to anyone serving this person.
+  allergies     String?
+  /// Photos are only kept while this is set (PDPA).
+  photoConsentAt DateTime? @db.Timestamptz
+  formulas      ColourFormula[]
+  photos        CustomerPhoto[]
   createdAt     DateTime  @default(now()) @db.Timestamptz
   tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   bookings      Booking[]
@@ -1070,4 +1079,31 @@ model ServiceUsage {
   tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@id([serviceId, productId])
+}
+
+model ColourFormula {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  tenantId   String   @db.Uuid
+  customerId String   @db.Uuid
+  date       DateTime @db.Date
+  formula    String
+  createdBy  String   @db.Uuid
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer   Customer @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: Cascade)
+
+  @@index([customerId])
+}
+
+model CustomerPhoto {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  tenantId   String   @db.Uuid
+  customerId String   @db.Uuid
+  /// before or after
+  kind       String
+  mime       String
+  takenAt    DateTime @default(now()) @db.Timestamptz
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer   Customer @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: Cascade)
+
+  @@index([customerId])
 }

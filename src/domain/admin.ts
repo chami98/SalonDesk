@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { depositSlipKey } from "./deposits";
+import { photoKey } from "./profile";
 import { db, identityDb, system, type TenantContext } from "@/db";
 import { storage } from "@/providers/storage";
 import { DomainError } from "./errors";
@@ -53,8 +55,10 @@ export async function deleteSalon(admin: Admin, tenantId: string) {
     if (!tenant?.deleteRequestedAt) throw new DomainError("forbidden");
     const media = await tx.mediaAsset.findMany({ select: { id: true } });
     const slips = await tx.subPayment.findMany({ where: { method: "slip" }, select: { id: true } });
+    const photos = await tx.customerPhoto.findMany({ select: { id: true } });
+    const deposits = await tx.deposit.findMany({ select: { id: true } });
     await tx.tenant.delete({ where: { id: ctx.tenantId } });
-    return [...media.map((m) => `${ctx.tenantId}/${m.id}`), ...slips.map((s) => slipKey(ctx.tenantId, s.id))];
+    return [...photos.map((p) => photoKey(ctx.tenantId, p.id)), ...deposits.map((d) => depositSlipKey(ctx.tenantId, d.id)), ...media.map((m) => `${ctx.tenantId}/${m.id}`), ...slips.map((s) => slipKey(ctx.tenantId, s.id))];
   });
   await Promise.all(files.map((f) => storage.remove(f)));
 }

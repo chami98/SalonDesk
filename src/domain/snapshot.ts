@@ -108,6 +108,8 @@ export async function snapshot(actor: Actor, range?: { from: string; to: string 
         phone: seesCustomers ? c.phone : null,
         notes: seesCustomers ? c.notes : null,
         consent: Boolean(c.consentAt) && !c.optedOutAt,
+        // Stylists need this for safety, even without the rest of the details.
+        allergies: c.allergies,
       })),
       bookings: bookings.map((b) => ({
         deposit: deposits.filter((d) => d.bookingId === b.id).map((d) => ({ amountCents: Number(d.amountCents), status: d.status, applied: Boolean(d.appliedBillId) }))[0],

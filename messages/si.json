@@ -616,7 +616,9 @@
       "expense_added": "වියදමක් එක් විය",
       "expense_removed": "වියදමක් ඉවත් විය",
       "stock_adjusted": "තොග නිවැරදි කරන ලදී",
-      "product_price_changed": "නිෂ්පාදන මිල වෙනස් විය"
+      "product_price_changed": "නිෂ්පාදන මිල වෙනස් විය",
+      "photo_consent_given": "ඡායාරූප එකඟතාව ලැබුණි",
+      "photo_consent_withdrawn": "ඡායාරූප එකඟතාව ඉවත් විය"
     }
   },
   "plan": {
@@ -899,5 +901,23 @@
     "usage": "එක් එක් සේවාවට යන ප්‍රමාණය",
     "perService": "වරකට යන ප්‍රමාණය",
     "zeroRemoves": "0 ඉවත් කරයි"
+  },
+  "profile": {
+    "open": "ඉතිහාසය, වර්ණ සූත්‍ර, ඡායාරූප",
+    "about": "කැමැත්ත සහ සැලකිල්ල",
+    "preferences": "කැමැත්ත",
+    "allergies": "අසාත්මිකතා",
+    "photoConsent": "ඡායාරූප තබා ගැනීමට පාරිභෝගිකයා එකඟයි",
+    "formulas": "වර්ණ සූත්‍ර",
+    "newFormula": "නව සූත්‍රයක්",
+    "photos": "පෙර සහ පසු",
+    "needConsent": "ඡායාරූප එක් කිරීමට ඉහත එකඟතාව සලකුණු කරන්න. ඉවත් කළහොත් ඒවා මැකේ.",
+    "kind": "ඡායාරූපය",
+    "before": "පෙර",
+    "after": "පසු",
+    "addPhoto": "ඡායාරූපයක් එක් කරන්න",
+    "upcoming": "ඉදිරියට",
+    "history": "පැමිණීම්",
+    "noHistory": "තවම බිල් නැත"
   }
 }

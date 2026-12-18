@@ -44,7 +44,7 @@ function Customers({ data, query }: { data: Snapshot; query: string }) {
           {t("customers.quickAdd", { phone: asPhone })}
         </Button>
       )}
-      <Button variant="outline" onClick={() => setEditing({ id: uuidv7(), name: "", phone: asPhone, notes: null, consent: false })}>
+      <Button variant="outline" onClick={() => setEditing({ id: uuidv7(), name: "", phone: asPhone, notes: null, consent: false, allergies: null })}>
         {t("customers.add")}
       </Button>
       {found.length === 0 ? (
@@ -67,7 +67,7 @@ function Customers({ data, query }: { data: Snapshot; query: string }) {
         </ul>
       )}
       {editing && (
-        <CustomerSheet customer={editing} onClose={() => setEditing(null)}
+        <CustomerSheet customer={editing} saved={data.customers.some((c) => c.id === editing.id)} onClose={() => setEditing(null)}
           extra={can(data.me.role, "customers.erase") && data.customers.some((c) => c.id === editing.id)
             ? <PrivacyTools customer={editing} onErased={() => setEditing(null)} />
             : null} />
@@ -103,9 +103,9 @@ function PrivacyTools({ customer, onErased }: { customer: SnapCustomer; onErased
   );
 }
 
-function CustomerSheet({ customer, onClose, extra }: { customer: SnapCustomer; onClose: () => void; extra?: React.ReactNode }) {
+function CustomerSheet({ customer, saved, onClose, extra }: { customer: SnapCustomer; saved: boolean; onClose: () => void; extra?: React.ReactNode }) {
   const t = useTranslations();
-  const { dispatch, discard } = useStore();
+  const { dispatch, discard, online } = useStore();
   const [name, setName] = useState(customer.name);
   const [phone, setPhone] = useState(customer.phone ?? "");
   const [notes, setNotes] = useState(customer.notes ?? "");
@@ -113,6 +113,8 @@ function CustomerSheet({ customer, onClose, extra }: { customer: SnapCustomer; o
   const [error, setError] = useState("");
   return (
     <Sheet title={customer.name || customer.phone || t("customers.add")} onClose={onClose}>
+      {customer.allergies && <p role="note" className="rounded-md border border-destructive p-2 font-medium">{t("profile.allergies")}: {customer.allergies}</p>}
+      {saved && online && <Button asChild variant="outline"><a href={`/customers/${customer.id}`}>{t("profile.open")}</a></Button>}
       <Field label={t("booking.phone")} name="phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
       <Field label={t("booking.customerName")} name="name" value={name} onChange={(e) => setName(e.target.value)} />
       <TextArea label={t("customers.notes")} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} />

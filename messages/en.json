@@ -616,7 +616,9 @@
       "expense_added": "Expense added",
       "expense_removed": "Expense removed",
       "stock_adjusted": "Stock corrected",
-      "product_price_changed": "Product price changed"
+      "product_price_changed": "Product price changed",
+      "photo_consent_given": "Photo consent given",
+      "photo_consent_withdrawn": "Photo consent withdrawn"
     }
   },
   "plan": {
@@ -899,5 +901,23 @@
     "usage": "Used by each service",
     "perService": "Amount used each time",
     "zeroRemoves": "0 removes it"
+  },
+  "profile": {
+    "open": "History, formulas and photos",
+    "about": "Preferences and care",
+    "preferences": "Preferences",
+    "allergies": "Allergies",
+    "photoConsent": "Customer agrees to photos being kept",
+    "formulas": "Colour formulas",
+    "newFormula": "New formula",
+    "photos": "Before and after",
+    "needConsent": "Tick consent above to add photos. Unticking it deletes them.",
+    "kind": "Photo is",
+    "before": "Before",
+    "after": "After",
+    "addPhoto": "Add a photo",
+    "upcoming": "Coming up",
+    "history": "Visits",
+    "noHistory": "No bills yet"
   }
 }

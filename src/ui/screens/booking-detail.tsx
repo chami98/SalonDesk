@@ -72,6 +72,7 @@ export function BookingDetail({ data, booking, onClose }: { data: Snapshot; book
           </li>
         ))}
       </ul>
+      {customer?.allergies && <p role="note" className="rounded-md border border-destructive p-2 font-medium">{t("profile.allergies")}: {customer.allergies}</p>}
       {customer?.notes && <p className="rounded-md bg-secondary p-2 text-sm">{customer.notes}</p>}
       {customer?.phone && (
         <div className="grid grid-cols-2 gap-2">

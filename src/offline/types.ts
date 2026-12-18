@@ -13,7 +13,7 @@ export type SnapStaff = {
   leaves: { fromDate: string; toDate: string }[];
 };
 export type SnapService = ServiceRule & Names & { categoryId: string; hidden: boolean };
-export type SnapCustomer = { id: string; name: string; phone: string | null; notes: string | null; consent: boolean };
+export type SnapCustomer = { id: string; name: string; phone: string | null; notes: string | null; consent: boolean; allergies: string | null };
 
 export type SnapItem = {
   serviceId: string; staffId: string; name: string; startsAt: string;

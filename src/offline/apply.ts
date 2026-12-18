@@ -20,6 +20,7 @@ function saveCustomer(list: SnapCustomer[], c: { id: string; name: string; phone
     phone: phone ?? found?.phone ?? null,
     notes: c.notes ?? found?.notes ?? null,
     consent: c.consent ?? found?.consent ?? false,
+    allergies: found?.allergies ?? null,
   };
   return { id: next.id, customers: found ? list.map((x) => (x.id === found.id ? next : x)) : [...list, next] };
 }

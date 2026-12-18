@@ -1,3 +1,5 @@
+import { storage } from "@/providers/storage";
+import { photoKey } from "./profile";
 import { z } from "zod";
 import { db } from "@/db";
 import { audit } from "./audit";
@@ -16,6 +18,8 @@ export async function exportCustomer(actor: Actor, customerId: string) {
       customer,
       bookings: await tx.booking.findMany({ where: { customerId: id }, include: { items: true }, omit: { tokenHash: true } }),
       bills: await tx.bill.findMany({ where: { customerId: id }, include: { lines: true, payments: true } }),
+      formulas: await tx.colourFormula.findMany({ where: { customerId: id } }),
+      photos: await tx.customerPhoto.findMany({ where: { customerId: id } }),
       messages: customer.phone ? await tx.messageLog.findMany({ where: { recipient: customer.phone } }) : [],
     };
   });
@@ -28,7 +32,7 @@ export async function exportCustomer(actor: Actor, customerId: string) {
 export async function eraseCustomer(actor: Actor, customerId: string) {
   authorize(actor, "customers.erase");
   const id = z.uuid().parse(customerId);
-  await db.forContext(actor.ctx, async (tx) => {
+  const photos = await db.forContext(actor.ctx, async (tx) => {
     const customer = await tx.customer.findUnique({ where: { id } });
     if (!customer) throw new DomainError("notFound");
     if (customer.phone) {
@@ -39,10 +43,15 @@ export async function eraseCustomer(actor: Actor, customerId: string) {
     await tx.booking.updateMany({ where: { customerId: id }, data: { note: null, tokenHash: null } });
     await tx.customer.update({
       where: { id },
-      data: { name: "", phone: null, notes: null, consentAt: null, consentSource: null, erasedAt: new Date() },
+      data: { preferences: null, allergies: null, photoConsentAt: null, name: "", phone: null, notes: null, consentAt: null, consentSource: null, erasedAt: new Date() },
     });
     await audit(tx, actor.ctx, "customer.erased", "Customer", id);
+    const kept = await tx.customerPhoto.findMany({ where: { customerId: id } });
+    await tx.customerPhoto.deleteMany({ where: { customerId: id } });
+    await tx.colourFormula.deleteMany({ where: { customerId: id } });
+    return kept;
   });
+  await Promise.all(photos.map((p) => storage.remove(photoKey(actor.ctx.tenantId, p.id))));
 }
 
 /** The salon's whole data set, for the owner to take with them. */
@@ -63,6 +72,8 @@ export async function exportSalon(actor: Actor) {
       bills: await tx.bill.findMany({ include: { lines: true, payments: true, refunds: true } }),
       cashSessions: await tx.cashSession.findMany(),
       deposits: await tx.deposit.findMany(),
+      colourFormulas: await tx.colourFormula.findMany(),
+      customerPhotos: await tx.customerPhoto.findMany(),
       suppliers: await tx.supplier.findMany(),
       stockMoves: await tx.stockMove.findMany(),
       serviceUsage: await tx.serviceUsage.findMany(),
