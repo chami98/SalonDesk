@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DEFAULT_TEMPLATES, LANGUAGES, TEMPLATE_KINDS, type Language, type TemplateKind } from "@/config/message-templates";
+import { PLACEHOLDERS, DEFAULT_TEMPLATES, LANGUAGES, TEMPLATE_KINDS, type Language, type TemplateKind } from "@/config/message-templates";
 import { db, system, type TenantContext, type Tx } from "@/db";
 import { decrypt, encrypt, hmac, safeEqual } from "@/lib/crypto";
 import { toLkMobile } from "@/lib/phone";
@@ -7,6 +7,7 @@ import { toLkMobile } from "@/lib/phone";
 import { smsSegments } from "@/lib/sms-segments";
 import { atMinutes, colomboDate, minutesInto, timeLabel } from "@/lib/time";
 import { sms } from "@/providers/messaging";
+import { sendWhatsApp } from "@/providers/whatsapp";
 import { gateway, type Credentials, type GatewayName } from "@/providers/sms-gateways";
 import { audit } from "./audit";
 import { entitlements, requireFeature } from "./entitlements";
@@ -25,10 +26,10 @@ export const fill = (template: string, values: Record<string, string>) =>
 export async function queueMessage(
   tx: Tx,
   tenantId: string,
-  input: { kind: string; to: string; body: string; sendAfter?: Date },
+  input: { kind: string; to: string; body: string; sendAfter?: Date; params?: string[] },
 ): Promise<string> {
   const row = await tx.messageLog.create({
-    data: { tenantId, kind: input.kind, recipient: input.to, body: input.body, segments: smsSegments(input.body).segments, sendAfter: input.sendAfter },
+    data: { tenantId, kind: input.kind, recipient: input.to, body: input.body, segments: smsSegments(input.body).segments, sendAfter: input.sendAfter, params: input.params },
   });
   return row.id;
 }
@@ -37,7 +38,12 @@ export async function queueMessage(
 export async function queueFromTemplate(tx: Tx, tenantId: string, kind: TemplateKind, to: string, values: Record<string, string>) {
   const language = ((await tx.messagingSettings.findUnique({ where: { tenantId } }))?.language ?? "en") as Language;
   const own = await tx.messageTemplate.findUnique({ where: { tenantId_kind_language: { tenantId, kind, language } } });
-  return queueMessage(tx, tenantId, { kind, to, body: fill(own?.body ?? DEFAULT_TEMPLATES[kind][language], values) });
+  return queueMessage(tx, tenantId, {
+    kind,
+    to,
+    body: fill(own?.body ?? DEFAULT_TEMPLATES[kind][language], values),
+    params: PLACEHOLDERS[kind].map((p) => values[p] ?? ""),
+  });
 }
 
 const monthStart = () => atMinutes(`${colomboDate().slice(0, 7)}-01`, 0);
@@ -55,6 +61,26 @@ export async function platformUsage(tx: Tx, tenantId: string) {
 function credentialsOf(secret: string, senderId: string): Credentials {
   const s = JSON.parse(decrypt(secret)) as { apiKey: string; userId?: string };
   return { ...s, senderId };
+}
+
+/** WhatsApp first when the salon has set it up for this kind of message; false means use SMS. */
+async function viaWhatsApp(ctx: TenantContext, message: { id: string; kind: string; recipient: string; body: string; params: string[] }) {
+  const s = await db.forContext(ctx, (tx) => tx.messagingSettings.findUnique({ where: { tenantId: ctx.tenantId } }));
+  const template = (s?.waTemplates as Record<string, string> | null)?.[message.kind];
+  if (!s?.waPhoneNumberId || !s.waSecret || !template) return false;
+  try {
+    await sendWhatsApp(
+      { phoneNumberId: s.waPhoneNumberId, token: decrypt(s.waSecret) },
+      { to: message.recipient, template, language: s.language, params: message.params, preview: message.body },
+    );
+  } catch (e) {
+    console.warn("whatsapp:", e instanceof Error ? e.message : e);
+    return false;
+  }
+  await db.forContext(ctx, (tx) =>
+    tx.messageLog.update({ where: { id: message.id }, data: { status: "SENT", channel: "whatsapp", via: "salon", sentAt: new Date() } }),
+  );
+  return true;
 }
 
 /** Sends one queued message. Claiming it first means it is never sent twice. */
@@ -75,6 +101,7 @@ export async function deliver(tenantId: string, id: string): Promise<void> {
     return { message, own, capped: false };
   });
   if (!job) return;
+  if (await viaWhatsApp(ctx, job.message)) return;
 
   let error: string | null = job.capped ? "cap" : null;
   if (!error) {
@@ -196,6 +223,32 @@ export async function smsBalance(actor: Actor): Promise<number | null> {
   return gateway(s.provider as GatewayName, credentialsOf(s.secret, s.senderId))
     .balance()
     .catch(() => null);
+}
+
+export const whatsAppInput = z.object({
+  phoneNumberId: z.string().trim().regex(/^\d{5,30}$/),
+  /** Empty keeps the stored token. */
+  token: z.string().trim().max(600),
+  templates: z.record(z.enum(TEMPLATE_KINDS), z.string().trim().regex(/^[a-z0-9_]{0,100}$/)),
+});
+
+export async function saveWhatsApp(actor: Actor, input: z.input<typeof whatsAppInput>): Promise<void> {
+  authorize(actor, "salon.manage");
+  const data = whatsAppInput.parse(input);
+  const tenantId = actor.ctx.tenantId;
+  const templates = Object.fromEntries(Object.entries(data.templates).filter(([, name]) => name));
+  await db.forContext(actor.ctx, async (tx) => {
+    const before = await tx.messagingSettings.findUnique({ where: { tenantId } });
+    if (!data.token && !before?.waSecret) throw new DomainError("invalid");
+    const values = { waPhoneNumberId: data.phoneNumberId, waTemplates: templates, ...(data.token ? { waSecret: encrypt(data.token) } : {}) };
+    await tx.messagingSettings.upsert({ where: { tenantId }, create: { tenantId, ...values }, update: values });
+    await audit(tx, actor.ctx, "whatsapp.connected", "Messaging", tenantId);
+  });
+}
+
+export async function disconnectWhatsApp(actor: Actor): Promise<void> {
+  authorize(actor, "salon.manage");
+  await db.forContext(actor.ctx, (tx) => tx.messagingSettings.updateMany({ data: { waPhoneNumberId: null, waSecret: null, waTemplates: {} } }));
 }
 
 // ---- Marketing ------------------------------------------------------------

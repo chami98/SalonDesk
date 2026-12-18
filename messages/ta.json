@@ -602,7 +602,8 @@
       "payments_settings_changed": "கட்டண அமைப்பு மாற்றம்",
       "event_discount": "நிகழ்வுத் தள்ளுபடி",
       "event_payment": "நிகழ்வுக் கட்டணம் பெறப்பட்டது",
-      "event_status": "நிகழ்வு நிலை மாற்றம்"
+      "event_status": "நிகழ்வு நிலை மாற்றம்",
+      "whatsapp_connected": "WhatsApp அமைக்கப்பட்டது"
     }
   },
   "plan": {
@@ -787,5 +788,14 @@
     "schedule": "கட்டண அட்டவணை",
     "signCustomer": "வாடிக்கையாளர் கையொப்பம்",
     "signSalon": "சலூன் சார்பில்"
+  },
+  "whatsapp": {
+    "title": "WhatsApp Business",
+    "intro": "உறுதிப்படுத்தல், நினைவூட்டல், ரசீதுகள் முதலில் WhatsApp; தோல்வியானால் SMS.",
+    "connected": "WhatsApp அமைக்கப்பட்டுள்ளது",
+    "connect": "WhatsApp அமை",
+    "phoneId": "தொலைபேசி எண் ID (Meta)",
+    "token": "அணுகல் டோக்கன்",
+    "templateFor": "ஏற்கப்பட்ட வார்ப்புரு: {kind}"
   }
 }

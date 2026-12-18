@@ -698,6 +698,11 @@ model MessagingSettings {
   /// Hours before a booking; 0 turns reminders off.
   reminderHours       Int       @default(24)
   centsPerSegment     Int       @default(100)
+  waPhoneNumberId     String?
+  /// AES-GCM sealed access token.
+  waSecret            String?
+  /// Name of the approved WhatsApp template for each message kind.
+  waTemplates         Json?
   tenant              Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 }
 
@@ -718,6 +723,9 @@ model MessageLog {
   recipient String
   body      String
   segments  Int
+  /// Template values in order, for WhatsApp.
+  params    String[]  @default([])
+  channel   String    @default("sms")
   status    String    @default("QUEUED")
   /// "salon" (their own account) or "platform" (counts against the monthly cap).
   via       String?

@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { connectAction, disconnectAction, preferencesAction, templateAction } from "@/app/_actions/messaging";
+import { connectAction, disconnectAction, disconnectWhatsAppAction, preferencesAction, templateAction, whatsAppAction } from "@/app/_actions/messaging";
 import { DEFAULT_TEMPLATES, LANGUAGES, PLACEHOLDERS, TEMPLATE_KINDS, type Language } from "@/config/message-templates";
 import { db } from "@/db";
 import { platformUsage, smsBalance } from "@/domain/messaging";
@@ -70,6 +70,27 @@ export default async function MessagingPage() {
         ))}
       </Section>
 
+      <Section title={t("whatsapp.title")}>
+        <p className="text-sm text-muted-foreground">{t("whatsapp.intro")}</p>
+        {s?.waSecret && (
+          <>
+            <p role="status">{t("whatsapp.connected")}</p>
+            <ActionButton confirm={t("sms.confirmDisconnect")} action={disconnectWhatsAppAction}>{t("sms.disconnect")}</ActionButton>
+          </>
+        )}
+        <Disclosure summary={t("whatsapp.connect")}>
+          <ActionForm action={whatsAppAction} submit={t("common.save")}>
+            <Field label={t("whatsapp.phoneId")} name="phoneNumberId" inputMode="numeric" required defaultValue={s?.waPhoneNumberId ?? ""} />
+            <Field label={t("whatsapp.token")} name="token" type="password" autoComplete="off" hint={s?.waSecret ? t("deposit.secretSaved") : undefined} />
+            {TEMPLATE_KINDS.map((kind) => (
+              <Field key={kind} label={t("whatsapp.templateFor", { kind: t(`sms.kind.${kind}`) })} name={`wa_${kind}`} pattern="[a-z0-9_]*"
+                hint={PLACEHOLDERS[kind].map((p, i) => `{{${i + 1}}} = ${p}`).join(", ")}
+                defaultValue={(s?.waTemplates as Record<string, string> | null)?.[kind] ?? ""} />
+            ))}
+          </ActionForm>
+        </Disclosure>
+      </Section>
+
       <Section title={t("sms.log")}>
         {data.log.length === 0 && <p>{t("sms.noLog")}</p>}
         <ul className="divide-y">
@@ -77,7 +98,7 @@ export default async function MessagingPage() {
             <li key={m.id} className="flex flex-col py-2">
               <span className="flex items-center justify-between gap-2">
                 <span className="font-medium">{m.recipient}</span>
-                <Badge>{t(`sms.status.${m.status}`)}</Badge>
+                <span className="flex gap-1">{m.channel === "whatsapp" && <Badge>WhatsApp</Badge>}<Badge>{t(`sms.status.${m.status}`)}</Badge></span>
               </span>
               <span className="text-sm break-words">{m.body}</span>
               <span className="text-sm text-muted-foreground">

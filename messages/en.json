@@ -602,7 +602,8 @@
       "payments_settings_changed": "Payment settings changed",
       "event_discount": "Event discount",
       "event_payment": "Event payment received",
-      "event_status": "Event status changed"
+      "event_status": "Event status changed",
+      "whatsapp_connected": "WhatsApp set up"
     }
   },
   "plan": {
@@ -787,5 +788,14 @@
     "schedule": "Payment schedule",
     "signCustomer": "Customer's signature",
     "signSalon": "For the salon"
+  },
+  "whatsapp": {
+    "title": "WhatsApp Business",
+    "intro": "Confirmations, reminders, receipts and deposit notices go by WhatsApp first, and by SMS if that fails.",
+    "connected": "WhatsApp is set up",
+    "connect": "Set up WhatsApp",
+    "phoneId": "Phone number ID (from Meta)",
+    "token": "Access token",
+    "templateFor": "Approved template for: {kind}"
   }
 }

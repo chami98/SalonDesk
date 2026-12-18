@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { db, identityDb } from "@/db";
 import { applyTemplate } from "@/domain/catalog";
-import { connectSms, deliver, optOut, optOutToken, previewCampaign, processDue, queueMessage, saveTemplate, sendCampaign } from "@/domain/messaging";
+import { connectSms, deliver, optOut, optOutToken, previewCampaign, processDue, queueFromTemplate, queueMessage, saveTemplate, saveWhatsApp, sendCampaign } from "@/domain/messaging";
 import { uuidv7 } from "@/lib/uuid";
 import { newSalon } from "./helpers";
 
@@ -93,5 +93,27 @@ describe("marketing", () => {
     expect(await optOut(`${yes.id}.0000000000000000`)).toBeNull();
     expect(await optOut(optOutToken(yes.id))).toBe("Texts");
     expect((await previewCampaign(salon, { audience: "all", body: "Hello again" })).recipients).toBe(0);
+  });
+});
+
+describe("WhatsApp", () => {
+  it("is tried first, with SMS when it fails", async () => {
+    const shop = await newSalon("Chat");
+    const send = async (kind: "receipt" | "campaign") => {
+      const to = phone();
+      const id = await db.forContext(shop.ctx, (tx) =>
+        kind === "receipt"
+          ? queueFromTemplate(tx, shop.ctx.tenantId, "receipt", to, { salon: "Chat", bill: "1", total: "Rs 5", balance: "Rs 0" })
+          : queueMessage(tx, shop.ctx.tenantId, { kind, to, body: "offer" }),
+      );
+      await deliver(shop.ctx.tenantId, id);
+      return (await sentTo(to)).map((m) => m.channel);
+    };
+    const templates = { receipt: "receipt_v1", booking_confirmation: "", booking_reminder: "", deposit_received: "" };
+    await saveWhatsApp(shop, { phoneNumberId: "123456", token: "good", templates });
+    expect(await send("receipt")).toEqual(["whatsapp"]);
+    expect(await send("campaign")).toEqual(["sms"]);
+    await saveWhatsApp(shop, { phoneNumberId: "123456", token: "wrong", templates });
+    expect(await send("receipt")).toEqual(["sms"]);
   });
 });

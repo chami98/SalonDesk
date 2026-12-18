@@ -602,7 +602,8 @@
       "payments_settings_changed": "ගෙවීම් සැකසුම් වෙනස් විය",
       "event_discount": "උත්සව වට්ටම",
       "event_payment": "උත්සව ගෙවීමක් ලැබුණි",
-      "event_status": "උත්සව තත්ත්වය වෙනස් විය"
+      "event_status": "උත්සව තත්ත්වය වෙනස් විය",
+      "whatsapp_connected": "WhatsApp සකසන ලදී"
     }
   },
   "plan": {
@@ -787,5 +788,14 @@
     "schedule": "ගෙවීම් කාලසටහන",
     "signCustomer": "පාරිභෝගිකයාගේ අත්සන",
     "signSalon": "සැලෝන් එක වෙනුවෙන්"
+  },
+  "whatsapp": {
+    "title": "WhatsApp Business",
+    "intro": "තහවුරු කිරීම්, මතක් කිරීම්, රිසිට්පත් පළමුව WhatsApp හරහා යැවේ; අසාර්ථක වුවහොත් SMS.",
+    "connected": "WhatsApp සකසා ඇත",
+    "connect": "WhatsApp සකසන්න",
+    "phoneId": "දුරකථන අංක ID (Meta)",
+    "token": "ප්‍රවේශ ටෝකනය",
+    "templateFor": "අනුමත සැකිල්ල: {kind}"
   }
 }
