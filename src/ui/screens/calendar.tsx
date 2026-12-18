@@ -1,0 +1,303 @@
+"use client";
+
+import { CalendarPlus, ChevronLeft, ChevronRight, GripVertical, UserPlus } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
+import { can } from "@/domain/permissions";
+import { addDays, atMinutes, colomboDate, fromMinutes, minutesInto, timeLabel, weekdayOf } from "@/lib/time";
+import { cn } from "@/lib/utils";
+import { useStore } from "@/offline/store";
+import type { SnapBooking, Snapshot } from "@/offline/types";
+import { Button } from "@/ui/button";
+import { BookingDetail } from "./booking-detail";
+import { customerLabel, WithData } from "./common";
+import { NewBooking } from "./new-booking";
+
+const PX = 1.6; // per minute, so half an hour is a 48px target
+const STEP = 15;
+
+export function CalendarScreen() {
+  return <WithData>{(data) => <Calendar data={data} />}</WithData>;
+}
+
+const gone = (b: SnapBooking) => b.status === "CANCELLED" || b.status === "NO_SHOW";
+
+/** Days outside the stored window are fetched on demand (needs a connection). */
+function useBookings(data: Snapshot, from: string, to: string) {
+  const [remote, setRemote] = useState<{ key: string; bookings: SnapBooking[] | null }>({ key: "", bookings: null });
+  const local = from >= data.range.from && to <= data.range.to;
+  const key = `${from}:${to}:${data.generatedAt}`;
+  useEffect(() => {
+    if (local) return;
+    let stale = false;
+    fetch(`/api/snapshot?from=${from}&to=${to}`)
+      .then(async (r) => (r.ok ? ((await r.json()) as Snapshot).bookings : null))
+      .catch(() => null)
+      .then((bookings) => !stale && setRemote({ key, bookings }));
+    return () => {
+      stale = true;
+    };
+  }, [local, from, to, key]);
+  if (local) return { bookings: data.bookings, unavailable: false };
+  return { bookings: remote.key === key ? (remote.bookings ?? []) : [], unavailable: remote.key === key && !remote.bookings };
+}
+
+function Calendar({ data }: { data: Snapshot }) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const { branchId, dispatch, discard } = useStore();
+  const today = colomboDate();
+  const [date, setDate] = useState(today);
+  const [view, setView] = useState<"day" | "week">("day");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [adding, setAdding] = useState<{ walkIn: boolean; minutes?: number; staffId?: string } | null>(null);
+  const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
+  const manages = can(data.me.role, "booking.manage");
+
+  const weekStart = addDays(date, -((weekdayOf(date) + 6) % 7));
+  const from = view === "day" ? date : weekStart;
+  const to = view === "day" ? date : addDays(weekStart, 6);
+  const { bookings: all, unavailable } = useBookings(data, from, to);
+  const bookings = all.filter((b) => b.branchId === branchId);
+  const open = bookings.find((b) => b.id === openId);
+
+  const dayName = (d: string, opts: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { timeZone: "Asia/Colombo", ...opts }).format(atMinutes(d, 720));
+
+  async function move(booking: SnapBooking, startsAt: string, fromStaffId: string, staffId: string) {
+    const before = { startsAt: booking.startsAt, staffId: fromStaffId };
+    const result = await dispatch({ type: "booking.move", payload: { id: booking.id, startsAt, fromStaffId, staffId } });
+    if (result && !result.ok) {
+      discard(result.opId);
+      return setNotice({ text: t(`errors.${result.error ?? "invalid"}`) });
+    }
+    setNotice({
+      text: t("booking.moved", { time: timeLabel(startsAt) }),
+      undo: () => {
+        setNotice(null);
+        void dispatch({ type: "booking.move", payload: { id: booking.id, startsAt: before.startsAt, fromStaffId: staffId, staffId: fromStaffId } });
+      },
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-1">
+        <h1 className="flex-1 text-2xl font-semibold">{t("nav.calendar")}</h1>
+        {(["day", "week"] as const).map((v) => (
+          <Button key={v} variant={view === v ? "default" : "outline"} aria-pressed={view === v} onClick={() => setView(v)}>
+            {t(`booking.${v}`)}
+          </Button>
+        ))}
+      </div>
+      <div className="flex items-center gap-1">
+        <Button variant="ghost" size="icon" aria-label={t("booking.previous")} onClick={() => setDate(addDays(date, view === "day" ? -1 : -7))}>
+          <ChevronLeft aria-hidden />
+        </Button>
+        <input type="date" aria-label={t("booking.date")} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className="h-12 min-w-0 flex-1 rounded-md border border-input bg-transparent px-2" />
+        <Button variant="outline" onClick={() => setDate(today)}>{t("nav.today")}</Button>
+        <Button variant="ghost" size="icon" aria-label={t("booking.next")} onClick={() => setDate(addDays(date, view === "day" ? 1 : 7))}>
+          <ChevronRight aria-hidden />
+        </Button>
+      </div>
+      <div className="grid grid-cols-7 gap-1" role="group" aria-label={t("booking.day")}>
+        {Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).map((d) => (
+          <button
+            key={d}
+            type="button"
+            aria-pressed={d === date}
+            onClick={() => setDate(d)}
+            className={cn("flex min-h-12 min-w-0 flex-col items-center justify-center rounded-md border text-xs", d === date ? "bg-primary text-primary-foreground" : d === today ? "border-primary" : "")}
+          >
+            <span className="max-w-full truncate">{dayName(d, { weekday: "narrow" })}</span>
+            <span className="text-sm font-semibold">{Number(d.slice(8))}</span>
+          </button>
+        ))}
+      </div>
+      {manages && (
+        <div className="grid grid-cols-2 gap-2">
+          <Button onClick={() => setAdding({ walkIn: true })}><UserPlus aria-hidden />{t("booking.walkIn")}</Button>
+          <Button variant="outline" onClick={() => setAdding({ walkIn: false })}><CalendarPlus aria-hidden />{t("booking.new")}</Button>
+        </div>
+      )}
+      {unavailable && <p role="status" className="text-destructive">{t("booking.needsConnection")}</p>}
+      {notice && (
+        <div role="status" className="flex items-center justify-between gap-2 rounded-md bg-secondary p-2">
+          <span>{notice.text}</span>
+          {notice.undo && <Button variant="outline" onClick={notice.undo}>{t("common.undo")}</Button>}
+        </div>
+      )}
+
+      {view === "day" ? (
+        <DayGrid data={data} date={date} bookings={bookings} branchId={branchId} draggable={manages} onOpen={setOpenId} onMove={move}
+          onSlot={manages ? (staffId, minutes) => setAdding({ walkIn: false, staffId, minutes }) : undefined} />
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).map((d) => {
+            const list = bookings.filter((b) => colomboDate(new Date(b.startsAt)) === d && !gone(b));
+            return (
+              <li key={d} className="rounded-xl border bg-card p-2">
+                <h2 className="px-1 font-semibold">{dayName(d, { weekday: "long", day: "numeric", month: "short" })} · {list.length}</h2>
+                {list.map((b) => (
+                  <button key={b.id} type="button" onClick={() => setOpenId(b.id)} className="flex min-h-12 w-full items-center gap-2 px-1 text-left">
+                    <span className="w-12 shrink-0 font-medium">{timeLabel(b.startsAt)}</span>
+                    <span className="min-w-0 flex-1 truncate">{customerLabel(data, b, t("booking.walkInCustomer"))} · {b.items.map((x) => x.name).join(", ")}</span>
+                    <span className="text-xs text-muted-foreground">{t(`status.${b.status}`)}</span>
+                  </button>
+                ))}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {open && <BookingDetail data={data} booking={open} onClose={() => setOpenId(null)} />}
+      {adding && <NewBooking data={data} date={date} {...adding} onClose={() => setAdding(null)} />}
+    </div>
+  );
+}
+
+type GridProps = {
+  data: Snapshot; date: string; bookings: SnapBooking[]; branchId: string; draggable: boolean;
+  onOpen: (id: string) => void;
+  onMove: (b: SnapBooking, startsAt: string, fromStaffId: string, staffId: string) => void;
+  onSlot?: (staffId: string, minutes: number) => void;
+};
+type Drag = { id: string; staffId: string; x: number; y: number; dx: number; dy: number; moved: boolean };
+
+function DayGrid({ data, date, bookings, branchId, draggable, onOpen, onMove, onSlot }: GridProps) {
+  const t = useTranslations();
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const columns = useRef<HTMLDivElement>(null);
+  const dayList = bookings.filter((b) => colomboDate(new Date(b.startsAt)) === date && !gone(b));
+  const booked = new Set(dayList.flatMap((b) => b.items.map((i) => i.staffId)));
+  const weekday = weekdayOf(date);
+  const staff = data.staff.filter((s) => booked.has(s.id) || (s.bookable && s.branchIds.includes(branchId)));
+  const hours = data.branches.find((b) => b.id === branchId)?.hours.find((h) => h.weekday === weekday);
+
+  const starts = dayList.map((b) => minutesInto(date, b.startsAt));
+  const ends = dayList.map((b) => minutesInto(date, b.endsAt));
+  const first = Math.floor(Math.min(hours?.openMin ?? 540, ...starts) / 60) * 60;
+  const last = Math.ceil(Math.max(hours?.closeMin ?? 1140, ...ends) / 60) * 60;
+  const height = (last - first) * PX;
+
+  if (!staff.length) return <p className="text-center text-muted-foreground">{t("booking.noStaff")}</p>;
+
+  function end(e: React.PointerEvent, booking: SnapBooking) {
+    const d = drag;
+    setDrag(null);
+    if (!d) return;
+    if (!d.moved) return onOpen(booking.id);
+    const width = (columns.current?.firstElementChild as HTMLElement | null)?.offsetWidth ?? 1;
+    const at = staff.findIndex((s) => s.id === d.staffId);
+    const target = staff[Math.min(staff.length - 1, Math.max(0, at + Math.round(d.dx / width)))]!;
+    const shift = Math.round(d.dy / PX / STEP) * STEP;
+    if (!shift && target.id === d.staffId) return;
+    onMove(booking, atMinutes(date, minutesInto(date, booking.startsAt) + shift).toISOString(), d.staffId, target.id);
+    e.preventDefault();
+  }
+
+  return (
+    <div className="overflow-x-auto rounded-xl border bg-card">
+      {!hours && <p className="p-2 text-center text-sm text-muted-foreground">{t("booking.closed")}</p>}
+      <div className="flex min-w-fit">
+        <div className="sticky left-0 z-10 w-12 shrink-0 bg-card">
+          <div className="h-12 border-b" />
+          <div className="relative" style={{ height }}>
+            {Array.from({ length: (last - first) / 60 }, (_, i) => (
+              <span key={i} className="absolute left-1 text-xs text-muted-foreground" style={{ top: i * 60 * PX }}>{fromMinutes(first + i * 60)}</span>
+            ))}
+          </div>
+        </div>
+        <div ref={columns} className="flex flex-1">
+          {staff.map((s) => {
+            const shift = s.days.find((d) => d.weekday === weekday && d.branchId === branchId);
+            const away = !shift || s.leaves.some((l) => date >= l.fromDate && date <= l.toDate);
+            return (
+              <div key={s.id} className="min-w-36 flex-1 border-l">
+                <div className="flex h-12 items-center justify-center border-b px-1 text-center text-sm font-medium">
+                  <span className="truncate">{s.name}{away && <span className="block text-xs text-muted-foreground">{t("schedule.off")}</span>}</span>
+                </div>
+                <div className="relative" style={{ height }}>
+                  {Array.from({ length: (last - first) / 30 }, (_, i) => {
+                    const at = first + i * 30;
+                    const inShift = !away && at >= shift.startMin && at < shift.endMin;
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        tabIndex={-1}
+                        disabled={!onSlot}
+                        aria-label={`${s.name} ${fromMinutes(at)}`}
+                        onClick={() => onSlot?.(s.id, at)}
+                        className={cn("absolute inset-x-0 border-b border-border/60", !inShift && "bg-secondary/60")}
+                        style={{ top: i * 30 * PX, height: 30 * PX }}
+                      />
+                    );
+                  })}
+                  {dayList.map((b) => {
+                    const own = b.items.filter((i) => i.staffId === s.id);
+                    if (!own.length) return null;
+                    const start = minutesInto(date, own[0]!.startsAt);
+                    const tail = own.at(-1)!;
+                    const stop = minutesInto(date, tail.startsAt) + tail.durationMin + tail.processingMin + tail.finishMin;
+                    const moving = drag?.id === b.id && drag.staffId === s.id;
+                    const movable = draggable && !["DONE"].includes(b.status);
+                    return (
+                      <div
+                        key={b.id}
+                        role="button"
+                        tabIndex={0}
+                        data-testid="booking-block"
+                        onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onOpen(b.id))}
+                        onPointerDown={(e) => {
+                          // Touch drags only from the grip, so swiping still scrolls.
+                          const grip = (e.target as HTMLElement).closest("[data-grip]");
+                          if (!movable || (e.pointerType !== "mouse" && !grip)) return;
+                          e.currentTarget.setPointerCapture(e.pointerId);
+                          setDrag({ id: b.id, staffId: s.id, x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: false });
+                        }}
+                        onPointerMove={(e) =>
+                          setDrag((d) => d && d.id === b.id ? { ...d, dx: e.clientX - d.x, dy: e.clientY - d.y, moved: d.moved || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8 } : d)
+                        }
+                        onPointerUp={(e) => end(e, b)}
+                        onPointerCancel={() => setDrag(null)}
+                        onClick={(e) => {
+                          // Mouse and grip taps are handled on pointer up.
+                          const grip = (e.target as HTMLElement).closest("[data-grip]");
+                          if (!movable || ((e.nativeEvent as PointerEvent).pointerType !== "mouse" && !grip)) onOpen(b.id);
+                        }}
+                        className={cn(
+                          "absolute inset-x-0.5 flex overflow-hidden rounded-md border-l-4 border-primary bg-secondary text-left text-xs shadow-sm select-none",
+                          b.status === "DONE" && "opacity-60",
+                          b.pending && "border-dashed",
+                          moving && drag.moved && "z-20 opacity-90 ring-2 ring-ring",
+                        )}
+                        style={{
+                          top: (start - first) * PX,
+                          height: Math.max(48, (stop - start) * PX),
+                          transform: moving ? `translate(${drag.dx}px, ${drag.dy}px)` : undefined,
+                        }}
+                      >
+                        <span className="min-w-0 flex-1 p-1">
+                          <span className="block truncate font-semibold">{timeLabel(own[0]!.startsAt)} {customerLabel(data, b, t("booking.walkInCustomer"))}</span>
+                          <span className="block truncate">{own.map((i) => i.name).join(", ")}</span>
+                          <span className="block truncate text-muted-foreground">{t(`status.${b.status}`)}</span>
+                        </span>
+                        {movable && (
+                          <span data-grip aria-hidden className="flex w-8 shrink-0 cursor-grab touch-none items-center justify-center text-muted-foreground">
+                            <GripVertical className="size-4" />
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

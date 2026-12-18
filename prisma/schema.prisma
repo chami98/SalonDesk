@@ -141,6 +141,9 @@ model Tenant {
   categories    ServiceCategory[]
   services      Service[]
   staffServices StaffService[]
+  customers     Customer[]
+  bookings      Booking[]
+  appliedOps    AppliedOp[]
 }
 
 model Branch {
@@ -157,8 +160,9 @@ model Branch {
   tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   members MembershipBranch[]
-  hours   BranchHours[]
-  staff   StaffBranch[]
+  hours    BranchHours[]
+  staff    StaffBranch[]
+  bookings Booking[]
 
   @@unique([tenantId, id])
 }
@@ -251,6 +255,8 @@ model StaffProfile {
   branches StaffBranch[]
   leaves   Leave[]
   services StaffService[]
+  items    BookingItem[]
+  segments BusySegment[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, phone])
@@ -325,6 +331,7 @@ model Service {
   tenant        Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   category      ServiceCategory @relation(fields: [tenantId, categoryId], references: [tenantId, id], onDelete: Cascade)
   staff         StaffService[]
+  items         BookingItem[]
 
   @@unique([tenantId, id])
 }
@@ -342,4 +349,113 @@ model StaffService {
   service     Service      @relation(fields: [tenantId, serviceId], references: [tenantId, id], onDelete: Cascade)
 
   @@id([staffId, serviceId])
+}
+
+model Customer {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  tenantId      String    @db.Uuid
+  name          String    @default("")
+  phone         String?
+  notes         String?
+  /// Marketing needs explicit consent (PDPA); when and how it was given.
+  consentAt     DateTime? @db.Timestamptz
+  consentSource String?
+  optedOutAt    DateTime? @db.Timestamptz
+  erasedAt      DateTime? @db.Timestamptz
+  createdAt     DateTime  @default(now()) @db.Timestamptz
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  bookings      Booking[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, phone])
+}
+
+enum BookingStatus {
+  BOOKED
+  CONFIRMED
+  ARRIVED
+  IN_SERVICE
+  DONE
+  NO_SHOW
+  CANCELLED
+}
+
+enum BookingSource {
+  STAFF
+  WALK_IN
+  ONLINE
+}
+
+model Booking {
+  id         String        @id @default(uuid(7)) @db.Uuid
+  tenantId   String        @db.Uuid
+  branchId   String        @db.Uuid
+  customerId String?       @db.Uuid
+  status     BookingStatus @default(BOOKED)
+  source     BookingSource @default(STAFF)
+  startsAt   DateTime      @db.Timestamptz
+  endsAt     DateTime      @db.Timestamptz
+  note       String?
+  tokenHash  String?       @unique
+  remindedAt DateTime?     @db.Timestamptz
+  createdAt  DateTime      @default(now()) @db.Timestamptz
+  updatedAt  DateTime      @updatedAt @db.Timestamptz
+  tenant     Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  branch     Branch        @relation(fields: [tenantId, branchId], references: [tenantId, id], onDelete: Cascade)
+  customer   Customer?     @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: NoAction)
+
+  items    BookingItem[]
+  segments BusySegment[]
+
+  @@unique([tenantId, id])
+  @@index([branchId, startsAt])
+  @@index([customerId])
+}
+
+/// Name, price and timings are copied, so later price changes do not rewrite history.
+model BookingItem {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  tenantId      String       @db.Uuid
+  branchId      String       @db.Uuid
+  bookingId     String       @db.Uuid
+  serviceId     String       @db.Uuid
+  staffId       String       @db.Uuid
+  name          String
+  startsAt      DateTime     @db.Timestamptz
+  durationMin   Int
+  processingMin Int
+  finishMin     Int
+  bufferMin     Int
+  priceCents    BigInt
+  priceFrom     Boolean
+  sortOrder     Int
+  booking       Booking      @relation(fields: [tenantId, bookingId], references: [tenantId, id], onDelete: Cascade)
+  service       Service      @relation(fields: [tenantId, serviceId], references: [tenantId, id], onDelete: NoAction)
+  staff         StaffProfile @relation(fields: [tenantId, staffId], references: [tenantId, id], onDelete: NoAction)
+}
+
+/// Time a stylist is really occupied. An exclusion constraint forbids overlap.
+model BusySegment {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  tenantId  String       @db.Uuid
+  branchId  String       @db.Uuid
+  bookingId String       @db.Uuid
+  staffId   String       @db.Uuid
+  startsAt  DateTime     @db.Timestamptz
+  endsAt    DateTime     @db.Timestamptz
+  active    Boolean      @default(true)
+  booking   Booking      @relation(fields: [tenantId, bookingId], references: [tenantId, id], onDelete: Cascade)
+  staff     StaffProfile @relation(fields: [tenantId, staffId], references: [tenantId, id], onDelete: NoAction)
+
+  @@index([staffId, startsAt])
+}
+
+/// One row per client operation already carried out, so retries do nothing.
+model AppliedOp {
+  id        String   @id @db.Uuid
+  tenantId  String   @db.Uuid
+  userId    String   @db.Uuid
+  type      String
+  createdAt DateTime @default(now()) @db.Timestamptz
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 }

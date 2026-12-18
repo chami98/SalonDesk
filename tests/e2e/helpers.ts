@@ -20,7 +20,7 @@ export async function signIn(page: Page, email: string) {
 
 /** Nothing sticks out sideways, and every button, field and nav link is 48px tall. */
 export async function expectUsableLayout(page: Page) {
-  await expect(page.locator("h1")).toBeVisible();
+  await expect(page.locator("h1:visible")).toBeVisible();
   const problems = await page.evaluate(() => {
     const found: string[] = [];
     const extra = document.documentElement.scrollWidth - window.innerWidth;
@@ -32,4 +32,18 @@ export async function expectUsableLayout(page: Page) {
     return found;
   });
   expect(problems, page.url()).toEqual([]);
+}
+
+/** Signs up a fresh salon with the gents service list. */
+export async function newSalon(page: Page) {
+  const id = Math.random().toString(36).slice(2, 10);
+  await signIn(page, `${id}@example.com`);
+  await page.getByLabel("Your name").fill("Nimali");
+  await page.getByLabel("Salon name").fill(`E2E ${id}`);
+  await page.getByLabel("Branch name or town").fill("Kandy");
+  await page.getByRole("button", { name: "Create salon" }).click();
+  await expect(page).toHaveURL(/\/setup\/salon/);
+  await page.goto("/more/services");
+  await page.getByRole("button", { name: "Gents", exact: true }).click();
+  await expect(page.getByText("Gents haircut")).toBeVisible();
 }

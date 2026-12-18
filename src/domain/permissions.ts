@@ -4,6 +4,8 @@ import { DomainError } from "./errors";
 const matrix = {
   "today.view": ["OWNER", "MANAGER", "RECEPTIONIST", "STYLIST"],
   "calendar.view": ["OWNER", "MANAGER", "RECEPTIONIST", "STYLIST"],
+  "booking.manage": ["OWNER", "MANAGER", "RECEPTIONIST"],
+  "booking.status": ["OWNER", "MANAGER", "RECEPTIONIST", "STYLIST"],
   "bill.create": ["OWNER", "MANAGER", "RECEPTIONIST"],
   "customers.view": ["OWNER", "MANAGER", "RECEPTIONIST"],
   "salon.manage": ["OWNER"],

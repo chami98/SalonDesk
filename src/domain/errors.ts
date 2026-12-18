@@ -1,4 +1,4 @@
-export type ErrorCode = "forbidden" | "notFound" | "invalid" | "duplicate" | "tooMany";
+export type ErrorCode = "forbidden" | "notFound" | "invalid" | "duplicate" | "tooMany" | "clash";
 
 export class DomainError extends Error {
   constructor(public code: ErrorCode) {

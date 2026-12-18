@@ -15,7 +15,10 @@
     "confirmRemove": "Tap again to remove",
     "inactive": "Inactive",
     "activate": "Activate",
-    "deactivate": "Deactivate"
+    "deactivate": "Deactivate",
+    "close": "Close",
+    "undo": "Undo",
+    "needFirstLoad": "Connect once to load your salon on this device."
   },
   "auth": {
     "title": "Sign in",
@@ -56,7 +59,14 @@
   },
   "today": {
     "emptyTitle": "Nothing booked yet",
-    "emptyBody": "Your takings and appointments will appear here."
+    "emptyBody": "Your takings and appointments will appear here.",
+    "weekBooked": "Booked this week",
+    "weekDone": "Done",
+    "weekMissed": "Missed",
+    "newBill": "New bill",
+    "appointments": "Today's appointments",
+    "publicLink": "Your public page",
+    "open": "Open"
   },
   "calendar": {
     "emptyTitle": "The calendar is not ready yet"
@@ -65,7 +75,13 @@
     "emptyTitle": "Billing is not ready yet"
   },
   "customers": {
-    "emptyTitle": "No customers yet"
+    "emptyTitle": "No customers yet",
+    "search": "Search name or phone",
+    "quickAdd": "Add {phone}",
+    "add": "Add customer",
+    "notes": "Notes",
+    "consent": "Agreed to receive offers by message",
+    "emptyBody": "Type a phone number to add one."
   },
   "placeholder": {
     "body": "This arrives in a later checkpoint.",
@@ -105,7 +121,8 @@
     "notFound": "That no longer exists",
     "invalid": "Check the details and try again",
     "duplicate": "That is already in use",
-    "tooMany": "Too many tries. Please wait."
+    "tooMany": "Too many tries. Please wait.",
+    "clash": "That stylist is already busy then. Choose another time."
   },
   "roles": {
     "OWNER": "Owner",
@@ -220,5 +237,67 @@
     "checklist": "Setup: {done} of {total} done",
     "isDone": "Done",
     "notDone": "Not done"
+  },
+  "status": {
+    "BOOKED": "Booked",
+    "CONFIRMED": "Confirmed",
+    "ARRIVED": "Arrived",
+    "IN_SERVICE": "In service",
+    "DONE": "Done",
+    "NO_SHOW": "No-show",
+    "CANCELLED": "Cancelled"
+  },
+  "booking": {
+    "new": "New booking",
+    "walkIn": "New walk-in",
+    "walkInCustomer": "Walk-in",
+    "stylist": "Stylist",
+    "date": "Date",
+    "time": "Time",
+    "phone": "Phone number",
+    "customerName": "Customer name",
+    "pickService": "Choose at least one service",
+    "stylistCannot": "This stylist does not do one of those services",
+    "badPhone": "Enter a Sri Lankan mobile number",
+    "onLeave": "This stylist is on leave that day",
+    "mark": {
+      "CONFIRMED": "Confirm",
+      "ARRIVED": "Mark arrived",
+      "IN_SERVICE": "Start service",
+      "DONE": "Mark done",
+      "NO_SHOW": "No-show",
+      "CANCELLED": "Cancel booking"
+    },
+    "restore": "Restore booking",
+    "confirmAgain": "Tap again to confirm",
+    "bill": "Make bill",
+    "reschedule": "Change time or stylist",
+    "sameStylist": "Same stylist",
+    "day": "Day",
+    "week": "Week",
+    "previous": "Previous",
+    "next": "Next",
+    "needsConnection": "Connect to the internet to see these dates",
+    "moved": "Moved to {time}",
+    "noStaff": "Add a bookable staff member first",
+    "closed": "The branch is closed this day"
+  },
+  "sync": {
+    "saved": "Saved",
+    "waiting": "{n} waiting",
+    "failed": "{n} need attention",
+    "offline": "Offline",
+    "notSent": "Not sent yet",
+    "attention": "Needs attention",
+    "now": "Sync now",
+    "allGood": "Nothing needs attention",
+    "allGoodBody": "All changes from this device are saved or waiting to send.",
+    "discard": "Discard",
+    "type": {
+      "booking_create": "New booking",
+      "booking_move": "Time change",
+      "booking_status": "Status change",
+      "customer_save": "Customer"
+    }
   }
 }
