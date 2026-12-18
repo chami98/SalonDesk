@@ -3,6 +3,8 @@
 import { Phone, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { eraseAction } from "@/app/_actions/account";
+import { can } from "@/domain/permissions";
 import { toLkMobile } from "@/lib/phone";
 import { uuidv7 } from "@/lib/uuid";
 import { useStore } from "@/offline/store";
@@ -64,12 +66,44 @@ function Customers({ data, query }: { data: Snapshot; query: string }) {
           ))}
         </ul>
       )}
-      {editing && <CustomerSheet customer={editing} onClose={() => setEditing(null)} />}
+      {editing && (
+        <CustomerSheet customer={editing} onClose={() => setEditing(null)}
+          extra={can(data.me.role, "customers.erase") && data.customers.some((c) => c.id === editing.id)
+            ? <PrivacyTools customer={editing} onErased={() => setEditing(null)} />
+            : null} />
+      )}
     </div>
   );
 }
 
-function CustomerSheet({ customer, onClose }: { customer: SnapCustomer; onClose: () => void }) {
+/** Access and erasure requests (PDPA). Online only, for the owner. */
+function PrivacyTools({ customer, onErased }: { customer: SnapCustomer; onErased: () => void }) {
+  const t = useTranslations();
+  const { refresh, online } = useStore();
+  const [asking, setAsking] = useState(false);
+  const [error, setError] = useState("");
+  return (
+    <div className="flex flex-col gap-2 border-t pt-3">
+      <Button asChild variant="ghost"><a href={`/api/customers/${customer.id}`} download>{t("privacy.exportOne")}</a></Button>
+      <Button
+        variant={asking ? "destructive" : "ghost"}
+        disabled={!online}
+        onClick={async () => {
+          if (!asking) return setAsking(true);
+          const r = await eraseAction(customer.id);
+          if (r.error) return setError(t(`errors.${r.error}`));
+          await refresh();
+          onErased();
+        }}
+      >
+        {asking ? t("privacy.confirmErase") : t("privacy.erase")}
+      </Button>
+      {error && <p role="alert" className="text-destructive">{error}</p>}
+    </div>
+  );
+}
+
+function CustomerSheet({ customer, onClose, extra }: { customer: SnapCustomer; onClose: () => void; extra?: React.ReactNode }) {
   const t = useTranslations();
   const { dispatch, discard } = useStore();
   const [name, setName] = useState(customer.name);
@@ -102,6 +136,7 @@ function CustomerSheet({ customer, onClose }: { customer: SnapCustomer; onClose:
       >
         {t("common.save")}
       </Button>
+      {extra}
     </Sheet>
   );
 }

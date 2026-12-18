@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { Client } from "pg";
 
 export async function codeFor(page: Page, recipient: string) {
   const inbox = await page.context().newPage();
@@ -9,7 +10,16 @@ export async function codeFor(page: Page, recipient: string) {
   return code;
 }
 
+/** Every test signs in from one address; the real per-address limits would stop the suite. */
+async function resetLimits() {
+  const client = new Client({ connectionString: process.env.MIGRATION_DATABASE_URL });
+  await client.connect();
+  await client.query('DELETE FROM "RateLimit"; DELETE FROM "Throttle"');
+  await client.end();
+}
+
 export async function signIn(page: Page, email: string) {
+  await resetLimits();
   await page.goto("/sign-in");
   await page.getByLabel("Phone number or email").fill(email);
   await page.getByRole("button", { name: "Send code" }).click();
@@ -46,4 +56,5 @@ export async function newSalon(page: Page) {
   await page.goto("/more/services");
   await page.getByRole("button", { name: "Gents", exact: true }).click();
   await expect(page.getByText("Gents haircut")).toBeVisible();
+  return `E2E ${id}`;
 }

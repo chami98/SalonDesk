@@ -3,6 +3,7 @@ import { reportPdf } from "@/app/_reports/pdf";
 import { reportTables } from "@/app/_reports/tables";
 import { db } from "@/db";
 import { allow } from "@/db/throttle";
+import { entitlements } from "@/domain/entitlements";
 import { can } from "@/domain/permissions";
 import { report } from "@/domain/reports";
 import { toCsv } from "@/lib/csv";
@@ -15,6 +16,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ form
   if (format !== "csv" && format !== "pdf") return new Response("Not found", { status: 404 });
   if (!can(workspace.role, "reports.view")) return new Response("Not allowed", { status: 403 });
   if (!(await allow(`export:${workspace.ctx.userId}`, 30, 600))) return new Response("Too many", { status: 429 });
+
+  const plan = await db.forContext(workspace.ctx, (tx) => entitlements(tx, workspace.ctx.tenantId));
+  if (!plan.features.includes("export")) return new Response("Exporting is not in your plan", { status: 402 });
 
   const range = parseRange(Object.fromEntries(new URL(request.url).searchParams));
   const figures = await report(workspace, range);

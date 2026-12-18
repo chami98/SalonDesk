@@ -137,7 +137,8 @@
     "marketing": "Marketing SMS",
     "messaging": "SMS settings",
     "reports": "Reports",
-    "audit": "Activity log"
+    "audit": "Activity log",
+    "subscription": "Plan and data"
   },
   "theme": {
     "light": "Light",
@@ -164,7 +165,8 @@
     "invalid": "Check the details and try again",
     "duplicate": "That is already in use",
     "tooMany": "Too many tries. Please wait.",
-    "clash": "That stylist is already busy then. Choose another time."
+    "clash": "That stylist is already busy then. Choose another time.",
+    "plan": "Your plan does not include this. See Plan and data."
   },
   "roles": {
     "OWNER": "Owner",
@@ -568,7 +570,82 @@
       "sms_connected": "SMS account connected",
       "sms_disconnected": "SMS account disconnected",
       "staff_invited": "Staff invited",
-      "staff_permissions_changed": "Permissions changed"
+      "staff_permissions_changed": "Permissions changed",
+      "subscription_paid": "Plan payment approved",
+      "subscription_rejected": "Plan payment rejected",
+      "salon_delete_requested": "Deletion asked",
+      "salon_delete_cancelled": "Deletion cancelled",
+      "salon_exported": "All data downloaded",
+      "customer_exported": "Customer data downloaded",
+      "customer_erased": "Customer erased"
     }
+  },
+  "plan": {
+    "plan": "Plan",
+    "plans": "Plans",
+    "months": "Months",
+    "perMonth": "a month",
+    "limits": "Branches {branches} · staff {staff} · {sms} SMS a month",
+    "feature": {
+      "marketing": "Marketing SMS",
+      "export": "Report export"
+    },
+    "state": {
+      "trial": "Free trial until {date}. Everything is included.",
+      "active": "{plan} plan, paid until {date}.",
+      "expired": "Your plan ended on {date}. Billing and the calendar still work."
+    },
+    "pay": "Pay or renew",
+    "payOnline": "Pay online",
+    "bank": "Or pay into our bank account, then send a photo of the slip:",
+    "slip": "Photo of the bank slip",
+    "sendSlip": "Send slip",
+    "slipSent": "Slip received. We will check it and switch your plan on.",
+    "testPayment": "Test payment (no money moves)",
+    "payNow": "Pay now",
+    "history": "Your payments",
+    "status": {
+      "PENDING": "Waiting",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    }
+  },
+  "privacy": {
+    "title": "Privacy",
+    "who": "Salons use {brand} to keep bookings and bills. The salon you visit decides what it records about you.",
+    "what": "Usually your name, phone number, appointments and bills.",
+    "marketing": "Offers are sent only if you agreed, and every offer has a link to stop them.",
+    "rights": "You can ask the salon for a copy of your data, or to erase your name and number.",
+    "yourData": "Your salon's data",
+    "exportAll": "Download everything",
+    "exportOne": "Download this person's data",
+    "erase": "Erase name and number",
+    "confirmErase": "Tap again to erase for good",
+    "askDelete": "Ask us to delete this salon",
+    "typeName": "Type the salon's name to confirm",
+    "keep": "Keep this salon",
+    "deleteRequested": "Deletion asked on {date}. We will remove everything."
+  },
+  "admin": {
+    "title": "Platform admin",
+    "needTotp": "Turn on two-step verification to use the admin area.",
+    "continue": "Continue",
+    "payments": "Payments to check",
+    "noPayments": "Nothing waiting",
+    "viewSlip": "View slip",
+    "approve": "Approve",
+    "confirmApprove": "Tap again to approve",
+    "reject": "Reject",
+    "confirmReject": "Tap again to reject",
+    "salons": "Salons",
+    "since": "since",
+    "paidUntil": "paid until",
+    "delete": "Delete (asked {date})",
+    "confirmDelete": "Tap again. This cannot be undone.",
+    "plans": "Plans and prices",
+    "price": "Price a month (Rs)",
+    "branches": "Branches",
+    "staff": "Staff",
+    "sms": "SMS a month"
   }
 }

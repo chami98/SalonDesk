@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { toMinutes } from "@/lib/time";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { audit } from "./audit";
+import { requireRoom } from "./entitlements";
 import { DomainError } from "./errors";
 import { authorize, type Actor } from "./permissions";
 import { addDefaultHours, assignBranches, WEEKDAYS } from "./schedule";
@@ -42,6 +43,7 @@ export async function createBranch(actor: Actor, input: z.input<typeof branchInp
   const data = branchInput.parse(input);
   return db.forContext(actor.ctx, async (tx) => {
     const tenantId = actor.ctx.tenantId;
+    await requireRoom(tx, tenantId, "branch");
     const branch = await tx.branch.create({ data: { ...data, tenantId } });
     await addDefaultHours(tx, tenantId, branch.id);
     // Owners work everywhere.
@@ -64,6 +66,7 @@ export async function updateBranch(actor: Actor, id: string, input: z.input<type
 export async function setBranchActive(actor: Actor, id: string, active: boolean) {
   authorize(actor, "salon.manage");
   await db.forContext(actor.ctx, async (tx) => {
+    if (active) await requireRoom(tx, actor.ctx.tenantId, "branch");
     if (!active && (await tx.branch.count({ where: { active: true, id: { not: id } } })) === 0) {
       throw new DomainError("invalid"); // a salon needs one open branch
     }

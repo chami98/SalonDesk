@@ -163,6 +163,10 @@ model Tenant {
   messaging MessagingSettings?
   templates MessageTemplate[]
   messages  MessageLog[]
+
+  deleteRequestedAt DateTime?    @db.Timestamptz
+  subscription      Subscription?
+  subPayments       SubPayment[]
 }
 
 model Branch {
@@ -709,4 +713,45 @@ model MessageLog {
 
   @@index([tenantId, createdAt])
   @@index([status, sendAfter])
+}
+
+/// Plans are data, so prices and limits can be changed without a release.
+model Plan {
+  id          String   @id
+  name        String
+  priceCents  BigInt
+  maxBranches Int
+  maxStaff    Int
+  smsCap      Int
+  features    String[]
+  sortOrder   Int      @default(0)
+}
+
+model Subscription {
+  tenantId     String    @id @db.Uuid
+  planId       String
+  trialEndsAt  DateTime? @db.Date
+  paidUntil    DateTime? @db.Date
+  /// The expiry date the salon has already been reminded about.
+  remindedFor  DateTime? @db.Date
+  tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model SubPayment {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  tenantId    String    @db.Uuid
+  planId      String
+  months      Int
+  amountCents BigInt
+  method      String
+  status      String    @default("PENDING")
+  slipMime    String?
+  note        String?
+  createdAt   DateTime  @default(now()) @db.Timestamptz
+  decidedAt   DateTime? @db.Timestamptz
+  decidedBy   String?   @db.Uuid
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, id])
+  @@index([status])
 }

@@ -9,11 +9,11 @@ import { atMinutes, colomboDate, minutesInto, timeLabel } from "@/lib/time";
 import { sms } from "@/providers/messaging";
 import { gateway, type Credentials, type GatewayName } from "@/providers/sms-gateways";
 import { audit } from "./audit";
+import { entitlements, requireFeature } from "./entitlements";
 import { DomainError } from "./errors";
 import { authorize, type Actor } from "./permissions";
 import { allow } from "@/db/throttle";
 
-const platformCap = () => Number(process.env.PLATFORM_SMS_MONTHLY_CAP || 200);
 /** Marketing is only sent between these times, Sri Lanka time. */
 const MARKETING_FROM = 8 * 60;
 const MARKETING_TO = 20 * 60;
@@ -42,12 +42,14 @@ export async function queueFromTemplate(tx: Tx, tenantId: string, kind: Template
 
 const monthStart = () => atMinutes(`${colomboDate().slice(0, 7)}-01`, 0);
 
-export async function platformUsage(tx: Tx) {
+/** The plan's allowance on the shared account, unless the server overrides it. */
+export async function platformUsage(tx: Tx, tenantId: string) {
   const r = await tx.messageLog.aggregate({
     where: { via: "platform", status: { in: ["SENDING", "SENT"] }, createdAt: { gte: monthStart() } },
     _sum: { segments: true },
   });
-  return { used: r._sum.segments ?? 0, cap: platformCap() };
+  const override = process.env.PLATFORM_SMS_MONTHLY_CAP;
+  return { used: r._sum.segments ?? 0, cap: override ? Number(override) : (await entitlements(tx, tenantId)).smsCap };
 }
 
 function credentialsOf(secret: string, senderId: string): Credentials {
@@ -65,7 +67,7 @@ export async function deliver(tenantId: string, id: string): Promise<void> {
     const settings = await tx.messagingSettings.findUnique({ where: { tenantId } });
     const own = settings?.provider && settings.secret && settings.senderId ? settings : null;
     if (!own) {
-      const { used, cap } = await platformUsage(tx);
+      const { used, cap } = await platformUsage(tx, tenantId);
       // This message is already counted in `used`.
       if (used + message.segments > cap) return { message, own, capped: true };
       await tx.messageLog.update({ where: { id }, data: { via: "platform" } });
@@ -238,7 +240,7 @@ export async function previewCampaign(actor: Actor, input: z.input<typeof campai
     const settings = await tx.messagingSettings.findUnique({ where: { tenantId: actor.ctx.tenantId } });
     const sample = fill(data.body, { name: list[0]?.name ?? "" }) + optOutLine(list[0]?.id ?? "00000000-0000-0000-0000-000000000000");
     const segments = list.reduce((n, c) => n + smsSegments(fill(data.body, { name: c.name }) + optOutLine(c.id)).segments, 0);
-    const usage = await platformUsage(tx);
+    const usage = await platformUsage(tx, actor.ctx.tenantId);
     return {
       recipients: list.length,
       sample,
@@ -261,6 +263,7 @@ export async function sendCampaign(actor: Actor, input: z.input<typeof campaignI
       ? new Date()
       : atMinutes(minute < MARKETING_FROM ? today : colomboDate(new Date(Date.now() + 86_400_000)), MARKETING_FROM);
   return db.forContext(actor.ctx, async (tx) => {
+    await requireFeature(tx, actor.ctx.tenantId, "marketing");
     const list = await recipients(tx, data.audience);
     for (const c of list) {
       await queueMessage(tx, actor.ctx.tenantId, { kind: "campaign", to: c.phone!, body: fill(data.body, { name: c.name }) + optOutLine(c.id), sendAfter });

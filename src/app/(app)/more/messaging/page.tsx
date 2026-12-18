@@ -18,7 +18,7 @@ export default async function MessagingPage() {
     settings: await tx.messagingSettings.findUnique({ where: { tenantId: workspace.ctx.tenantId } }),
     templates: await tx.messageTemplate.findMany(),
     log: await tx.messageLog.findMany({ orderBy: { createdAt: "desc" }, take: 30 }),
-    usage: await platformUsage(tx),
+    usage: await platformUsage(tx, workspace.ctx.tenantId),
   }));
   const s = data.settings;
   const balance = s?.provider ? await smsBalance(workspace) : null;

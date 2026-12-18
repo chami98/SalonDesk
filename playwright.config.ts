@@ -21,7 +21,7 @@ export default defineConfig({
     url: "http://localhost:3100/sign-in",
     // Never reuse a dev server: it would be writing to the development database.
     reuseExistingServer: false,
-    env: { DATABASE_URL: process.env.DATABASE_URL ?? "", MESSAGING_PROVIDER: "fake", ALLOW_FAKE_PROVIDERS: "true" },
+    env: { DATABASE_URL: process.env.DATABASE_URL ?? "", MESSAGING_PROVIDER: "fake", ALLOW_FAKE_PROVIDERS: "true", PLATFORM_ADMIN_EMAILS: "admin@example.com", PLATFORM_BANK_DETAILS: "Test Bank 000-000" },
     timeout: 300_000,
   },
 });

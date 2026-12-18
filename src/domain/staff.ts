@@ -5,6 +5,7 @@ import { brand } from "@/config/brand";
 import { toLkMobile } from "@/lib/phone";
 import { email as emailProvider, sms } from "@/providers/messaging";
 import { audit } from "./audit";
+import { requireRoom } from "./entitlements";
 import { DomainError, isUniqueViolation } from "./errors";
 import { authorize, type Actor } from "./permissions";
 import { assignBranches } from "./schedule";
@@ -76,6 +77,7 @@ export async function saveStaff(actor: Actor, id: string | null, input: z.input<
       const before = id ? await editable(tx, actor, id) : null;
       // The owner role is never given or taken away here.
       if ((before?.role === "OWNER") !== (data.role === "OWNER")) throw new DomainError("forbidden");
+      if (!before) await requireRoom(tx, tenantId, "staff");
       // Once someone has signed in, their contact belongs to their account.
       const contactData = before?.membershipId ? {} : { phone, email };
       const staffId = before
@@ -127,6 +129,7 @@ export async function setStaffActive(actor: Actor, id: string, active: boolean) 
   await db.forContext(actor.ctx, async (tx) => {
     const staff = await editable(tx, actor, id);
     if (staff.role === "OWNER") throw new DomainError("forbidden");
+    if (active && !staff.active) await requireRoom(tx, actor.ctx.tenantId, "staff");
     await tx.staffProfile.update({ where: { id }, data: { active } });
     if (staff.membershipId) await tx.membership.update({ where: { id: staff.membershipId }, data: { active } });
     await audit(tx, actor.ctx, active ? "staff.activated" : "staff.deactivated", "StaffProfile", id);

@@ -1,0 +1,70 @@
+import { z } from "zod";
+import { db } from "@/db";
+import { audit } from "./audit";
+import { DomainError } from "./errors";
+import { authorize, type Actor } from "./permissions";
+
+/** Everything the salon holds about one person. */
+export async function exportCustomer(actor: Actor, customerId: string) {
+  authorize(actor, "customers.erase");
+  const id = z.uuid().parse(customerId);
+  return db.forContext(actor.ctx, async (tx) => {
+    const customer = await tx.customer.findUnique({ where: { id } });
+    if (!customer) throw new DomainError("notFound");
+    await audit(tx, actor.ctx, "customer.exported", "Customer", id);
+    return {
+      customer,
+      bookings: await tx.booking.findMany({ where: { customerId: id }, include: { items: true }, omit: { tokenHash: true } }),
+      bills: await tx.bill.findMany({ where: { customerId: id }, include: { lines: true, payments: true } }),
+      messages: customer.phone ? await tx.messageLog.findMany({ where: { recipient: customer.phone } }) : [],
+    };
+  });
+}
+
+/**
+ * Removes what identifies a person. Bills and bookings stay, without a name or
+ * number, because accounts have to be kept.
+ */
+export async function eraseCustomer(actor: Actor, customerId: string) {
+  authorize(actor, "customers.erase");
+  const id = z.uuid().parse(customerId);
+  await db.forContext(actor.ctx, async (tx) => {
+    const customer = await tx.customer.findUnique({ where: { id } });
+    if (!customer) throw new DomainError("notFound");
+    if (customer.phone) {
+      await tx.messageLog.updateMany({ where: { recipient: customer.phone, status: "QUEUED" }, data: { status: "FAILED", error: "erased" } });
+      await tx.messageLog.updateMany({ where: { recipient: customer.phone }, data: { recipient: "erased", body: "" } });
+    }
+    await tx.booking.updateMany({ where: { customerId: id }, data: { note: null, tokenHash: null } });
+    await tx.customer.update({
+      where: { id },
+      data: { name: "", phone: null, notes: null, consentAt: null, consentSource: null, erasedAt: new Date() },
+    });
+    await audit(tx, actor.ctx, "customer.erased", "Customer", id);
+  });
+}
+
+/** The salon's whole data set, for the owner to take with them. */
+export async function exportSalon(actor: Actor) {
+  authorize(actor, "salon.manage");
+  return db.forContext(actor.ctx, async (tx) => {
+    await audit(tx, actor.ctx, "salon.exported", "Tenant", actor.ctx.tenantId);
+    return {
+      salon: await tx.tenant.findUniqueOrThrow({ where: { id: actor.ctx.tenantId } }),
+      branches: await tx.branch.findMany({ include: { hours: true } }),
+      staff: await tx.staffProfile.findMany({ include: { leaves: true } }),
+      workingDays: await tx.workingDay.findMany(),
+      categories: await tx.serviceCategory.findMany(),
+      services: await tx.service.findMany(),
+      products: await tx.product.findMany(),
+      customers: await tx.customer.findMany(),
+      bookings: await tx.booking.findMany({ include: { items: true }, omit: { tokenHash: true } }),
+      bills: await tx.bill.findMany({ include: { lines: true, payments: true, refunds: true } }),
+      cashSessions: await tx.cashSession.findMany(),
+      messages: await tx.messageLog.findMany(),
+    };
+  });
+}
+
+/** JSON with money (BigInt) as strings. */
+export const toJson = (value: unknown) => JSON.stringify(value, (_, v) => (typeof v === "bigint" ? v.toString() : v), 2);

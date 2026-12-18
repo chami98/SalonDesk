@@ -44,6 +44,15 @@ export const db = {
 export const system = {
   dueMessages: () => prisma.$queryRaw<{ id: string; tenant_id: string }[]>`SELECT id, tenant_id FROM due_messages()`,
   reminderTenants: () => prisma.$queryRaw<{ tenant_id: string }[]>`SELECT tenant_id FROM reminder_tenants()`,
+  salons: () =>
+    prisma.$queryRaw<
+      { id: string; name: string; slug: string; created_at: Date; plan: string | null; trial_ends: Date | null; paid_until: Date | null;
+        delete_requested: Date | null; pending: bigint; owner_phone: string | null; reminded_for: Date | null }[]
+    >`SELECT id::text, name, slug, created_at, plan, trial_ends, paid_until, delete_requested, pending, owner_phone, reminded_for FROM admin_salons()`,
+  pendingPayments: () =>
+    prisma.$queryRaw<
+      { id: string; tenant_id: string; salon: string; plan: string; months: number; amount: bigint; method: string; created_at: Date }[]
+    >`SELECT id::text, tenant_id::text, salon, plan, months, amount, method, created_at FROM admin_pending_payments()`,
   optOut: (customerId: string) => prisma.$queryRaw<{ name: string | null }[]>`SELECT opt_out(${customerId}::uuid) AS name`,
 };
 
@@ -54,6 +63,7 @@ export const identityDb = {
   userTotp: prisma.userTotp,
   phoneOtp: prisma.phoneOtp,
   devMessage: prisma.devMessage,
+  plan: prisma.plan,
 };
 
 /** For the Better Auth adapter only. */
