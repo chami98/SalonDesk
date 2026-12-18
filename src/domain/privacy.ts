@@ -35,6 +35,7 @@ export async function eraseCustomer(actor: Actor, customerId: string) {
       await tx.messageLog.updateMany({ where: { recipient: customer.phone, status: "QUEUED" }, data: { status: "FAILED", error: "erased" } });
       await tx.messageLog.updateMany({ where: { recipient: customer.phone }, data: { recipient: "erased", body: "" } });
     }
+    await tx.event.updateMany({ where: { customerId: id }, data: { venue: "", notes: "" } });
     await tx.booking.updateMany({ where: { customerId: id }, data: { note: null, tokenHash: null } });
     await tx.customer.update({
       where: { id },
@@ -61,6 +62,8 @@ export async function exportSalon(actor: Actor) {
       bookings: await tx.booking.findMany({ include: { items: true }, omit: { tokenHash: true } }),
       bills: await tx.bill.findMany({ include: { lines: true, payments: true, refunds: true } }),
       cashSessions: await tx.cashSession.findMany(),
+      deposits: await tx.deposit.findMany(),
+      events: await tx.event.findMany({ include: { lines: true, payments: true } }),
       messages: await tx.messageLog.findMany(),
     };
   });

@@ -16,6 +16,7 @@ const matrix = {
   "reports.view": ["OWNER", "MANAGER"],
   "audit.view": ["OWNER"],
   "customers.erase": ["OWNER"],
+  "events.manage": ["OWNER", "MANAGER", "RECEPTIONIST"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof matrix;

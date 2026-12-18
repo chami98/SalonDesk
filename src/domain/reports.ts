@@ -22,6 +22,7 @@ async function figures(tx: Tx, range: Range) {
   const refunds = await tx.refund.findMany({ where: { businessDate: days } });
   const taken = await tx.deposit.findMany({ where: { paidDate: days } });
   const returned = await tx.deposit.findMany({ where: { refundedDate: days } });
+  const staged = await tx.eventPayment.findMany({ where: { paidDate: days } });
   const bookings = await tx.booking.findMany({ where: { startsAt: instants } });
   const newCustomers = await tx.customer.count({ where: { createdAt: instants } });
   const staff = await tx.staffProfile.findMany({ select: { id: true, name: true } });
@@ -32,6 +33,7 @@ async function figures(tx: Tx, range: Range) {
   const money = payments.filter((p) => p.method !== "DEPOSIT");
   for (const p of money) add(methods, p.method, 1, Number(p.amountCents));
   for (const d of taken) add(methods, "DEPOSIT", 1, Number(d.amountCents));
+  for (const p of staged) add(methods, p.method ?? "CASH", 1, Number(p.amountCents));
   const items = new Map<string, { count: number; cents: number }>();
   const byStaff = new Map<string, { count: number; cents: number }>();
   const byDay = new Map<number, { count: number; cents: number }>();
@@ -50,7 +52,7 @@ async function figures(tx: Tx, range: Range) {
   const statuses = new Map<string, { count: number; cents: number }>();
   for (const b of bookings) add(statuses, b.status, 1, 0);
 
-  const collected = sum(money.map((p) => p.amountCents)) + sum(taken.map((d) => d.amountCents));
+  const collected = sum(money.map((p) => p.amountCents)) + sum(taken.map((d) => d.amountCents)) + sum(staged.map((p) => p.amountCents));
   const refunded = sum(refunds.map((r) => r.amountCents)) + sum(returned.map((d) => d.amountCents));
   return {
     bills: bills.length,

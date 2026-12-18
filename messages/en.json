@@ -141,7 +141,9 @@
     "subscription": "Plan and data",
     "holidays": "Holidays and closures",
     "deposits": "Deposits",
-    "depositRules": "Deposit rules"
+    "depositRules": "Deposit rules",
+    "events": "Weddings and events",
+    "packages": "Event packages"
   },
   "theme": {
     "light": "Light",
@@ -597,7 +599,10 @@
       "deposit_rejected": "Deposit slip rejected",
       "deposit_refunded": "Deposit returned",
       "deposit_expired": "Booking released, no deposit",
-      "payments_settings_changed": "Payment settings changed"
+      "payments_settings_changed": "Payment settings changed",
+      "event_discount": "Event discount",
+      "event_payment": "Event payment received",
+      "event_status": "Event status changed"
     }
   },
   "plan": {
@@ -723,5 +728,64 @@
     "merchantSecret": "PayHere merchant secret",
     "secretSaved": "Saved. Leave empty to keep it.",
     "sandbox": "Test mode (PayHere sandbox)"
+  },
+  "events": {
+    "kind": {
+      "BRIDE": "Bride",
+      "GROOM": "Groom",
+      "HOMECOMING": "Homecoming",
+      "ENGAGEMENT": "Engagement",
+      "OTHER": "Other occasion"
+    },
+    "status": {
+      "QUOTE": "Quotation",
+      "CONFIRMED": "Confirmed",
+      "DONE": "Done",
+      "CANCELLED": "Cancelled"
+    },
+    "none": "No weddings or events yet",
+    "noneBody": "Add one to prepare a quotation and hold staff time.",
+    "new": "New wedding or event",
+    "create": "Create",
+    "occasion": "Occasion",
+    "venue": "Venue",
+    "quotation": "Quotation",
+    "agreement": "Agreement",
+    "confirm": "Confirm and hold staff time",
+    "done": "Mark done",
+    "cancel": "Cancel event",
+    "sure": "Tap again to confirm",
+    "timeline": "People and timeline",
+    "addPerson": "Add a person or service",
+    "person": "Who it is for",
+    "package": "Package",
+    "custom": "No package",
+    "description": "What (e.g. trial, saree draping)",
+    "priceHint": "Leave empty to use the package price",
+    "qty": "How many",
+    "noStaff": "Not assigned",
+    "atVenue": "At the venue",
+    "money": "Price and payments",
+    "services": "Services",
+    "travel": "Transport",
+    "due": "due {date}",
+    "suggest": "Suggest advance and balance",
+    "advance": "Advance",
+    "balanceStage": "Balance",
+    "addStage": "Add a payment stage",
+    "stageName": "Name of payment",
+    "dueDate": "Due date",
+    "details": "Venue, transport and terms",
+    "travelCharge": "Transport charge (Rs)",
+    "travelMin": "Travel minutes each way",
+    "discount": "Discount (Rs)",
+    "terms": "Terms",
+    "notes": "Notes for staff",
+    "addPackage": "Add a package",
+    "includes": "What is included, one per line",
+    "back": "Back",
+    "schedule": "Payment schedule",
+    "signCustomer": "Customer's signature",
+    "signSalon": "For the salon"
   }
 }

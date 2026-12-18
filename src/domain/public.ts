@@ -117,7 +117,7 @@ async function slotsFor(tx: Tx, q: z.infer<typeof slotQuery>, ignoreBooking?: st
     include: {
       branches: { include: { days: true } },
       leaves: { where: { fromDate: { lte: new Date(q.date) }, toDate: { gte: new Date(q.date) } } },
-      segments: { where: { active: true, bookingId: ignoreBooking ? { not: ignoreBooking } : undefined, startsAt: { lt: dayEnd }, endsAt: { gt: dayStart } } },
+      segments: { where: { active: true, OR: ignoreBooking ? [{ bookingId: null }, { bookingId: { not: ignoreBooking } }] : undefined, startsAt: { lt: dayEnd }, endsAt: { gt: dayStart } } },
     },
   });
   const days: StaffDay[] = staff.map((s) => {

@@ -206,7 +206,11 @@ export async function cashTaken(tx: Tx, branchId: string, date: string) {
   const where = { branchId, businessDate: new Date(date), method: "CASH" as const };
   const taken = await tx.payment.aggregate({ _sum: { amountCents: true }, where: { ...where, bill: { status: { not: "VOID" } } } });
   const back = await tx.refund.aggregate({ _sum: { amountCents: true }, where });
-  return (taken._sum.amountCents ?? 0n) - (back._sum.amountCents ?? 0n);
+  // Advances and deposits handed over in cash are in the drawer too.
+  const on = new Date(date);
+  const staged = await tx.eventPayment.aggregate({ _sum: { amountCents: true }, where: { branchId, paidDate: on, method: "CASH" } });
+  const deposits = await tx.deposit.aggregate({ _sum: { amountCents: true }, where: { branchId, paidDate: on, method: "cash" } });
+  return (taken._sum.amountCents ?? 0n) + (staged._sum.amountCents ?? 0n) + (deposits._sum.amountCents ?? 0n) - (back._sum.amountCents ?? 0n);
 }
 
 export const cashUpInput = z.object({ branchId: z.uuid(), date: z.iso.date(), openingCents: cents, countedCents: cents, note: z.string().trim().max(200) });

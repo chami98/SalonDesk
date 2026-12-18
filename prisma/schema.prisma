@@ -172,6 +172,11 @@ model Tenant {
   closures   Closure[]
   nekathTimes AuspiciousTime[]
 
+  packages      EventPackage[]
+  events        Event[]
+  eventLines    EventLine[]
+  eventPayments EventPayment[]
+
   paymentSettings PaymentSettings?
   deposits        Deposit[]
 }
@@ -473,12 +478,13 @@ model BusySegment {
   id        String       @id @default(uuid(7)) @db.Uuid
   tenantId  String       @db.Uuid
   branchId  String       @db.Uuid
-  bookingId String       @db.Uuid
+  bookingId String?      @db.Uuid
+  eventId   String?      @db.Uuid
   staffId   String       @db.Uuid
   startsAt  DateTime     @db.Timestamptz
   endsAt    DateTime     @db.Timestamptz
   active    Boolean      @default(true)
-  booking   Booking      @relation(fields: [tenantId, bookingId], references: [tenantId, id], onDelete: Cascade)
+  booking   Booking?     @relation(fields: [tenantId, bookingId], references: [tenantId, id], onDelete: Cascade)
   staff     StaffProfile @relation(fields: [tenantId, staffId], references: [tenantId, id], onDelete: NoAction)
 
   @@index([staffId, startsAt])
@@ -838,4 +844,90 @@ model Deposit {
 
   @@unique([tenantId, bookingId])
   @@index([status])
+}
+
+enum EventKind {
+  BRIDE
+  GROOM
+  HOMECOMING
+  ENGAGEMENT
+  OTHER
+}
+
+enum EventStatus {
+  QUOTE
+  CONFIRMED
+  DONE
+  CANCELLED
+}
+
+model EventPackage {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  tenantId    String    @db.Uuid
+  kind        EventKind
+  name        String
+  /// What is included, one item per line.
+  includes    String    @default("")
+  priceCents  BigInt
+  durationMin Int       @default(120)
+  hidden      Boolean   @default(false)
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+/// A wedding or other occasion: several people, several staff, paid in stages.
+model Event {
+  id            String      @id @default(uuid(7)) @db.Uuid
+  tenantId      String      @db.Uuid
+  branchId      String      @db.Uuid
+  customerId    String      @db.Uuid
+  kind          EventKind
+  status        EventStatus @default(QUOTE)
+  date          DateTime    @db.Date
+  venue         String      @default("")
+  travelCents   BigInt      @default(0)
+  /// Time kept free on each side of work done at the venue.
+  travelMin     Int         @default(0)
+  discountCents BigInt      @default(0)
+  terms         String      @default("")
+  notes         String      @default("")
+  createdAt     DateTime    @default(now()) @db.Timestamptz
+  tenant        Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  lines         EventLine[]
+  payments      EventPayment[]
+
+  @@unique([tenantId, id])
+  @@index([branchId, date])
+}
+
+/// One person's service: the bride, a bridesmaid, a trial session, saree draping.
+model EventLine {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  tenantId    String   @db.Uuid
+  branchId    String   @db.Uuid
+  eventId     String   @db.Uuid
+  person      String
+  description String
+  qty         Int      @default(1)
+  unitCents   BigInt
+  staffId     String?  @db.Uuid
+  date        DateTime @db.Date
+  startMin    Int?
+  durationMin Int      @default(60)
+  atVenue     Boolean  @default(false)
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  event       Event    @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+}
+
+model EventPayment {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  tenantId    String     @db.Uuid
+  branchId    String     @db.Uuid
+  eventId     String     @db.Uuid
+  label       String
+  dueDate     DateTime   @db.Date
+  amountCents BigInt
+  paidDate    DateTime?  @db.Date
+  method      PayMethod?
+  tenant      Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  event       Event      @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
 }
