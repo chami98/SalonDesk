@@ -1,3 +1,4 @@
+import { followUps } from "@/domain/feedback";
 import { releaseUnpaid } from "@/domain/deposits";
 import { processDue } from "@/domain/messaging";
 import { renewalReminders } from "@/domain/subscriptions";
@@ -17,6 +18,7 @@ export function startWorker() {
       if (Date.now() - lastRenewals > 3_600_000) {
         lastRenewals = Date.now();
         await renewalReminders();
+        await followUps();
       }
     } catch (e) {
       console.error("worker:", e instanceof Error ? e.message : e);

@@ -3,6 +3,7 @@ import { db, type Tx } from "@/db";
 import { allow } from "@/db/throttle";
 import { uuidv7 } from "@/lib/uuid";
 import { queueFromTemplate } from "./messaging";
+import { askForRating } from "./feedback";
 import { awardPoints, reverseLoyalty } from "./loyalty";
 import { consumeForBill, returnForBill } from "./stock";
 import { billStatus, billTotals, REDEMPTIONS } from "@/lib/bill-math";
@@ -132,6 +133,7 @@ export async function createBill(tx: Tx, actor: Actor, input: z.input<typeof bil
 
   // After the deposit, which counts as money paid.
   await awardPoints(tx, tenantId, data.id);
+  await askForRating(tx, tenantId, data.id);
 
   await audit(tx, actor.ctx, "bill.created", "Bill", data.id, { number, total: totals.total, tip: totals.tip }, data.branchId);
   if (totals.discount > 0) {
@@ -171,6 +173,7 @@ export async function payBill(tx: Tx, actor: Actor, input: z.input<typeof payInp
   await addPayments(tx, actor, bill, payments, new Date(createdAt));
   await tx.bill.update({ where: { id: billId }, data: { paidCents: paid, status: billStatus(Number(due), Number(paid)) } });
   await awardPoints(tx, actor.ctx.tenantId, billId);
+  await askForRating(tx, actor.ctx.tenantId, billId);
   await audit(tx, actor.ctx, "bill.payment", "Bill", billId, { number: bill.number, paid: String(paid) }, bill.branchId);
 }
 

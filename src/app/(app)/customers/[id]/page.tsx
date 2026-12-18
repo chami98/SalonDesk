@@ -11,6 +11,8 @@ import { CheckField, PageTitle, Section, SelectField, TextArea } from "@/ui/fiel
 import { ActionButton, ActionForm } from "@/ui/form";
 import { PhotoUpload } from "./photos";
 
+const numbers = (n: number) => [{ value: "", label: "—" }, ...Array.from({ length: n }, (_, i) => String(i + 1).padStart(2, "0")).map((v) => ({ value: v, label: v }))];
+
 export default async function CustomerPage({ params }: { params: Promise<{ id: string }> }) {
   const workspace = await requireWorkspace("customers.view");
   const found = await customerProfile(workspace, (await params).id);
@@ -28,6 +30,10 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
         <ActionForm action={profileAction.bind(null, customer.id)} submit={t("common.save")}>
           <TextArea label={t("profile.preferences")} name="preferences" maxLength={1000} defaultValue={customer.preferences ?? ""} />
           <TextArea label={t("profile.allergies")} name="allergies" maxLength={500} defaultValue={customer.allergies ?? ""} />
+          <div className="grid grid-cols-2 gap-2">
+            <SelectField label={t("profile.birthDay")} name="birthDay" defaultValue={customer.birthday?.slice(3) ?? ""} options={numbers(31)} />
+            <SelectField label={t("profile.birthMonth")} name="birthMonth" defaultValue={customer.birthday?.slice(0, 2) ?? ""} options={numbers(12)} />
+          </div>
           <CheckField label={t("profile.photoConsent")} name="photoConsent" defaultChecked={Boolean(customer.photoConsentAt)} />
         </ActionForm>
       </Section>

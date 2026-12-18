@@ -38,6 +38,7 @@ export const profileInput = z.object({
   preferences: z.string().trim().max(1000),
   allergies: z.string().trim().max(500),
   photoConsent: z.boolean(),
+  birthday: z.string().regex(/^(|(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01]))$/).default(""),
 });
 
 export async function saveProfile(actor: Actor, customerId: string, input: z.input<typeof profileInput>) {
@@ -50,7 +51,7 @@ export async function saveProfile(actor: Actor, customerId: string, input: z.inp
     const consentAt = data.photoConsent ? (customer.photoConsentAt ?? new Date()) : null;
     await tx.customer.update({
       where: { id },
-      data: { preferences: data.preferences || null, allergies: data.allergies || null, photoConsentAt: consentAt },
+      data: { birthday: data.birthday || null, preferences: data.preferences || null, allergies: data.allergies || null, photoConsentAt: consentAt },
     });
     if (Boolean(customer.photoConsentAt) !== data.photoConsent) {
       await audit(tx, actor.ctx, data.photoConsent ? "photo.consent_given" : "photo.consent_withdrawn", "Customer", id);

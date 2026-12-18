@@ -19,6 +19,7 @@ const matrix = {
   "money.manage": ["OWNER"],
   "expenses.add": ["OWNER", "MANAGER"],
   "queue.manage": ["OWNER", "MANAGER", "RECEPTIONIST"],
+  "feedback.view": ["OWNER", "MANAGER"],
   "events.manage": ["OWNER", "MANAGER", "RECEPTIONIST"],
 } as const satisfies Record<string, readonly Role[]>;
 

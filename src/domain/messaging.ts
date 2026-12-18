@@ -229,7 +229,7 @@ export const whatsAppInput = z.object({
   phoneNumberId: z.string().trim().regex(/^\d{5,30}$/),
   /** Empty keeps the stored token. */
   token: z.string().trim().max(600),
-  templates: z.record(z.enum(TEMPLATE_KINDS), z.string().trim().regex(/^[a-z0-9_]{0,100}$/)),
+  templates: z.partialRecord(z.enum(TEMPLATE_KINDS), z.string().trim().regex(/^[a-z0-9_]{0,100}$/)),
 });
 
 export async function saveWhatsApp(actor: Actor, input: z.input<typeof whatsAppInput>): Promise<void> {
@@ -257,7 +257,7 @@ export const AUDIENCES = ["all", "recent", "inactive"] as const;
 export type Audience = (typeof AUDIENCES)[number];
 
 export const optOutToken = (customerId: string) => `${customerId}.${hmac(`optout:${customerId}`).slice(0, 16)}`;
-const optOutLine = (customerId: string) => `\nStop: ${process.env.BETTER_AUTH_URL}/u/${optOutToken(customerId)}`;
+export const optOutLine = (customerId: string) => `\nStop: ${process.env.BETTER_AUTH_URL}/u/${optOutToken(customerId)}`;
 
 /** Only people who consented and have not opted out. "Inactive" means no visit for 60 days. */
 async function recipients(tx: Tx, audience: Audience) {

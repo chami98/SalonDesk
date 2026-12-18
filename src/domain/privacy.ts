@@ -46,11 +46,13 @@ export async function eraseCustomer(actor: Actor, customerId: string) {
     await tx.booking.updateMany({ where: { customerId: id }, data: { note: null, tokenHash: null } });
     await tx.customer.update({
       where: { id },
-      data: { preferences: null, allergies: null, photoConsentAt: null, name: "", phone: null, notes: null, consentAt: null, consentSource: null, erasedAt: new Date() },
+      data: { birthday: null, preferences: null, allergies: null, photoConsentAt: null, name: "", phone: null, notes: null, consentAt: null, consentSource: null, erasedAt: new Date() },
     });
     await audit(tx, actor.ctx, "customer.erased", "Customer", id);
     const kept = await tx.customerPhoto.findMany({ where: { customerId: id } });
     await tx.customerPhoto.deleteMany({ where: { customerId: id } });
+    const bills = await tx.bill.findMany({ where: { customerId: id }, select: { id: true } });
+    await tx.feedback.updateMany({ where: { billId: { in: bills.map((b) => b.id) } }, data: { comment: "" } });
     await tx.colourFormula.deleteMany({ where: { customerId: id } });
     await tx.customer.updateMany({ where: { referredById: id }, data: { referredById: null } });
     return kept;
@@ -76,6 +78,7 @@ export async function exportSalon(actor: Actor) {
       bills: await tx.bill.findMany({ include: { lines: true, payments: true, refunds: true } }),
       cashSessions: await tx.cashSession.findMany(),
       deposits: await tx.deposit.findMany(),
+      feedback: await tx.feedback.findMany(),
       queueEntries: await tx.queueEntry.findMany(),
       pointsEntries: await tx.pointsEntry.findMany(),
       vouchers: await tx.voucher.findMany(),

@@ -5,7 +5,8 @@ import { checked, run, text, type State } from "./run";
 
 export async function profileAction(customerId: string, _: State, f: FormData) {
   return run("customers.view", (w) =>
-    saveProfile(w, customerId, { preferences: text(f, "preferences"), allergies: text(f, "allergies"), photoConsent: checked(f, "photoConsent") }),
+    saveProfile(w, customerId, { preferences: text(f, "preferences"), allergies: text(f, "allergies"), photoConsent: checked(f, "photoConsent"),
+      birthday: text(f, "birthMonth") && text(f, "birthDay") ? `${text(f, "birthMonth")}-${text(f, "birthDay")}` : "" }),
   );
 }
 export async function formulaAction(customerId: string, _: State, f: FormData) {

@@ -185,6 +185,8 @@ model Tenant {
   salaryRuns      SalaryRun[]
   payrollSettings PayrollSettings?
 
+  followUpSettings FollowUpSettings?
+  feedback         Feedback[]
   queueEntries     QueueEntry[]
   loyaltySettings  LoyaltySettings?
   pointsEntries    PointsEntry[]
@@ -429,6 +431,10 @@ model Customer {
   formulas      ColourFormula[]
   photos        CustomerPhoto[]
   referredById  String?          @db.Uuid
+  /// "MM-DD"; the year is not needed, so it is not kept.
+  birthday      String?
+  /// Set when a rebooking or birthday text was last queued.
+  nudgedOn      DateTime?        @db.Date
   points        PointsEntry[]
   packages      CustomerPackage[]
   createdAt     DateTime  @default(now()) @db.Timestamptz
@@ -1234,4 +1240,30 @@ model QueueEntry {
   tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@unique([branchId, kind, date, number])
+}
+
+model FollowUpSettings {
+  tenantId        String    @id @db.Uuid
+  askRating       Boolean   @default(false)
+  googleReviewUrl String?
+  /// Days after a visit to suggest coming back; 0 is off.
+  rebookAfterDays Int       @default(0)
+  birthday        Boolean   @default(false)
+  dailySummary    Boolean   @default(false)
+  nudgedOn        DateTime? @db.Date
+  summarySentOn   DateTime? @db.Date
+  tenant          Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model Feedback {
+  billId    String    @id @db.Uuid
+  tenantId  String    @db.Uuid
+  branchId  String    @db.Uuid
+  rating    Int
+  comment   String    @default("")
+  handledAt DateTime? @db.Timestamptz
+  createdAt DateTime  @default(now()) @db.Timestamptz
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
 }

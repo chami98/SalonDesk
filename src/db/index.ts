@@ -44,6 +44,9 @@ export const db = {
 export const system = {
   dueMessages: () => prisma.$queryRaw<{ id: string; tenant_id: string }[]>`SELECT id, tenant_id FROM due_messages()`,
   reminderTenants: () => prisma.$queryRaw<{ tenant_id: string }[]>`SELECT tenant_id FROM reminder_tenants()`,
+  followUpTenants: (today: string) =>
+    prisma.$queryRaw<{ id: string; name: string; slug: string; owner_phone: string | null }[]>`
+      SELECT id::text, name, slug, owner_phone FROM follow_up_tenants(${today}::date)`,
   salons: () =>
     prisma.$queryRaw<
       { id: string; name: string; slug: string; created_at: Date; plan: string | null; trial_ends: Date | null; paid_until: Date | null;
