@@ -83,7 +83,7 @@ export async function createBooking(
   tx: Tx,
   actor: Actor,
   input: z.input<typeof bookingInput>,
-  extra: { source?: BookingSource; tokenHash?: string } = {},
+  extra: { source?: BookingSource; tokenHash?: string; customerId?: string } = {},
 ) {
   authorize(actor, "booking.manage");
   const data = bookingInput.parse(input);
@@ -100,7 +100,7 @@ export async function createBooking(
     return { ...rule, serviceId: s.id, staffId: item.staffId, name: s.nameEn };
   });
 
-  const customerId = data.customer ? await upsertCustomer(tx, actor, data.customer) : null;
+  const customerId = data.customer ? await upsertCustomer(tx, actor, data.customer) : (extra.customerId ?? null);
   const startsAt = new Date(data.startsAt);
   await tx.booking.create({
     data: {

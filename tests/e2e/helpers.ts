@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-async function codeFor(page: Page, recipient: string) {
+export async function codeFor(page: Page, recipient: string) {
   const inbox = await page.context().newPage();
   await inbox.goto("/dev/inbox");
   const message = inbox.locator("li").filter({ hasText: recipient }).first();

@@ -136,7 +136,9 @@ it("keeps one branch open", async () => {
 it("shows the public only name, phone and open branches", async () => {
   const tenant = await db.forContext(salon.ctx, (tx) => tx.tenant.findUniqueOrThrow({ where: { id: salon.ctx.tenantId } }));
   const pub = await findPublicSalon(tenant.slug);
-  expect(Object.keys(pub ?? {}).sort()).toEqual(["branches", "name", "phone"]);
+  expect(Object.keys(pub ?? {}).sort()).toEqual(["branches", "categories", "name", "page", "phone", "services", "slug", "team"]);
+  // No contact details of staff or customers leave the salon.
+  expect(Object.keys(pub?.team[0] ?? {}).sort()).toEqual(["branchIds", "cannot", "id", "name", "title"]);
   expect(pub?.branches.map((b) => b.id)).toEqual([main]);
   expect(await findPublicSalon("no-such-salon")).toBeNull();
 });

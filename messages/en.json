@@ -95,7 +95,8 @@
     "services": "Services",
     "staff": "Staff",
     "schedule": "My schedule",
-    "qr": "QR code"
+    "qr": "QR code",
+    "publicPage": "Public page"
   },
   "theme": {
     "light": "Light",
@@ -217,11 +218,40 @@
     "download": "Download",
     "copy": "Copy link",
     "copied": "Copied",
-    "print": "Print"
+    "print": "Print",
+    "poster": "Poster"
   },
   "public": {
     "call": "Call",
-    "directions": "Directions"
+    "directions": "Directions",
+    "bookNow": "Book now",
+    "gallery": "Gallery",
+    "team": "Our team",
+    "closed": "Closed",
+    "scanToBook": "Scan to book",
+    "step_language": "Choose your language",
+    "step_services": "What would you like?",
+    "step_stylist": "Who should do it?",
+    "step_time": "Pick a time",
+    "step_details": "Your details",
+    "anyStylist": "Anyone available",
+    "noOne": "No one does all of these together. Book them separately.",
+    "otherDate": "Another date",
+    "finding": "Finding free times…",
+    "noTimes": "No free times that day. Try another.",
+    "loadFailed": "Could not connect. Check your internet and try again.",
+    "needDetails": "Enter your name and a Sri Lankan mobile number",
+    "marketing": "Send me offers from {salon}",
+    "privacy": "Your name and number are used to manage this booking.",
+    "confirm": "Confirm booking",
+    "taken": "That time was just taken. Please pick another.",
+    "booked": "You are booked",
+    "cancelled": "Booking cancelled",
+    "yourBooking": "Your booking",
+    "addCalendar": "Add to calendar",
+    "cannotChange": "To change this booking now, please call the salon.",
+    "reschedule": "Change time",
+    "backToSalon": "Back to the salon page"
   },
   "setup": {
     "stepOf": "Step {n} of {total}",
@@ -299,5 +329,29 @@
       "booking_status": "Status change",
       "customer_save": "Customer"
     }
+  },
+  "page": {
+    "theme": "Theme",
+    "theme_classic": "Classic",
+    "theme_noir": "Noir (dark)",
+    "theme_blush": "Blush",
+    "theme_sand": "Sand",
+    "accent": "Accent colour",
+    "cover": "Cover photo",
+    "removeCover": "Remove cover",
+    "logo": "Logo",
+    "removeLogo": "Remove logo",
+    "tagline": "Short line under the name",
+    "about": "About your salon",
+    "addPhoto": "Add a gallery photo",
+    "sections": "Show these sections",
+    "section_services": "Services",
+    "section_gallery": "Gallery",
+    "section_team": "Team",
+    "section_hours": "Opening hours",
+    "section_location": "Location",
+    "preview": "Preview",
+    "phone": "Phone",
+    "desktop": "Desktop"
   }
 }

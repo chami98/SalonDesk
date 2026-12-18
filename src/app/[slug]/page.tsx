@@ -1,33 +1,33 @@
-import { MapPin, Phone } from "lucide-react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { cache } from "react";
 import { findPublicSalon } from "@/domain/public";
-import { Button } from "@/ui/button";
 import { LanguageSwitcher } from "@/ui/language-switcher";
+import { SalonView } from "@/ui/public/salon-view";
 
-export default async function SalonPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const salon = /^[a-z0-9-]{1,60}$/.test(slug) ? await findPublicSalon(slug) : null;
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ b?: string }> };
+const load = cache(findPublicSalon);
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const salon = await load((await params).slug);
+  if (!salon) return {};
+  const description = salon.page.tagline ?? salon.page.about?.slice(0, 160) ?? salon.branches.map((b) => b.city).filter(Boolean).join(", ");
+  const image = salon.page.coverId ?? salon.page.logoId;
+  return {
+    title: salon.name,
+    description,
+    metadataBase: new URL(process.env.BETTER_AUTH_URL ?? "http://localhost:3100"),
+    openGraph: { title: salon.name, description, type: "website", ...(image ? { images: [`/media/${image}`] } : {}) },
+  };
+}
+
+export default async function SalonPage({ params, searchParams }: Props) {
+  const salon = await load((await params).slug);
   if (!salon) notFound();
-  const t = await getTranslations("public");
   return (
-    <main className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-8">
-      <h1 className="text-center text-3xl font-bold text-primary">{salon.name}</h1>
-      {salon.branches.map((b) => (
-        <section key={b.id} className="flex flex-col gap-2 rounded-xl border bg-card p-4">
-          <h2 className="text-lg font-semibold">{b.name}</h2>
-          <p className="text-muted-foreground">{[b.address, b.city].filter(Boolean).join(", ")}</p>
-          <div className="flex flex-wrap gap-2">
-            {(b.phone ?? salon.phone) && (
-              <Button asChild variant="outline"><a href={`tel:${b.phone ?? salon.phone}`}><Phone aria-hidden />{t("call")}</a></Button>
-            )}
-            {b.mapUrl && (
-              <Button asChild variant="outline"><a href={b.mapUrl} target="_blank" rel="noreferrer"><MapPin aria-hidden />{t("directions")}</a></Button>
-            )}
-          </div>
-        </section>
-      ))}
-      <LanguageSwitcher />
+    <main>
+      <SalonView salon={salon} branchId={(await searchParams).b} />
+      <div className="py-4"><LanguageSwitcher /></div>
     </main>
   );
 }

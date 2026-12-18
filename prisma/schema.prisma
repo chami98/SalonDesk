@@ -144,6 +144,8 @@ model Tenant {
   customers     Customer[]
   bookings      Booking[]
   appliedOps    AppliedOp[]
+  page          SalonPage?
+  media         MediaAsset[]
 }
 
 model Branch {
@@ -456,6 +458,35 @@ model AppliedOp {
   tenantId  String   @db.Uuid
   userId    String   @db.Uuid
   type      String
+  createdAt DateTime @default(now()) @db.Timestamptz
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+/// Look of the public page. Images are MediaAsset ids.
+model SalonPage {
+  tenantId   String   @id @db.Uuid
+  theme      String   @default("classic")
+  accent     String   @default("#0f766e")
+  tagline    String?
+  about      String?
+  logoId     String?  @db.Uuid
+  coverId    String?  @db.Uuid
+  galleryIds String[] @db.Uuid
+  hidden     String[]
+  instagram  String?
+  facebook   String?
+  tiktok     String?
+  whatsapp   String?
+  updatedAt  DateTime @updatedAt @db.Timestamptz
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+/// An uploaded file. The bytes live in the storage provider.
+model MediaAsset {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  tenantId  String   @db.Uuid
+  mime      String
+  size      Int
   createdAt DateTime @default(now()) @db.Timestamptz
   tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 }

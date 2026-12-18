@@ -23,7 +23,7 @@ export function AppNav({ role }: { role: Role }) {
   return (
     <nav
       aria-label={t("main")}
-      className="fixed inset-x-0 bottom-0 z-10 border-t bg-card pb-[env(safe-area-inset-bottom)] md:static md:w-56 md:shrink-0 md:border-t-0 md:border-r md:p-3"
+      className="fixed inset-x-0 bottom-0 z-10 print:hidden border-t bg-card pb-[env(safe-area-inset-bottom)] md:static md:w-56 md:shrink-0 md:border-t-0 md:border-r md:p-3"
     >
       <ul className="flex md:flex-col md:gap-1">
         {items

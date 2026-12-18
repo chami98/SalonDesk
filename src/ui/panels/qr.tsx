@@ -25,7 +25,7 @@ export async function QrPanel({ ctx }: { ctx: TenantContext }) {
           {/* eslint-disable-next-line @next/next/no-img-element -- a generated data URL */}
           <img src={c.png} alt={t("alt", { name: c.name })} className="mx-auto w-full max-w-64 rounded-md bg-white" />
           <p className="break-all text-center text-sm">{c.url}</p>
-          <QrActions url={c.url} png={c.png} fileName={`qr-${tenant.slug}-${c.name}.png`} />
+          <QrActions url={c.url} png={c.png} fileName={`qr-${tenant.slug}-${c.name}.png`} poster={`/poster?b=${c.id}`} />
         </Section>
       ))}
     </div>

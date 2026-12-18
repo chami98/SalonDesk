@@ -5,7 +5,7 @@ import { useState } from "react";
 import { markQrShared } from "@/app/_actions/setup";
 import { Button } from "@/ui/button";
 
-export function QrActions({ url, png, fileName }: { url: string; png: string; fileName: string }) {
+export function QrActions({ url, png, fileName, poster }: { url: string; png: string; fileName: string; poster: string }) {
   const t = useTranslations("qr");
   const [copied, setCopied] = useState(false);
   const used = () => void markQrShared();
@@ -27,7 +27,7 @@ export function QrActions({ url, png, fileName }: { url: string; png: string; fi
       <Button asChild variant="outline">
         <a href={`https://wa.me/?text=${encodeURIComponent(url)}`} target="_blank" rel="noreferrer" onClick={used}>WhatsApp</a>
       </Button>
-      <Button variant="outline" onClick={() => { used(); window.print(); }}>{t("print")}</Button>
+      <Button asChild variant="outline"><a href={poster} target="_blank" rel="noreferrer" onClick={used}>{t("poster")}</a></Button>
     </div>
   );
 }

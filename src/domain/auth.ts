@@ -1,4 +1,3 @@
-import { randomInt } from "node:crypto";
 import { APIError, betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
@@ -6,12 +5,10 @@ import { nextCookies } from "better-auth/next-js";
 import { emailOTP, phoneNumber } from "better-auth/plugins";
 import { authAdapterClient, identityDb } from "@/db";
 import { allow } from "@/db/throttle";
-import { hmac, safeEqual } from "@/lib/crypto";
 import { toLkMobile } from "@/lib/phone";
-import { email, sms } from "@/providers/messaging";
+import { email } from "@/providers/messaging";
+import { OTP_ATTEMPTS, OTP_TTL_SECONDS, sendCode, verifyCode } from "./otp";
 
-const OTP_TTL_SECONDS = 300;
-const OTP_ATTEMPTS = 3;
 const FRESH_MS = 24 * 60 * 60 * 1000;
 
 /** What a session may call before it has passed the second (TOTP) step. */
@@ -23,29 +20,6 @@ const ALLOWED_BEFORE_MFA = new Set([
   "/phone-number/send-otp",
   "/phone-number/verify",
 ]);
-
-async function sendPhoneCode(to: string, code: string) {
-  const data = {
-    codeHash: hmac(`${to}:${code}`),
-    attempts: 0,
-    expiresAt: new Date(Date.now() + OTP_TTL_SECONDS * 1000),
-  };
-  await identityDb.phoneOtp.upsert({ where: { phoneNumber: to }, create: { phoneNumber: to, ...data }, update: data });
-  await sms.send(to, `Your code is ${code}. It expires in 5 minutes.`);
-}
-
-async function verifyPhoneCode(to: string, code: string): Promise<boolean> {
-  // Count the attempt first, so parallel guesses cannot exceed the limit.
-  const counted = await identityDb.phoneOtp.updateMany({
-    where: { phoneNumber: to, attempts: { lt: OTP_ATTEMPTS }, expiresAt: { gt: new Date() } },
-    data: { attempts: { increment: 1 } },
-  });
-  if (counted.count !== 1) return false;
-  const row = await identityDb.phoneOtp.findUnique({ where: { phoneNumber: to } });
-  if (!row || !safeEqual(row.codeHash, hmac(`${to}:${code}`))) return false;
-  const consumed = await identityDb.phoneOtp.deleteMany({ where: { phoneNumber: to, codeHash: row.codeHash } });
-  return consumed.count === 1;
-}
 
 export const auth = betterAuth({
   database: prismaAdapter(authAdapterClient, { provider: "postgresql" }),
@@ -144,9 +118,9 @@ export const auth = betterAuth({
       phoneNumberValidator: (p) => toLkMobile(p) === p,
       sendOTP: async ({ phoneNumber: to }) => {
         // Use our own code so only its HMAC is ever stored.
-        await sendPhoneCode(to, String(randomInt(0, 1_000_000)).padStart(6, "0"));
+        await sendCode(to, to);
       },
-      verifyOTP: async ({ phoneNumber: to, code }) => verifyPhoneCode(to, code),
+      verifyOTP: async ({ phoneNumber: to, code }) => verifyCode(to, code),
       signUpOnVerification: {
         getTempEmail: (p) => `${p.slice(1)}@phone.invalid`,
         getTempName: () => "",

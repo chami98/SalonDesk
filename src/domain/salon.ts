@@ -12,7 +12,7 @@ export const createSalonInput = z.object({
 
 /** Public pages live at /{slug}, so a salon cannot take one of the app's own paths. */
 const RESERVED_SLUGS = new Set(
-  "admin api b bill book calendar customers dev more setup sign-in sign-up today unsubscribe verify-2fa welcome".split(" "),
+  "admin api b bill book calendar customers dev more setup sign-in sign-up today unsubscribe verify-2fa welcome poster media attention manifest.webmanifest sw.js icon".split(" "),
 );
 
 export function slugify(name: string): string {
