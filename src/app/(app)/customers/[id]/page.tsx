@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { referrerAction, sellPackageAction } from "@/app/_actions/loyalty";
 import { formulaAction, profileAction, removePhotoAction } from "@/app/_actions/profile";
+import { customerLoyalty } from "@/domain/loyalty";
 import { formatLkr } from "@/domain/money";
 import { customerProfile } from "@/domain/profile";
 import { requireWorkspace } from "@/domain/session";
 import { colomboDate, timeLabel } from "@/lib/time";
-import { CheckField, PageTitle, Section, TextArea } from "@/ui/fields";
+import { CheckField, PageTitle, Section, SelectField, TextArea } from "@/ui/fields";
 import { ActionButton, ActionForm } from "@/ui/form";
 import { PhotoUpload } from "./photos";
 
@@ -14,6 +16,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
   const found = await customerProfile(workspace, (await params).id);
   if (!found) notFound();
   const { customer, bills, upcoming } = found;
+  const loyalty = await customerLoyalty(workspace, customer.id);
   const t = await getTranslations();
 
   return (
@@ -26,6 +29,28 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
           <TextArea label={t("profile.preferences")} name="preferences" maxLength={1000} defaultValue={customer.preferences ?? ""} />
           <TextArea label={t("profile.allergies")} name="allergies" maxLength={500} defaultValue={customer.allergies ?? ""} />
           <CheckField label={t("profile.photoConsent")} name="photoConsent" defaultChecked={Boolean(customer.photoConsentAt)} />
+        </ActionForm>
+      </Section>
+
+      <Section title={t("more.loyalty")}>
+        <p>{t("loyalty.has", { points: loyalty.points, value: "" })}</p>
+        <ul className="divide-y">
+          {loyalty.packages.map((x) => (
+            <li key={x.id} className="py-2">
+              {x.name} · {x.kind === "package" ? t("loyalty.left", { n: x.usesLeft }) : t("loyalty.memberDiscount", { percent: x.discountBp / 100 })} · {x.expiresOn.toISOString().slice(0, 10)}
+            </li>
+          ))}
+        </ul>
+        {loyalty.plans.length > 0 && (
+          <ActionForm action={sellPackageAction.bind(null, customer.id)} submit={t("loyalty.sell")}>
+            <SelectField label={t("loyalty.plans")} name="planId" options={loyalty.plans.map((x) => ({ value: x.id, label: `${x.name} · ${formatLkr(x.priceCents)}` }))} />
+            <SelectField label={t("week.branch")} name="branchId" options={loyalty.branches.map((b) => ({ value: b.id, label: b.name }))} />
+            <SelectField label={t("bill.method")} name="method" options={(["CASH", "CARD", "BANK", "QR"] as const).map((m) => ({ value: m, label: m === "QR" ? "LankaQR" : t(`receipt.${m.toLowerCase()}`) }))} />
+          </ActionForm>
+        )}
+        <ActionForm action={referrerAction.bind(null, customer.id)} submit={t("common.save")}>
+          <SelectField label={t("loyalty.referredBy")} name="referrerId" defaultValue={customer.referredById ?? ""}
+            options={[{ value: "", label: "—" }, ...loyalty.others.map((o) => ({ value: o.id, label: `${o.name} ${o.phone}`.trim() }))]} />
         </ActionForm>
       </Section>
 

@@ -39,3 +39,8 @@ export function billTotals(lines: MathLine[], discount: Discount, taxes: Tax[], 
 }
 
 export const billStatus = (due: number, paid: number) => (paid >= due ? "PAID" : paid > 0 ? "PARTIAL" : "UNPAID");
+
+/** Ways of paying that use something bought or earned earlier, so no new money arrives. */
+export const REDEMPTIONS = ["VOUCHER", "POINTS", "PACKAGE"] as const;
+/** False for deposits too: their money is counted on the day it arrived. */
+export const isNewMoney = (method: string) => method !== "DEPOSIT" && !(REDEMPTIONS as readonly string[]).includes(method);

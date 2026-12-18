@@ -49,6 +49,9 @@ export async function snapshot(actor: Actor, range?: { from: string; to: string 
     const stockAlerts = can(actor.role, "catalog.manage")
       ? await alertCount(tx, (await tx.branch.findMany({ where: { active: true }, select: { id: true } })).map((b) => b.id))
       : 0;
+    const day = new Date(colomboDate());
+    const prepaid = await tx.prepaidSale.groupBy({ by: ["branchId"], where: { paidDate: day, voidedAt: null }, _sum: { amountCents: true } });
+    const memberships = await tx.customerPackage.findMany({ where: { kind: "membership", voidedAt: null, expiresOn: { gte: day } } });
     const code = deviceId ? await deviceCode(tx, actor.ctx.tenantId, deviceId) : "";
     // A stylist gets only the names on their branches' bookings, never the list or numbers.
     const customers = await tx.customer.findMany({
@@ -68,6 +71,7 @@ export async function snapshot(actor: Actor, range?: { from: string; to: string 
       },
       dayNotes: notes,
       stockAlerts,
+      prepaidToday: prepaid.map((p) => ({ branchId: p.branchId, date: colomboDate(), cents: Number(p._sum.amountCents ?? 0n) })),
       deviceCode: code,
       products: products.map((p) => ({ id: p.id, name: p.name, priceCents: Number(p.priceCents) })),
       taxes: taxes.map((x) => ({ name: x.name, basisPoints: x.basisPoints })),
@@ -110,6 +114,7 @@ export async function snapshot(actor: Actor, range?: { from: string; to: string 
         consent: Boolean(c.consentAt) && !c.optedOutAt,
         // Stylists need this for safety, even without the rest of the details.
         allergies: c.allergies,
+        memberBp: Math.max(0, ...memberships.filter((m) => m.customerId === c.id).map((m) => m.discountBp)),
       })),
       bookings: bookings.map((b) => ({
         deposit: deposits.filter((d) => d.bookingId === b.id).map((d) => ({ amountCents: Number(d.amountCents), status: d.status, applied: Boolean(d.appliedBillId) }))[0],

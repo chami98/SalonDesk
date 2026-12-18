@@ -22,6 +22,8 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
   const rows: [string, number, boolean?][] = [
     [t("money.sales"), pl.sales],
     [t("money.events"), pl.eventIncome],
+    [t("money.prepaid"), pl.prepaid],
+    [t("money.redeemed"), -pl.redeemed],
     [t("reports.refunded"), -pl.refunded],
     [t("money.income"), pl.income, true],
     [t("money.salaries"), -pl.salaries],

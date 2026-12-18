@@ -13,7 +13,7 @@ export type SnapStaff = {
   leaves: { fromDate: string; toDate: string }[];
 };
 export type SnapService = ServiceRule & Names & { categoryId: string; hidden: boolean };
-export type SnapCustomer = { id: string; name: string; phone: string | null; notes: string | null; consent: boolean; allergies: string | null };
+export type SnapCustomer = { id: string; name: string; phone: string | null; notes: string | null; consent: boolean; allergies: string | null; memberBp: number };
 
 export type SnapItem = {
   serviceId: string; staffId: string; name: string; startsAt: string;
@@ -34,7 +34,7 @@ export type SnapBill = {
   id: string; branchId: string; number: string; customerId: string | null; bookingId: string | null; createdAt: string;
   status: "PAID" | "PARTIAL" | "UNPAID" | "VOID";
   lines: (SnapLine & { totalCents: number })[];
-  payments: { method: PayMethod | "DEPOSIT"; amountCents: number; date: string }[];
+  payments: { method: PayMethod | "DEPOSIT" | "VOUCHER" | "POINTS" | "PACKAGE"; amountCents: number; date: string }[];
   subtotalCents: number; discountCents: number; taxCents: number; taxInclusive: boolean; tipCents: number;
   totalCents: number; paidCents: number; refundedCents: number;
   pending?: boolean;
@@ -50,6 +50,7 @@ export type Snapshot = {
   printers: { branchId: string; widthMm: 58 | 80; method: "system" | "bluetooth" | "usb" }[];
   bills: SnapBill[];
   stockAlerts: number;
+  prepaidToday: { branchId: string; date: string; cents: number }[];
   dayNotes: { date: string; branchId: string | null; text: string; closed: boolean }[];
   branches: SnapBranch[];
   staff: SnapStaff[];

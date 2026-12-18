@@ -1,5 +1,6 @@
 "use client";
 
+import { isNewMoney } from "@/lib/bill-math";
 import { CalendarDays, Copy, ExternalLink, ReceiptText, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -44,8 +45,9 @@ function Today({ data }: { data: Snapshot }) {
   const takings = data.bills
     .filter((b) => b.branchId === branchId && b.status !== "VOID")
     .flatMap((b) => b.payments)
-    .filter((p) => p.date === today && p.method !== "DEPOSIT")
-    .reduce((n, p) => n + p.amountCents, 0);
+    .filter((p) => p.date === today && isNewMoney(p.method))
+    .reduce((n, p) => n + p.amountCents, 0)
+    + data.prepaidToday.filter((p) => p.branchId === branchId && p.date === today).reduce((n, p) => n + p.cents, 0);
 
   return (
     <div className="flex flex-col gap-4">

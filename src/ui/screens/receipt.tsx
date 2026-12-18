@@ -17,7 +17,7 @@ export function useLabels(): Labels {
   return {
     bill: t("bill"), subtotal: t("subtotal"), discount: t("discount"), tax: t("tax"), tip: t("tip"), total: t("total"),
     paid: t("paid"), balance: t("balance"), thanks: t("thanks"),
-    method: { DEPOSIT: t("deposit"), CASH: t("cash"), CARD: t("card"), BANK: t("bank"), QR: "LankaQR" },
+    method: { DEPOSIT: t("deposit"), CASH: t("cash"), CARD: t("card"), BANK: t("bank"), QR: "LankaQR", VOUCHER: t("voucher"), POINTS: t("points"), PACKAGE: t("package") },
   };
 }
 

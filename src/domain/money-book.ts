@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { db, type Tx } from "@/db";
+import { REDEMPTIONS } from "@/lib/bill-math";
 import { commission, payslip, type Slip, type SoldLine } from "@/lib/pay";
 import { colomboDate } from "@/lib/time";
 import { audit } from "./audit";
@@ -93,6 +94,9 @@ export async function profitAndLoss(actor: Actor, month: string) {
     const refunds = await tx.refund.findMany({ where: { businessDate: range } });
     const events = await tx.eventPayment.findMany({ where: { paidDate: range } });
     const expenses = await tx.expense.findMany({ where: { date: range } });
+    const prepaidSales = await tx.prepaidSale.findMany({ where: { paidDate: range, voidedAt: null } });
+    // Already counted as income when the voucher or package was sold.
+    const redemptions = await tx.payment.findMany({ where: { businessDate: range, method: { in: [...REDEMPTIONS] }, bill: { status: { not: "VOID" } } } });
     const sheet = await sheetFor(tx, actor.ctx.tenantId, month);
 
     const sales = sum(bills.map((b) => b.totalCents - b.taxCents));
@@ -102,9 +106,11 @@ export async function profitAndLoss(actor: Actor, month: string) {
     for (const e of expenses) byCategory.set(e.category, (byCategory.get(e.category) ?? 0) + Number(e.amountCents));
     const expenseTotal = sum(expenses.map((e) => e.amountCents));
     const salaries = sheet.lines.reduce((n, l) => n + l.gross + l.epfEmployer + l.etfEmployer, 0);
-    const income = sales + eventIncome - refunded;
+    const prepaid = sum(prepaidSales.map((p) => p.amountCents));
+    const redeemed = sum(redemptions.map((p) => p.amountCents));
+    const income = sales + eventIncome + prepaid - redeemed - refunded;
     return {
-      sales, eventIncome, refunded, income, salaries, expenseTotal,
+      sales, eventIncome, prepaid, redeemed, refunded, income, salaries, expenseTotal,
       expenses: [...byCategory].sort((a, b) => b[1] - a[1]),
       profit: income - salaries - expenseTotal,
     };

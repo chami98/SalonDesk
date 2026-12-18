@@ -99,6 +99,9 @@ function BillSheet({ data, bill, onClose }: { data: Snapshot; bill: SnapBill; on
           >
             {t("bill.collect")}
           </Button>
+          {!bill.pending && online && (
+            <Button asChild variant="outline"><a href={`/bills/${bill.id}/redeem`}>{t("loyalty.redeem")}</a></Button>
+          )}
         </div>
       )}
       <Receipt data={data} bill={bill} />

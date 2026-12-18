@@ -201,6 +201,11 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
         <Sheet title={`${t("bill.options")} · ${money(toPay)}`} onClose={() => setMore(false)}>
           <Field label={t("booking.phone")} name="phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} hint={match?.name} />
           <Field label={t("booking.customerName")} name="customer" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
+          {Boolean(match?.memberBp) && (
+            <Button variant="outline" onClick={() => { setPercent(true); setDiscountText(String(match!.memberBp / 100)); }}>
+              {t("loyalty.memberDiscount", { percent: match!.memberBp / 100 })}
+            </Button>
+          )}
           <div className="flex items-end gap-2">
             <div className="flex-1">
               <Field label={t("receipt.discount")} name="discount" inputMode="decimal" value={discountText} onChange={(e) => setDiscountText(e.target.value)} />

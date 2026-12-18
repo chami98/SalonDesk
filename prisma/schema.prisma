@@ -185,6 +185,12 @@ model Tenant {
   salaryRuns      SalaryRun[]
   payrollSettings PayrollSettings?
 
+  loyaltySettings  LoyaltySettings?
+  pointsEntries    PointsEntry[]
+  vouchers         Voucher[]
+  packagePlans     PackagePlan[]
+  customerPackages CustomerPackage[]
+  prepaidSales     PrepaidSale[]
   colourFormulas ColourFormula[]
   customerPhotos CustomerPhoto[]
   suppliers    Supplier[]
@@ -421,6 +427,9 @@ model Customer {
   photoConsentAt DateTime? @db.Timestamptz
   formulas      ColourFormula[]
   photos        CustomerPhoto[]
+  referredById  String?          @db.Uuid
+  points        PointsEntry[]
+  packages      CustomerPackage[]
   createdAt     DateTime  @default(now()) @db.Timestamptz
   tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   bookings      Booking[]
@@ -609,6 +618,9 @@ enum PayMethod {
   QR
   /// Taken before the visit and set against the bill.
   DEPOSIT
+  VOUCHER
+  POINTS
+  PACKAGE
 }
 
 model Bill {
@@ -671,6 +683,7 @@ model Payment {
   branchId     String    @db.Uuid
   billId       String    @db.Uuid
   method       PayMethod
+  refId       String?  @db.Uuid
   amountCents  BigInt
   businessDate DateTime  @db.Date
   createdAt    DateTime  @db.Timestamptz
@@ -1106,4 +1119,97 @@ model CustomerPhoto {
   customer   Customer @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: Cascade)
 
   @@index([customerId])
+}
+
+model LoyaltySettings {
+  tenantId        String @id @db.Uuid
+  /// Points given for every Rs 100 paid; 0 turns loyalty off.
+  pointsPer100    Int    @default(0)
+  pointValueCents Int    @default(100)
+  referralPoints  Int    @default(0)
+  tenant          Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+/// The balance is the sum of these.
+model PointsEntry {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  tenantId   String   @db.Uuid
+  customerId String   @db.Uuid
+  points     Int
+  /// earn, redeem, referral or reverse.
+  reason     String
+  billId     String?  @db.Uuid
+  createdAt  DateTime @default(now()) @db.Timestamptz
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer   Customer @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@index([billId])
+}
+
+model Voucher {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  tenantId     String    @db.Uuid
+  code         String
+  amountCents  BigInt
+  balanceCents BigInt
+  expiresOn    DateTime  @db.Date
+  forName      String    @default("")
+  voidedAt     DateTime? @db.Timestamptz
+  createdAt    DateTime  @default(now()) @db.Timestamptz
+  tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, code])
+}
+
+/// A "package" is a number of visits for one service; a "membership" is a discount for a period.
+model PackagePlan {
+  id         String  @id @default(uuid(7)) @db.Uuid
+  tenantId   String  @db.Uuid
+  name       String
+  kind       String
+  serviceId  String? @db.Uuid
+  uses       Int     @default(0)
+  discountBp Int     @default(0)
+  priceCents BigInt
+  validDays  Int
+  hidden     Boolean @default(false)
+  tenant     Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model CustomerPackage {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  tenantId   String    @db.Uuid
+  customerId String    @db.Uuid
+  name       String
+  kind       String
+  serviceId  String?   @db.Uuid
+  usesLeft   Int       @default(0)
+  discountBp Int       @default(0)
+  expiresOn  DateTime  @db.Date
+  voidedAt   DateTime? @db.Timestamptz
+  tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer   Customer  @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: Cascade)
+
+  @@index([customerId])
+}
+
+/// Money received for vouchers, packages and memberships.
+model PrepaidSale {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  tenantId    String    @db.Uuid
+  branchId    String    @db.Uuid
+  /// voucher, package or membership.
+  kind        String
+  refId       String    @db.Uuid
+  label       String
+  amountCents BigInt
+  method      PayMethod
+  paidDate    DateTime  @db.Date
+  voidedAt    DateTime? @db.Timestamptz
+  createdBy   String    @db.Uuid
+  createdAt   DateTime  @default(now()) @db.Timestamptz
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([branchId, paidDate])
 }

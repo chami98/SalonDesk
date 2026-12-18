@@ -44,7 +44,7 @@ function Customers({ data, query }: { data: Snapshot; query: string }) {
           {t("customers.quickAdd", { phone: asPhone })}
         </Button>
       )}
-      <Button variant="outline" onClick={() => setEditing({ id: uuidv7(), name: "", phone: asPhone, notes: null, consent: false, allergies: null })}>
+      <Button variant="outline" onClick={() => setEditing({ id: uuidv7(), name: "", phone: asPhone, notes: null, consent: false, allergies: null, memberBp: 0 })}>
         {t("customers.add")}
       </Button>
       {found.length === 0 ? (

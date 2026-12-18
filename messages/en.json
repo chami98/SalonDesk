@@ -147,7 +147,8 @@
     "packages": "Event packages",
     "money": "Salaries and profit",
     "expenses": "Expenses and petty cash",
-    "stock": "Stock"
+    "stock": "Stock",
+    "loyalty": "Vouchers, packages and points"
   },
   "theme": {
     "light": "Light",
@@ -426,7 +427,10 @@
     "printFailed": "Could not reach the printer. Check it is on and try again.",
     "smsSent": "SMS is on its way",
     "smsWaiting": "SMS will be sent when you are back online",
-    "deposit": "Deposit"
+    "deposit": "Deposit",
+    "voucher": "Voucher",
+    "points": "Points",
+    "package": "Package"
   },
   "cash": {
     "title": "Day-end cash-up",
@@ -618,7 +622,12 @@
       "stock_adjusted": "Stock corrected",
       "product_price_changed": "Product price changed",
       "photo_consent_given": "Photo consent given",
-      "photo_consent_withdrawn": "Photo consent withdrawn"
+      "photo_consent_withdrawn": "Photo consent withdrawn",
+      "bill_redeemed": "Voucher, points or package used",
+      "voucher_sold": "Voucher sold",
+      "package_sold": "Package sold",
+      "sale_voided": "Sale cancelled",
+      "loyalty_changed": "Points rules changed"
     }
   },
   "plan": {
@@ -873,7 +882,9 @@
     "topUp": "Add to petty cash",
     "fromDrawer": "Taken from the cash drawer",
     "thisMonth": "This month",
-    "noExpenses": "No expenses yet"
+    "noExpenses": "No expenses yet",
+    "prepaid": "Vouchers and packages sold",
+    "redeemed": "Paid by voucher, package or points"
   },
   "stock": {
     "none": "No products yet",
@@ -919,5 +930,38 @@
     "upcoming": "Coming up",
     "history": "Visits",
     "noHistory": "No bills yet"
+  },
+  "loyalty": {
+    "redeem": "Use voucher, points or package",
+    "voucher": "Gift voucher",
+    "code": "Voucher code",
+    "use": "Use",
+    "points": "Points",
+    "has": "Points: {points} {value}",
+    "packages": "Packages",
+    "left": "{n, plural, one {# visit} other {# visits}}",
+    "sellVoucher": "Sell a gift voucher",
+    "sell": "Sell",
+    "forName": "For (name)",
+    "validDays": "Valid for (days)",
+    "remaining": "{amount} until {date}",
+    "soldToday": "Sold today",
+    "cancelSale": "Cancel sale",
+    "plans": "Packages and memberships",
+    "sellFromCustomer": "Sell these from a customer's page.",
+    "newPlan": "Add a package or membership",
+    "type": "Type",
+    "package": "Package of visits",
+    "membership": "Membership discount",
+    "packageService": "Service (packages)",
+    "visits": "Visits (packages)",
+    "discountPercent": "Discount % (memberships)",
+    "memberDiscount": "{percent}% member discount",
+    "pointsTitle": "Loyalty points",
+    "per100": "Points for every Rs 100 paid",
+    "offHint": "0 turns points off",
+    "pointValue": "One point is worth (Rs)",
+    "referralPoints": "Points for referring a friend",
+    "referredBy": "Referred by"
   }
 }

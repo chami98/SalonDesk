@@ -10,7 +10,7 @@ test("saves allergy notes, a formula and a consented photo", async ({ page }) =>
   await page.getByRole("link", { name: "History, formulas and photos" }).click();
   await page.locator("textarea[name=allergies]").fill("PPD dye");
   await page.getByLabel("Customer agrees to photos being kept").check();
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save" }).first().click();
   await expect(page.getByRole("note")).toContainText("PPD dye");
   await page.locator("textarea[name=formula]").fill("6N + 20 vol");
   await page.getByRole("button", { name: "Add", exact: true }).click();

@@ -18,6 +18,8 @@ export async function exportCustomer(actor: Actor, customerId: string) {
       customer,
       bookings: await tx.booking.findMany({ where: { customerId: id }, include: { items: true }, omit: { tokenHash: true } }),
       bills: await tx.bill.findMany({ where: { customerId: id }, include: { lines: true, payments: true } }),
+      points: await tx.pointsEntry.findMany({ where: { customerId: id } }),
+      packages: await tx.customerPackage.findMany({ where: { customerId: id } }),
       formulas: await tx.colourFormula.findMany({ where: { customerId: id } }),
       photos: await tx.customerPhoto.findMany({ where: { customerId: id } }),
       messages: customer.phone ? await tx.messageLog.findMany({ where: { recipient: customer.phone } }) : [],
@@ -49,6 +51,7 @@ export async function eraseCustomer(actor: Actor, customerId: string) {
     const kept = await tx.customerPhoto.findMany({ where: { customerId: id } });
     await tx.customerPhoto.deleteMany({ where: { customerId: id } });
     await tx.colourFormula.deleteMany({ where: { customerId: id } });
+    await tx.customer.updateMany({ where: { referredById: id }, data: { referredById: null } });
     return kept;
   });
   await Promise.all(photos.map((p) => storage.remove(photoKey(actor.ctx.tenantId, p.id))));
@@ -72,6 +75,11 @@ export async function exportSalon(actor: Actor) {
       bills: await tx.bill.findMany({ include: { lines: true, payments: true, refunds: true } }),
       cashSessions: await tx.cashSession.findMany(),
       deposits: await tx.deposit.findMany(),
+      pointsEntries: await tx.pointsEntry.findMany(),
+      vouchers: await tx.voucher.findMany(),
+      packagePlans: await tx.packagePlan.findMany(),
+      customerPackages: await tx.customerPackage.findMany(),
+      prepaidSales: await tx.prepaidSale.findMany(),
       colourFormulas: await tx.colourFormula.findMany(),
       customerPhotos: await tx.customerPhoto.findMany(),
       suppliers: await tx.supplier.findMany(),

@@ -1,3 +1,4 @@
+import { isNewMoney } from "@/lib/bill-math";
 import { db, type Tx } from "@/db";
 import { atMinutes, addDays, colomboDate, weekdayOf, minutesInto } from "@/lib/time";
 import type { Range } from "@/lib/range";
@@ -30,8 +31,10 @@ async function figures(tx: Tx, range: Range) {
   const sum = (list: bigint[]) => list.reduce((n, v) => n + Number(v), 0);
   const methods = new Map<string, { count: number; cents: number }>();
   // Deposit money counts the day it arrives, not again when set against a bill.
-  const money = payments.filter((p) => p.method !== "DEPOSIT");
+  const money = payments.filter((p) => isNewMoney(p.method));
+  const prepaid = await tx.prepaidSale.findMany({ where: { paidDate: days, voidedAt: null } });
   for (const p of money) add(methods, p.method, 1, Number(p.amountCents));
+  for (const p of prepaid) add(methods, p.method, 1, Number(p.amountCents));
   for (const d of taken) add(methods, "DEPOSIT", 1, Number(d.amountCents));
   for (const p of staged) add(methods, p.method ?? "CASH", 1, Number(p.amountCents));
   const items = new Map<string, { count: number; cents: number }>();
@@ -52,7 +55,7 @@ async function figures(tx: Tx, range: Range) {
   const statuses = new Map<string, { count: number; cents: number }>();
   for (const b of bookings) add(statuses, b.status, 1, 0);
 
-  const collected = sum(money.map((p) => p.amountCents)) + sum(taken.map((d) => d.amountCents)) + sum(staged.map((p) => p.amountCents));
+  const collected = sum(money.map((p) => p.amountCents)) + sum(taken.map((d) => d.amountCents)) + sum(staged.map((p) => p.amountCents)) + sum(prepaid.map((p) => p.amountCents));
   const refunded = sum(refunds.map((r) => r.amountCents)) + sum(returned.map((d) => d.amountCents));
   return {
     bills: bills.length,

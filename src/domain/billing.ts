@@ -3,8 +3,9 @@ import { db, type Tx } from "@/db";
 import { allow } from "@/db/throttle";
 import { uuidv7 } from "@/lib/uuid";
 import { queueFromTemplate } from "./messaging";
+import { awardPoints, reverseLoyalty } from "./loyalty";
 import { consumeForBill, returnForBill } from "./stock";
-import { billStatus, billTotals } from "@/lib/bill-math";
+import { billStatus, billTotals, REDEMPTIONS } from "@/lib/bill-math";
 import { toLkMobile } from "@/lib/phone";
 import { colomboDate } from "@/lib/time";
 import { audit } from "./audit";
@@ -129,6 +130,9 @@ export async function createBill(tx: Tx, actor: Actor, input: z.input<typeof bil
     await tx.booking.update({ where: { id: booking.id }, data: { status: "DONE" } });
   }
 
+  // After the deposit, which counts as money paid.
+  await awardPoints(tx, tenantId, data.id);
+
   await audit(tx, actor.ctx, "bill.created", "Bill", data.id, { number, total: totals.total, tip: totals.tip }, data.branchId);
   if (totals.discount > 0) {
     await audit(tx, actor.ctx, "bill.discount", "Bill", data.id, { number, discount: totals.discount }, data.branchId);
@@ -166,6 +170,7 @@ export async function payBill(tx: Tx, actor: Actor, input: z.input<typeof payInp
   if (paid > due) throw new DomainError("invalid");
   await addPayments(tx, actor, bill, payments, new Date(createdAt));
   await tx.bill.update({ where: { id: billId }, data: { paidCents: paid, status: billStatus(Number(due), Number(paid)) } });
+  await awardPoints(tx, actor.ctx.tenantId, billId);
   await audit(tx, actor.ctx, "bill.payment", "Bill", billId, { number: bill.number, paid: String(paid) }, bill.branchId);
 }
 
@@ -181,6 +186,7 @@ export async function voidBill(actor: Actor, billId: string, why: string) {
     if (bill.status === "VOID" || bill.refundedCents > 0n) throw new DomainError("invalid");
     await tx.bill.update({ where: { id: billId }, data: { status: "VOID", voidReason: text, voidedAt: new Date() } });
     await returnForBill(tx, billId);
+    await reverseLoyalty(tx, billId);
     // The deposit can be used again on the corrected bill.
     await tx.deposit.updateMany({ where: { appliedBillId: billId }, data: { appliedBillId: null } });
     await audit(tx, actor.ctx, "bill.voided", "Bill", billId, { number: bill.number, reason: text, total: String(bill.totalCents) }, bill.branchId);
@@ -195,7 +201,9 @@ export async function refundBill(actor: Actor, billId: string, input: { amountCe
     const bill = await tx.bill.findUnique({ where: { id: billId } });
     if (!bill || bill.status === "VOID") throw new DomainError("notFound");
     const refunded = bill.refundedCents + BigInt(data.amountCents);
-    if (refunded > bill.paidCents) throw new DomainError("invalid");
+    // Value from vouchers, points or packages is not handed back as money.
+    const redeemed = await tx.payment.aggregate({ _sum: { amountCents: true }, where: { billId, method: { in: [...REDEMPTIONS] } } });
+    if (refunded > bill.paidCents - (redeemed._sum.amountCents ?? 0n)) throw new DomainError("invalid");
     await tx.refund.create({
       data: { tenantId: actor.ctx.tenantId, branchId: bill.branchId, billId, ...data, businessDate: day(new Date()), createdBy: actor.ctx.userId },
     });
@@ -216,7 +224,8 @@ export async function cashTaken(tx: Tx, branchId: string, date: string) {
   // Expenses paid and petty cash topped up from the drawer came out of it.
   const spent = await tx.expense.aggregate({ _sum: { amountCents: true }, where: { branchId, date: on, paidFrom: "drawer" } });
   const moved = await tx.pettyTopUp.aggregate({ _sum: { amountCents: true }, where: { branchId, date: on, fromDrawer: true } });
-  return -(spent._sum.amountCents ?? 0n) - (moved._sum.amountCents ?? 0n) + (taken._sum.amountCents ?? 0n) + (staged._sum.amountCents ?? 0n) + (deposits._sum.amountCents ?? 0n) - (back._sum.amountCents ?? 0n);
+  const prepaid = await tx.prepaidSale.aggregate({ _sum: { amountCents: true }, where: { branchId, paidDate: on, method: "CASH", voidedAt: null } });
+  return (prepaid._sum.amountCents ?? 0n) - (spent._sum.amountCents ?? 0n) - (moved._sum.amountCents ?? 0n) + (taken._sum.amountCents ?? 0n) + (staged._sum.amountCents ?? 0n) + (deposits._sum.amountCents ?? 0n) - (back._sum.amountCents ?? 0n);
 }
 
 export const cashUpInput = z.object({ branchId: z.uuid(), date: z.iso.date(), openingCents: cents, countedCents: cents, note: z.string().trim().max(200) });
