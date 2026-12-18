@@ -143,7 +143,9 @@
     "deposits": "Deposits",
     "depositRules": "Deposit rules",
     "events": "Weddings and events",
-    "packages": "Event packages"
+    "packages": "Event packages",
+    "money": "Salaries and profit",
+    "expenses": "Expenses and petty cash"
   },
   "theme": {
     "light": "Light",
@@ -603,7 +605,14 @@
       "event_discount": "Event discount",
       "event_payment": "Event payment received",
       "event_status": "Event status changed",
-      "whatsapp_connected": "WhatsApp set up"
+      "whatsapp_connected": "WhatsApp set up",
+      "salary_finalised": "Salary sheet finalised",
+      "salary_changed": "Salary changed",
+      "salary_advance": "Advance given",
+      "salary_rates_changed": "EPF/ETF rates changed",
+      "commission_changed": "Commission changed",
+      "expense_added": "Expense added",
+      "expense_removed": "Expense removed"
     }
   },
   "plan": {
@@ -797,5 +806,67 @@
     "phoneId": "Phone number ID (from Meta)",
     "token": "Access token",
     "templateFor": "Approved template for: {kind}"
+  },
+  "money": {
+    "month": "Month",
+    "rules": "Commission and pay",
+    "profitAndLoss": "Profit and loss",
+    "sales": "Sales (without tax)",
+    "events": "Event payments",
+    "income": "Income",
+    "salaries": "Salaries with EPF and ETF",
+    "profit": "Profit",
+    "note": "A simple guide, not audited accounts.",
+    "sheet": "Salary sheet",
+    "noPay": "Set salaries or commission first.",
+    "basic": "Basic",
+    "allowance": "Allowance",
+    "commission": "Commission",
+    "advances": "Advances",
+    "employer": "Employer EPF and ETF",
+    "finalise": "Finalise this month",
+    "confirmFinalise": "Tap again. It cannot be changed after.",
+    "finalised": "Finalised on {date}",
+    "ruleHelp": "The most specific rule wins: a person's rate for one service beats that service's rate, which beats the person's general rate.",
+    "who": "Who",
+    "everyone": "Everyone",
+    "item": "For",
+    "all": {
+      "service": "All services",
+      "product": "All products"
+    },
+    "tierFrom": "Tier: from monthly service sales of (Rs)",
+    "tierHint": "Leave empty for a flat rate",
+    "fromSales": "from {amount}",
+    "salary": "Monthly salary",
+    "epfApplies": "EPF and ETF apply",
+    "epfTitle": "EPF and ETF rates",
+    "confirmRates": "Check these rates with your accountant before paying.",
+    "epfEmployee": "EPF from employee (%)",
+    "epfEmployer": "EPF from employer (%)",
+    "etf": "ETF from employer (%)",
+    "onCommission": "Count commission for EPF and ETF",
+    "newExpense": "New expense",
+    "categoryLabel": "Category",
+    "paidFrom": "Paid from",
+    "from": {
+      "drawer": "Cash drawer",
+      "petty": "Petty cash",
+      "bank": "Bank"
+    },
+    "category": {
+      "rent": "Rent",
+      "bills": "Electricity, water, phone",
+      "stock": "Stock",
+      "supplies": "Supplies",
+      "transport": "Transport",
+      "marketing": "Marketing",
+      "other": "Other"
+    },
+    "petty": "Petty cash",
+    "topUp": "Add to petty cash",
+    "fromDrawer": "Taken from the cash drawer",
+    "thisMonth": "This month",
+    "noExpenses": "No expenses yet"
   }
 }

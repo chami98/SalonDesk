@@ -177,6 +177,14 @@ model Tenant {
   eventLines    EventLine[]
   eventPayments EventPayment[]
 
+  commissionRules CommissionRule[]
+  staffPay        StaffPay[]
+  advances        Advance[]
+  expenses        Expense[]
+  pettyTopUps     PettyTopUp[]
+  salaryRuns      SalaryRun[]
+  payrollSettings PayrollSettings?
+
   paymentSettings PaymentSettings?
   deposits        Deposit[]
 }
@@ -938,4 +946,83 @@ model EventPayment {
   method      PayMethod?
   tenant      Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   event       Event      @relation(fields: [tenantId, eventId], references: [tenantId, id], onDelete: Cascade)
+}
+
+/// The most specific rule wins: this person and item, then the item, then the person, then everyone.
+model CommissionRule {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  tenantId    String  @db.Uuid
+  /// "service" or "product".
+  kind        String
+  staffId     String? @db.Uuid
+  refId       String? @db.Uuid
+  /// Set for a tier: applies from this much service sales in the month.
+  fromCents   BigInt?
+  basisPoints Int
+  tenant      Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model StaffPay {
+  staffId        String  @id @db.Uuid
+  tenantId       String  @db.Uuid
+  basicCents     BigInt  @default(0)
+  allowanceCents BigInt  @default(0)
+  epf            Boolean @default(true)
+  tenant         Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model PayrollSettings {
+  tenantId            String  @id @db.Uuid
+  epfEmployeeBp       Int     @default(800)
+  epfEmployerBp       Int     @default(1200)
+  etfEmployerBp       Int     @default(300)
+  epfOnCommission     Boolean @default(false)
+  tenant              Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model Advance {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  tenantId    String   @db.Uuid
+  staffId     String   @db.Uuid
+  date        DateTime @db.Date
+  amountCents BigInt
+  note        String   @default("")
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model Expense {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  tenantId    String   @db.Uuid
+  branchId    String   @db.Uuid
+  date        DateTime @db.Date
+  category    String
+  amountCents BigInt
+  /// "drawer", "petty" or "bank".
+  paidFrom    String
+  note        String   @default("")
+  createdBy   String   @db.Uuid
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([branchId, date])
+}
+
+model PettyTopUp {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  tenantId    String   @db.Uuid
+  branchId    String   @db.Uuid
+  date        DateTime @db.Date
+  amountCents BigInt
+  fromDrawer  Boolean  @default(false)
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+/// A month's salary sheet as it was when finalised.
+model SalaryRun {
+  tenantId    String   @db.Uuid
+  month       String
+  lines       Json
+  finalisedAt DateTime @default(now()) @db.Timestamptz
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@id([tenantId, month])
 }

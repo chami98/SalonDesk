@@ -210,7 +210,10 @@ export async function cashTaken(tx: Tx, branchId: string, date: string) {
   const on = new Date(date);
   const staged = await tx.eventPayment.aggregate({ _sum: { amountCents: true }, where: { branchId, paidDate: on, method: "CASH" } });
   const deposits = await tx.deposit.aggregate({ _sum: { amountCents: true }, where: { branchId, paidDate: on, method: "cash" } });
-  return (taken._sum.amountCents ?? 0n) + (staged._sum.amountCents ?? 0n) + (deposits._sum.amountCents ?? 0n) - (back._sum.amountCents ?? 0n);
+  // Expenses paid and petty cash topped up from the drawer came out of it.
+  const spent = await tx.expense.aggregate({ _sum: { amountCents: true }, where: { branchId, date: on, paidFrom: "drawer" } });
+  const moved = await tx.pettyTopUp.aggregate({ _sum: { amountCents: true }, where: { branchId, date: on, fromDrawer: true } });
+  return -(spent._sum.amountCents ?? 0n) - (moved._sum.amountCents ?? 0n) + (taken._sum.amountCents ?? 0n) + (staged._sum.amountCents ?? 0n) + (deposits._sum.amountCents ?? 0n) - (back._sum.amountCents ?? 0n);
 }
 
 export const cashUpInput = z.object({ branchId: z.uuid(), date: z.iso.date(), openingCents: cents, countedCents: cents, note: z.string().trim().max(200) });

@@ -12,6 +12,7 @@ export function toRupeeInput(cents: bigint): string {
 }
 
 export function formatLkr(cents: bigint): string {
+  if (cents < 0n) return `-${formatLkr(-cents)}`;
   const [whole = "0", part] = toRupeeInput(cents).split(".");
   return `Rs ${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}${part ? `.${part}` : ""}`;
 }

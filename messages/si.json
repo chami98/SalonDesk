@@ -143,7 +143,9 @@
     "deposits": "තැන්පතු",
     "depositRules": "තැන්පතු නීති",
     "events": "මංගල උත්සව සහ අවස්ථා",
-    "packages": "උත්සව පැකේජ"
+    "packages": "උත්සව පැකේජ",
+    "money": "වැටුප් සහ ලාභය",
+    "expenses": "වියදම් සහ සුළු මුදල්"
   },
   "theme": {
     "light": "ආලෝක",
@@ -603,7 +605,14 @@
       "event_discount": "උත්සව වට්ටම",
       "event_payment": "උත්සව ගෙවීමක් ලැබුණි",
       "event_status": "උත්සව තත්ත්වය වෙනස් විය",
-      "whatsapp_connected": "WhatsApp සකසන ලදී"
+      "whatsapp_connected": "WhatsApp සකසන ලදී",
+      "salary_finalised": "වැටුප් ලේඛනය අවසන් විය",
+      "salary_changed": "වැටුප වෙනස් විය",
+      "salary_advance": "අත්තිකාරමක් දෙන ලදී",
+      "salary_rates_changed": "EPF/ETF අනුපාත වෙනස් විය",
+      "commission_changed": "කොමිස් වෙනස් විය",
+      "expense_added": "වියදමක් එක් විය",
+      "expense_removed": "වියදමක් ඉවත් විය"
     }
   },
   "plan": {
@@ -797,5 +806,67 @@
     "phoneId": "දුරකථන අංක ID (Meta)",
     "token": "ප්‍රවේශ ටෝකනය",
     "templateFor": "අනුමත සැකිල්ල: {kind}"
+  },
+  "money": {
+    "month": "මාසය",
+    "rules": "කොමිස් සහ වැටුප",
+    "profitAndLoss": "ලාභ අලාභ",
+    "sales": "විකුණුම් (බදු රහිත)",
+    "events": "උත්සව ගෙවීම්",
+    "income": "ආදායම",
+    "salaries": "EPF, ETF සමඟ වැටුප්",
+    "profit": "ලාභය",
+    "note": "සරල මඟ පෙන්වීමක් පමණි; විගණිත ගිණුම් නොවේ.",
+    "sheet": "වැටුප් ලේඛනය",
+    "noPay": "පළමුව වැටුප් හෝ කොමිස් සකසන්න.",
+    "basic": "මූලික",
+    "allowance": "දීමනා",
+    "commission": "කොමිස්",
+    "advances": "අත්තිකාරම්",
+    "employer": "සේව්‍ය EPF, ETF",
+    "finalise": "මේ මාසය අවසන් කරන්න",
+    "confirmFinalise": "නැවත තට්ටු කරන්න. පසුව වෙනස් කළ නොහැක.",
+    "finalised": "{date} දින අවසන් කළා",
+    "ruleHelp": "වඩාත් නිශ්චිත නීතිය බලපායි: පුද්ගලයාගේ සේවා අනුපාතය, සේවා අනුපාතය, පසුව පුද්ගල අනුපාතය.",
+    "who": "කවුද",
+    "everyone": "සියලු දෙනා",
+    "item": "කුමකටද",
+    "all": {
+      "service": "සියලු සේවා",
+      "product": "සියලු නිෂ්පාදන"
+    },
+    "tierFrom": "ස්තරය: මාසික සේවා විකුණුම් (රු.) සිට",
+    "tierHint": "ස්ථිර අනුපාතයකට හිස්ව තබන්න",
+    "fromSales": "{amount} සිට",
+    "salary": "මාසික වැටුප",
+    "epfApplies": "EPF, ETF අදාළයි",
+    "epfTitle": "EPF සහ ETF අනුපාත",
+    "confirmRates": "ගෙවීමට පෙර මෙම අනුපාත ගණකාධිකාරී සමඟ තහවුරු කරගන්න.",
+    "epfEmployee": "සේවක EPF (%)",
+    "epfEmployer": "සේව්‍ය EPF (%)",
+    "etf": "සේව්‍ය ETF (%)",
+    "onCommission": "EPF, ETF සඳහා කොමිස් ගණන් ගන්න",
+    "newExpense": "නව වියදම",
+    "categoryLabel": "වර්ගය",
+    "paidFrom": "ගෙවූයේ",
+    "from": {
+      "drawer": "මුදල් ලාච්චුව",
+      "petty": "සුළු මුදල්",
+      "bank": "බැංකුව"
+    },
+    "category": {
+      "rent": "කුලිය",
+      "bills": "විදුලිය, ජලය, දුරකථන",
+      "stock": "තොග",
+      "supplies": "අවශ්‍ය ද්‍රව්‍ය",
+      "transport": "ප්‍රවාහන",
+      "marketing": "අලෙවිකරණ",
+      "other": "වෙනත්"
+    },
+    "petty": "සුළු මුදල්",
+    "topUp": "සුළු මුදලට එක් කරන්න",
+    "fromDrawer": "මුදල් ලාච්චුවෙන් ගත්තා",
+    "thisMonth": "මේ මාසය",
+    "noExpenses": "තවම වියදම් නැත"
   }
 }
