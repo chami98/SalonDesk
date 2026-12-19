@@ -1,16 +1,21 @@
 "use client";
 
 import { ReceiptText } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { refundAction, voidAction } from "@/app/_actions/billing";
 import { can } from "@/domain/permissions";
 import { toRupeeInput } from "@/domain/money";
-import { colomboDate, timeLabel } from "@/lib/time";
+import { timeLabel } from "@/lib/time";
 import { uuidv7 } from "@/lib/uuid";
+import { formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { useStore } from "@/offline/store";
 import type { PayMethod, SnapBill, Snapshot } from "@/offline/types";
+import { Avatar } from "@/ui/avatar";
 import { Button } from "@/ui/button";
+import { cardClass } from "@/ui/card";
+import { Segmented } from "@/ui/segmented";
 import { EmptyState } from "@/ui/empty-state";
 import { Badge, Field, SelectField } from "@/ui/fields";
 import { Sheet } from "@/ui/sheet";
@@ -27,29 +32,29 @@ const balance = (b: SnapBill) => (b.status === "VOID" ? 0 : b.totalCents + b.tip
 function Bills({ data }: { data: Snapshot }) {
   const t = useTranslations();
   const { branchId } = useStore();
+  const locale = useLocale();
   const [unpaidOnly, setUnpaidOnly] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const bills = data.bills.filter((b) => b.branchId === branchId && (!unpaidOnly || balance(b) > 0));
   const open = data.bills.find((b) => b.id === openId);
   return (
     <div className="flex flex-col gap-3">
-      <h1 className="text-2xl font-semibold">{t("bill.history")}</h1>
-      <div className="grid grid-cols-2 gap-2">
-        <Button variant={unpaidOnly ? "outline" : "default"} aria-pressed={!unpaidOnly} onClick={() => setUnpaidOnly(false)}>{t("bill.all")}</Button>
-        <Button variant={unpaidOnly ? "default" : "outline"} aria-pressed={unpaidOnly} onClick={() => setUnpaidOnly(true)}>{t("bill.unpaid")}</Button>
-      </div>
+      <h1 className="text-3xl font-semibold">{t("bill.history")}</h1>
+      <Segmented label={t("bill.history")} value={unpaidOnly ? "unpaid" : "all"} onChange={(v) => setUnpaidOnly(v === "unpaid")}
+        options={[{ value: "all", label: t("bill.all") }, { value: "unpaid", label: t("bill.unpaid") }]} />
       {bills.length === 0 && <EmptyState icon={ReceiptText} title={t("bill.none")} body={t("bill.noneBody")} action={{ href: "/bill", label: t("today.newBill") }} />}
-      <ul className="divide-y rounded-xl border bg-card empty:hidden">
+      <ul className={cn(cardClass, "divide-y overflow-hidden empty:hidden")}>
         {bills.map((b) => (
           <li key={b.id}>
-            <button type="button" onClick={() => setOpenId(b.id)} className="flex min-h-16 w-full items-center gap-2 px-3 text-left">
+            <button type="button" onClick={() => setOpenId(b.id)} className="flex min-h-16 w-full items-center gap-3 px-3 text-left transition-colors hover:bg-accent">
+              <Avatar name={data.customers.find((c) => c.id === b.customerId)?.name ?? ""} className="max-sm:hidden" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{data.customers.find((c) => c.id === b.customerId)?.name || b.number}</span>
-                <span className="text-sm text-muted-foreground">{colomboDate(new Date(b.createdAt))} {timeLabel(b.createdAt)}</span>
+                <span className="text-sm text-muted-foreground">{formatDate(b.createdAt, locale)} {timeLabel(b.createdAt)}</span>
               </span>
               {b.pending && <Badge>{t("sync.notSent")}</Badge>}
-              {b.status !== "PAID" && <Badge>{t(`bill.status.${b.status}`)}</Badge>}
-              <span className="font-semibold">{money(b.totalCents + b.tipCents)}</span>
+              {b.status !== "PAID" && <Badge tone={b.status === "VOID" ? "neutral" : "warning"}>{t(`bill.status.${b.status}`)}</Badge>}
+              <span className={cn("font-semibold tabular-nums", b.status === "VOID" && "text-muted-foreground line-through")}>{money(b.totalCents + b.tipCents)}</span>
             </button>
           </li>
         ))}

@@ -9,9 +9,11 @@ import { billTotals, type Discount } from "@/lib/bill-math";
 import { forStaff } from "@/lib/booking-time";
 import { toLkMobile } from "@/lib/phone";
 import { uuidv7 } from "@/lib/uuid";
+import { cn } from "@/lib/utils";
 import { useStore } from "@/offline/store";
 import type { PayMethod, SnapBooking, SnapLine, Snapshot } from "@/offline/types";
 import { Button } from "@/ui/button";
+import { cardClass } from "@/ui/card";
 import { EmptyState } from "@/ui/empty-state";
 import { Field, SelectField } from "@/ui/fields";
 import { Sheet } from "@/ui/sheet";
@@ -104,8 +106,8 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
 
   if (done) {
     return (
-      <div className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold">{t("bill.saved")}</h1>
+      <div className="mx-auto flex w-full max-w-md flex-col gap-3">
+        <h1 className="text-3xl font-semibold">{t("bill.saved")}</h1>
         <Receipt data={data} bill={done} />
         <Button size="lg" variant="outline" onClick={onNext}>{t("today.newBill")}</Button>
       </div>
@@ -114,15 +116,19 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
 
   const hasCatalog = data.services.some((s) => !s.hidden) || data.products.length > 0;
   return (
-    <div className="flex flex-col gap-3">
+    <div data-wide className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <h1 className="flex-1 text-2xl font-semibold">{t("nav.bill")}</h1>
+        <h1 className="flex-1 text-3xl font-semibold">{t("nav.bill")}</h1>
         <Button asChild variant="outline"><Link href="/bills">{t("bill.history")}</Link></Button>
       </div>
       {!hasCatalog && <EmptyState icon={ReceiptText} title={t("services.empty")} body={t("bill.addServices")} action={{ href: "/more/services", label: t("more.services") }} />}
 
+      {/* Phones: the bill, then what can be added. Wide screens: side by side, the bill staying in view. */}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] lg:items-start">
+      <div id="bill-cart" className="flex scroll-mt-32 flex-col gap-3 lg:sticky lg:top-20 lg:col-start-2 lg:row-start-1">
+      {lines.length === 0 && <p className={cn(cardClass, "hidden p-6 text-center text-muted-foreground lg:block")}>{t("bill.emptyCart")}</p>}
       {lines.length > 0 && (
-        <section className="rounded-xl border bg-card p-3" aria-label={t("bill.lines")}>
+        <section className={cn(cardClass, "p-4")} aria-label={t("bill.lines")}>
           <ul className="divide-y">
             {lines.map((l, i) => (
               <li key={i} className="flex flex-col gap-1 py-2">
@@ -146,8 +152,8 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
             {totals.discount > 0 && (<><dt>{t("receipt.discount")}</dt><dd>-{money(totals.discount)}</dd></>)}
             {totals.taxes.map((x) => (<div key={x.name} className="contents"><dt className="text-muted-foreground">{x.name}</dt><dd className="text-muted-foreground">{money(x.cents)}</dd></div>))}
             {totals.tip > 0 && (<><dt>{t("receipt.tip")}</dt><dd>{money(totals.tip)}</dd></>)}
-            <dt className="text-xl font-bold">{t("receipt.total")}</dt>
-            <dd className="text-xl font-bold" data-testid="total">{money(totals.due)}</dd>
+            <dt className="mt-1 border-t pt-2 text-xl font-bold">{t("receipt.total")}</dt>
+            <dd className="mt-1 border-t pt-2 text-right text-2xl font-bold text-primary tabular-nums" data-testid="total">{money(totals.due)}</dd>
             {held > 0 && (<><dt>{t("receipt.deposit")}</dt><dd>-{money(held)}</dd><dt className="font-semibold">{t("receipt.balance")}</dt><dd className="font-semibold">{money(toPay)}</dd></>)}
           </dl>
         </section>
@@ -159,7 +165,9 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
         </div>
       )}
       {error && !more && <p role="alert" className="text-destructive">{error}</p>}
+      </div>
 
+      <div className="flex min-w-0 flex-col gap-3 lg:col-start-1 lg:row-start-1">
       <SelectField label={t("booking.stylist")} value={staffId} onChange={(e) => setStaffId(e.target.value)} options={staff.map((s) => ({ value: s.id, label: s.name }))} />
       {data.categories.map((c) => {
         const list = data.services.filter((s) => s.categoryId === c.id && !s.hidden);
@@ -167,7 +175,7 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
         return (
           <fieldset key={c.id}>
             <legend className="mb-1 text-sm font-medium text-muted-foreground">{name(c)}</legend>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2 xl:grid-cols-3">
               {list.map((s) => {
                 const rule = forStaff(s, staffId, data.overrides) ?? s;
                 return (
@@ -185,7 +193,7 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
       {data.products.length > 0 && (
         <fieldset>
           <legend className="mb-1 text-sm font-medium text-muted-foreground">{t("bill.products")}</legend>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2 xl:grid-cols-3">
             {data.products.map((p) => (
               <Button key={p.id} variant="outline" className="h-auto min-h-16 flex-col whitespace-normal py-2 text-sm"
                 onClick={() => add({ kind: "product", refId: p.id, name: p.name, staffId: null, qty: 1, unitCents: p.priceCents })}>
@@ -195,6 +203,15 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
             ))}
           </div>
         </fieldset>
+      )}
+
+      </div>
+      </div>
+
+      {lines.length > 0 && (
+        <a href="#bill-cart" className="fixed inset-x-3 bottom-20 z-10 flex min-h-12 items-center justify-center rounded-xl bg-foreground px-4 font-semibold text-background shadow-overlay lg:hidden">
+          {t("bill.viewBill", { n: lines.reduce((n, l) => n + l.qty, 0), total: money(toPay) })}
+        </a>
       )}
 
       {more && (

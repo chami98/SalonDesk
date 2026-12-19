@@ -115,7 +115,9 @@
     "refunded": "Refunded {amount}",
     "reason": "Reason",
     "needReason": "Give a reason",
-    "onlineOnly": "Voiding and refunds need a connection"
+    "onlineOnly": "Voiding and refunds need a connection",
+    "emptyCart": "Tap a service to start the bill.",
+    "viewBill": "{n, plural, one {# item} other {# items}} · {total}"
   },
   "customers": {
     "emptyTitle": "No customers yet",
