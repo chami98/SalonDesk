@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, Clock } from "lucide-react";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { addCategory, hideService, reorderService, saveServiceAction, addTemplate as applyTemplateAction } from "@/app/_actions/setup";
@@ -33,18 +33,23 @@ export async function ServicesPanel({ ctx }: { ctx: TenantContext }) {
 
       {categories.length === 0 && <p className="text-center text-muted-foreground">{t("services.empty")}</p>}
 
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
       {categories.map((c) => (
         <Section key={c.id} title={localName(c, locale)}>
           <ul className="divide-y">
             {c.services.map((s, i) => (
-              <li key={s.id} className="flex items-center gap-1 py-1">
-                <Link href={`/more/services/${s.id}`} className="flex min-h-12 min-w-0 flex-1 flex-col justify-center">
-                  <span className={s.hidden ? "text-muted-foreground line-through" : "font-medium"}>{localName(s, locale)}</span>
-                  <span className="text-sm text-muted-foreground">
+              <li key={s.id} className="flex items-center gap-1 rounded-lg py-1 transition-colors hover:bg-accent/60">
+                <Link href={`/more/services/${s.id}`} className="flex min-h-12 min-w-0 flex-1 flex-wrap items-center gap-x-3 px-1">
+                  <span className="min-w-0 flex-1 basis-32">
+                    <span className={s.hidden ? "block text-muted-foreground line-through" : "block font-medium"}>{localName(s, locale)}</span>
+                    <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                      <Clock className="size-3.5" aria-hidden />
+                      {t("services.minutes", { n: s.durationMin + s.processingMin + s.finishMin })}
+                      {s.hidden && <Badge>{t("services.hidden")}</Badge>}
+                    </span>
+                  </span>
+                  <span className="font-semibold tabular-nums">
                     {s.priceFrom ? t("services.from", { price: formatLkr(s.priceCents) }) : formatLkr(s.priceCents)}
-                    {" · "}
-                    {t("services.minutes", { n: s.durationMin + s.processingMin + s.finishMin })}
-                    {s.hidden && <> <Badge>{t("services.hidden")}</Badge></>}
                   </span>
                 </Link>
                 <ActionButton variant="ghost" label={t("services.moveUp")} disabled={i === 0} action={reorderService.bind(null, s.id, "up")}>
@@ -61,6 +66,7 @@ export async function ServicesPanel({ ctx }: { ctx: TenantContext }) {
           </ul>
         </Section>
       ))}
+      </div>
 
       {options.length > 0 && (
         <Disclosure summary={t("services.add")}>

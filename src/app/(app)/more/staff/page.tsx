@@ -11,7 +11,7 @@ export default async function Page() {
   const t = await getTranslations();
   const titles = await db.forContext(actor.ctx, (tx) => tx.jobTitle.findMany({ orderBy: { name: "asc" } }));
   return (
-    <div className="flex flex-col gap-4">
+    <div data-wide className="flex flex-col gap-4">
       <PageTitle>{t("more.staff")}</PageTitle>
       <StaffPanel actor={actor} />
       <Disclosure summary={t("staff.titles")}>

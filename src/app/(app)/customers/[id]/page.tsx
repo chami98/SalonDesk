@@ -1,12 +1,14 @@
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { referrerAction, sellPackageAction } from "@/app/_actions/loyalty";
 import { formulaAction, profileAction, removePhotoAction } from "@/app/_actions/profile";
 import { customerLoyalty } from "@/domain/loyalty";
 import { formatLkr } from "@/domain/money";
 import { customerProfile } from "@/domain/profile";
 import { requireWorkspace } from "@/domain/session";
+import { formatDate, formatPhone } from "@/lib/format";
 import { colomboDate, timeLabel } from "@/lib/time";
+import { Avatar } from "@/ui/avatar";
 import { CheckField, PageTitle, Section, SelectField, TextArea } from "@/ui/fields";
 import { ActionButton, ActionForm } from "@/ui/form";
 import { PhotoUpload } from "./photos";
@@ -20,12 +22,21 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
   const { customer, bills, upcoming } = found;
   const loyalty = await customerLoyalty(workspace, customer.id);
   const t = await getTranslations();
+  const locale = await getLocale();
 
   return (
-    <div className="flex flex-col gap-4">
-      <PageTitle>{customer.name || customer.phone}</PageTitle>
-      {customer.allergies && <p role="note" className="rounded-md border border-destructive p-2 font-medium">{t("profile.allergies")}: {customer.allergies}</p>}
+    <div data-wide className="flex flex-col gap-4">
+      <div className="flex items-center gap-3">
+        <Avatar name={customer.name} className="size-14 text-lg" />
+        <div className="min-w-0">
+          <PageTitle>{customer.name || formatPhone(customer.phone ?? "")}</PageTitle>
+          {customer.name && customer.phone && <a href={`tel:${customer.phone}`} className="text-muted-foreground tabular-nums underline-offset-4 hover:underline">{formatPhone(customer.phone)}</a>}
+        </div>
+      </div>
+      {customer.allergies && <p role="note" className="rounded-lg border border-destructive bg-destructive/10 p-3 font-medium">{t("profile.allergies")}: {customer.allergies}</p>}
 
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+      <div className="flex flex-col gap-4">
       <Section title={t("profile.about")}>
         <ActionForm action={profileAction.bind(null, customer.id)} submit={t("common.save")}>
           <TextArea label={t("profile.preferences")} name="preferences" maxLength={1000} defaultValue={customer.preferences ?? ""} />
@@ -43,7 +54,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
         <ul className="divide-y">
           {loyalty.packages.map((x) => (
             <li key={x.id} className="py-2">
-              {x.name} · {x.kind === "package" ? t("loyalty.left", { n: x.usesLeft }) : t("loyalty.memberDiscount", { percent: x.discountBp / 100 })} · {x.expiresOn.toISOString().slice(0, 10)}
+              {x.name} · {x.kind === "package" ? t("loyalty.left", { n: x.usesLeft }) : t("loyalty.memberDiscount", { percent: x.discountBp / 100 })} · {formatDate(x.expiresOn, locale)}
             </li>
           ))}
         </ul>
@@ -56,15 +67,17 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
         )}
         <ActionForm action={referrerAction.bind(null, customer.id)} submit={t("common.save")}>
           <SelectField label={t("loyalty.referredBy")} name="referrerId" defaultValue={customer.referredById ?? ""}
-            options={[{ value: "", label: "—" }, ...loyalty.others.map((o) => ({ value: o.id, label: `${o.name} ${o.phone}`.trim() }))]} />
+            options={[{ value: "", label: "—" }, ...loyalty.others.map((o) => ({ value: o.id, label: `${o.name} ${formatPhone(o.phone ?? "")}`.trim() }))]} />
         </ActionForm>
       </Section>
 
+      </div>
+      <div className="flex flex-col gap-4">
       <Section title={t("profile.formulas")}>
         <ul className="divide-y">
           {customer.formulas.map((f) => (
             <li key={f.id} className="py-2 whitespace-pre-line">
-              <span className="block text-sm text-muted-foreground">{f.date.toISOString().slice(0, 10)}</span>
+              <span className="block text-sm text-muted-foreground">{formatDate(f.date, locale)}</span>
               {f.formula}
             </li>
           ))}
@@ -85,7 +98,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                   {/* Private images behind sign-in; the image optimiser cannot fetch them. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/api/photos/${p.id}`} alt={`${t(`profile.${p.kind}`)} ${colomboDate(p.takenAt)}`} loading="lazy" className="aspect-square w-full rounded-md object-cover" />
-                  <p className="text-sm">{t(`profile.${p.kind}`)} · {colomboDate(p.takenAt)}</p>
+                  <p className="text-sm">{t(`profile.${p.kind}`)} · {formatDate(p.takenAt, locale)}</p>
                   <ActionButton variant="ghost" confirm={t("common.confirmRemove")} action={removePhotoAction.bind(null, p.id)}>{t("common.remove")}</ActionButton>
                 </li>
               ))}
@@ -99,7 +112,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
         <Section title={t("profile.upcoming")}>
           <ul className="divide-y">
             {upcoming.map((b) => (
-              <li key={b.id} className="py-2">{colomboDate(b.startsAt)} {timeLabel(b.startsAt.toISOString())} · {b.items.map((i) => i.name).join(", ")}</li>
+              <li key={b.id} className="py-2">{formatDate(b.startsAt, locale)} {timeLabel(b.startsAt.toISOString())} · {b.items.map((i) => i.name).join(", ")}</li>
             ))}
           </ul>
         </Section>
@@ -112,13 +125,15 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
             <li key={b.id} className="flex justify-between gap-2 py-2">
               <span>
                 {b.lines.map((l) => l.name).join(", ")}
-                <span className="block text-sm text-muted-foreground">{b.businessDate.toISOString().slice(0, 10)} · {b.number}</span>
+                <span className="block text-sm text-muted-foreground">{formatDate(b.businessDate, locale)} · {b.number}</span>
               </span>
               <span className="shrink-0">{formatLkr(b.totalCents)}</span>
             </li>
           ))}
         </ul>
       </Section>
+      </div>
+      </div>
     </div>
   );
 }

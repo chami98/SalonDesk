@@ -124,7 +124,15 @@
     "add": "Add customer",
     "notes": "Notes",
     "consent": "Agreed to receive offers by message",
-    "emptyBody": "Type a phone number to add one."
+    "emptyBody": "Type a phone number to add one.",
+    "filter": "Show",
+    "all": "All",
+    "members": "Members",
+    "allergy": "Allergies",
+    "offers": "Agreed to offers",
+    "noMatch": "No customers match",
+    "noMatchBody": "Try another name, number or filter.",
+    "member": "Member"
   },
   "placeholder": {
     "body": "This arrives in a later checkpoint.",

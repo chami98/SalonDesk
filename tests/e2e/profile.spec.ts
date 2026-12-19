@@ -5,11 +5,11 @@ test("saves allergy notes, a formula and a consented photo", async ({ page }) =>
   await newSalon(page);
   await page.goto("/customers");
   await page.locator("input[name=q]:visible").last().fill("0771234567");
-  await page.getByRole("button", { name: "Add +94771234567" }).click();
+  await page.getByRole("button", { name: "Add 077 123 4567" }).click();
   await page.locator("li button:visible").first().click();
   await page.getByRole("link", { name: "History, formulas and photos" }).click();
   await page.locator("main textarea[name=allergies]").fill("PPD dye");
-  await page.getByLabel("Customer agrees to photos being kept").check();
+  await page.getByRole("main").getByLabel("Customer agrees to photos being kept").check();
   await page.getByRole("button", { name: "Save" }).first().click();
   await expect(page.getByRole("note")).toContainText("PPD dye");
   await page.locator("textarea[name=formula]").fill("6N + 20 vol");

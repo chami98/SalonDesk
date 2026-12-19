@@ -45,8 +45,8 @@ test("books a walk-in, refuses a double booking, and keeps working offline", asy
   await page.goto("/customers");
   await page.getByLabel("Search name or phone").first().waitFor();
   await page.getByRole("textbox", { name: "Search name or phone" }).fill("0775556666");
-  await page.getByRole("button", { name: /^Add \+94/ }).click();
-  await expect(page.getByText("+94775556666").first()).toBeVisible();
+  await page.getByRole("button", { name: /^Add 077/ }).click();
+  await expect(page.getByText("077 555 6666").first()).toBeVisible();
   await expectUsableLayout(page);
 });
 
