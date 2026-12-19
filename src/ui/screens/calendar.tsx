@@ -297,7 +297,7 @@ function DayGrid({ data, date, bookings, branchId, draggable, onOpen, onMove, on
                           transform: moving ? `translate(${drag.dx}px, ${drag.dy}px)` : undefined,
                         }}
                       >
-                        <span className="min-w-0 flex-1 p-1">
+                        <span className="min-w-0 flex-1 px-1 py-0.5 leading-[1.2]">
                           <span className="block truncate font-semibold">{timeLabel(own[0]!.startsAt)} {customerLabel(data, b, t("booking.walkInCustomer"))}</span>
                           <span className="block truncate">{own.map((i) => i.name).join(", ")}</span>
                           <span className="block truncate text-muted-foreground">{t(`status.${b.status}`)}</span>

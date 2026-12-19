@@ -23,7 +23,7 @@ export function AppHeader({ salonName, search, userName }: { salonName: string; 
         : { icon: CloudOff, text: t("sync.offline"), tone: "text-destructive" };
   const Icon = status.icon;
   return (
-    <header className="sticky top-0 z-10 -mx-4 mb-3 flex flex-wrap items-center gap-2 border-b bg-background/90 px-4 py-2 backdrop-blur print:hidden md:-mx-8 md:flex-nowrap md:px-8">
+    <header className="sticky top-0 z-20 -mx-4 mb-3 flex flex-wrap items-center gap-2 border-b bg-background/90 px-4 py-2 backdrop-blur print:hidden md:-mx-8 md:flex-nowrap md:px-8">
       {data && data.branches.length > 1 ? (
         <Select aria-label={t("week.branch")} value={branchId} onChange={(e) => setBranchId(e.target.value)} className="order-1 min-w-0 flex-1 md:w-64 md:flex-none">
           {data.branches.map((b) => <option key={b.id} value={b.id}>{salonName} · {b.name}</option>)}

@@ -2,8 +2,9 @@
 
 import { MessageCircle, Phone, ReceiptText } from "lucide-react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { formatDate } from "@/lib/format";
 import { can } from "@/domain/permissions";
 import { atMinutes, colomboDate, fromMinutes, minutesInto, timeLabel, toMinutes } from "@/lib/time";
 import { useStore } from "@/offline/store";
@@ -30,6 +31,7 @@ export function BookingDetail({ data, booking, onClose }: { data: Snapshot; book
   const { dispatch, discard } = useStore();
   const [error, setError] = useState("");
   const [confirming, setConfirming] = useState<BookingStatus | null>(null);
+  const locale = useLocale();
   const date = colomboDate(new Date(booking.startsAt));
   const [newDate, setNewDate] = useState(date);
   const [newTime, setNewTime] = useState(fromMinutes(minutesInto(date, booking.startsAt)));
@@ -57,7 +59,7 @@ export function BookingDetail({ data, booking, onClose }: { data: Snapshot; book
   return (
     <Sheet title={customerLabel(data, booking, t("booking.walkInCustomer"))} onClose={onClose}>
       <p>
-        <StatusPill status={booking.status} /> {date} · {timeLabel(booking.startsAt)}–{timeLabel(booking.endsAt)}
+        <StatusPill status={booking.status} /> {formatDate(date, locale)} · {timeLabel(booking.startsAt)}–{timeLabel(booking.endsAt)}
         {booking.pending && <> · {t("sync.notSent")}</>}
       </p>
       <ul className="divide-y">
