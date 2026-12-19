@@ -1,6 +1,7 @@
 import { Download } from "lucide-react";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { formatDate } from "@/lib/format";
 import { finaliseAction } from "@/app/_actions/money";
 import { formatLkr } from "@/domain/money";
 import { monthInput, profitAndLoss, salarySheet } from "@/domain/money-book";
@@ -66,7 +67,7 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
           ))}
         </ul>
         {sheet.finalisedAt ? (
-          <p role="status">{t("money.finalised", { date: colomboDate(sheet.finalisedAt) })}</p>
+          <p role="status">{t("money.finalised", { date: formatDate(sheet.finalisedAt, await getLocale()) })}</p>
         ) : (
           sheet.lines.length > 0 && <ActionButton confirm={t("money.confirmFinalise")} action={finaliseAction.bind(null, month)}>{t("money.finalise")}</ActionButton>
         )}

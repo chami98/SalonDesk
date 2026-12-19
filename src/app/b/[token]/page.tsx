@@ -1,11 +1,12 @@
 import { CalendarPlus, MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { themeVars } from "@/config/themes";
 import { formatLkr } from "@/domain/money";
 import { managedBooking } from "@/domain/public";
-import { colomboDate, timeLabel } from "@/lib/time";
+import { formatDate } from "@/lib/format";
+import { timeLabel } from "@/lib/time";
 import { Button } from "@/ui/button";
 import { LanguageSwitcher } from "@/ui/language-switcher";
 import { PayHereForm } from "@/ui/payhere-form";
@@ -20,6 +21,7 @@ export default async function ManagePage({ params, searchParams }: { params: Pro
   const b = await managedBooking(token);
   if (!b) notFound();
   const t = await getTranslations();
+  const locale = await getLocale();
   const phone = b.branch.phone ?? b.salon.phone;
   const isNew = Boolean((await searchParams).new);
   return (
@@ -30,7 +32,7 @@ export default async function ManagePage({ params, searchParams }: { params: Pro
           {b.status === "CANCELLED" ? t("public.cancelled") : isNew ? t("public.booked") : t("public.yourBooking")}
         </h1>
         <section className="flex flex-col gap-1 rounded-xl border bg-card shadow-card p-4">
-          <p className="text-lg font-semibold">{colomboDate(new Date(b.startsAt))} · {timeLabel(b.startsAt)}</p>
+          <p className="text-lg font-semibold">{formatDate(b.startsAt, locale)} · {timeLabel(b.startsAt)}</p>
           <p>{b.branch.name} · {b.staffName}</p>
           <p className="text-muted-foreground">{b.branch.address}</p>
           <ul className="mt-2 divide-y">
@@ -46,7 +48,7 @@ export default async function ManagePage({ params, searchParams }: { params: Pro
           <section className="flex flex-col gap-3 rounded-xl border-2 bg-card p-4">
             <p role="status" className="font-semibold">{t(`deposit.customer.${b.deposit.status}`, { amount: formatLkr(BigInt(b.deposit.amountCents)) })}</p>
             {b.deposit.expiresAt && ["REQUESTED", "REJECTED"].includes(b.deposit.status) && (
-              <p className="text-sm">{t("deposit.until", { date: colomboDate(new Date(b.deposit.expiresAt)), time: timeLabel(b.deposit.expiresAt) })}</p>
+              <p className="text-sm">{t("deposit.until", { date: formatDate(b.deposit.expiresAt, locale), time: timeLabel(b.deposit.expiresAt) })}</p>
             )}
             {b.deposit.payhere && <PayHereForm form={b.deposit.payhere} label={t("deposit.payOnline")} />}
             {b.deposit.qrImageId && (

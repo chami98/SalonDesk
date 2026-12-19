@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { formatDate, formatPhone } from "@/lib/format";
 import { getEvent } from "@/domain/events";
 import { formatLkr } from "@/domain/money";
 import { requireWorkspace } from "@/domain/session";
-import { colomboDate, fromMinutes } from "@/lib/time";
+import { fromMinutes } from "@/lib/time";
 import { Button } from "@/ui/button";
 import { PrintButton } from "./print-button";
 
-const iso = (d: Date) => d.toISOString().slice(0, 10);
 const lkr = (c: number | bigint) => formatLkr(BigInt(c));
 
 export default async function PrintPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ doc?: string }> }) {
@@ -18,6 +18,9 @@ export default async function PrintPage({ params, searchParams }: { params: Prom
   if (!e) notFound();
   const agreement = (await searchParams).doc === "agreement";
   const t = await getTranslations();
+  const locale = await getLocale();
+  // Stored as plain calendar days.
+  const day = (d: Date) => formatDate(d.toISOString().slice(0, 10), locale);
   return (
     <div className="flex flex-col gap-4">
       <div className="flex gap-2 print:hidden">
@@ -30,10 +33,10 @@ export default async function PrintPage({ params, searchParams }: { params: Prom
           <p>{[e.branch.name, e.branch.address, e.branch.phone ?? e.salon.phone].filter(Boolean).join(" · ")}</p>
         </header>
         <h1 className="text-lg font-semibold">{t(agreement ? "events.agreement" : "events.quotation")}</h1>
-        <p>{colomboDate()}</p>
+        <p>{formatDate(new Date(), locale)}</p>
         <p>
-          {e.customer.name} · {e.customer.phone}<br />
-          {t(`events.kind.${e.kind}`)} · {iso(e.date)}{e.venue && ` · ${e.venue}`}
+          {e.customer.name} · {formatPhone(e.customer.phone ?? "")}<br />
+          {t(`events.kind.${e.kind}`)} · {day(e.date)}{e.venue && ` · ${e.venue}`}
         </p>
         <table className="w-full">
           <tbody>
@@ -42,7 +45,7 @@ export default async function PrintPage({ params, searchParams }: { params: Prom
                 <td className="py-1 pr-2">
                   {l.person} · {l.description}{l.qty > 1 && ` × ${l.qty}`}
                   <br />
-                  <span className="text-neutral-600">{iso(l.date)}{l.startMin !== null && ` ${fromMinutes(l.startMin)}`}{l.atVenue && ` · ${t("events.atVenue")}`}</span>
+                  <span className="text-neutral-600">{day(l.date)}{l.startMin !== null && ` ${fromMinutes(l.startMin)}`}{l.atVenue && ` · ${t("events.atVenue")}`}</span>
                 </td>
                 <td className="py-1 text-right whitespace-nowrap">{lkr(l.qty * Number(l.unitCents))}</td>
               </tr>
@@ -57,7 +60,7 @@ export default async function PrintPage({ params, searchParams }: { params: Prom
             <h2 className="font-semibold">{t("events.schedule")}</h2>
             <ul>
               {e.payments.map((p) => (
-                <li key={p.id}>{p.label}: {lkr(p.amountCents)} · {p.paidDate ? `${t("receipt.paid")} ${iso(p.paidDate)}` : t("events.due", { date: iso(p.dueDate) })}</li>
+                <li key={p.id}>{p.label}: {lkr(p.amountCents)} · {p.paidDate ? `${t("receipt.paid")} ${day(p.paidDate)}` : t("events.due", { date: day(p.dueDate) })}</li>
               ))}
             </ul>
           </section>

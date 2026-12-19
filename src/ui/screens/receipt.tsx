@@ -1,7 +1,7 @@
 "use client";
 
 import { MessageCircle, MessageSquare, Printer } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { toLkMobile } from "@/lib/phone";
@@ -14,8 +14,9 @@ import { Field } from "@/ui/fields";
 
 export function useLabels(): Labels {
   const t = useTranslations("receipt");
+  const locale = useLocale();
   return {
-    bill: t("bill"), subtotal: t("subtotal"), discount: t("discount"), tax: t("tax"), tip: t("tip"), total: t("total"),
+    locale, bill: t("bill"), subtotal: t("subtotal"), discount: t("discount"), tax: t("tax"), tip: t("tip"), total: t("total"),
     paid: t("paid"), balance: t("balance"), thanks: t("thanks"),
     method: { DEPOSIT: t("deposit"), CASH: t("cash"), CARD: t("card"), BANK: t("bank"), QR: "LankaQR", VOUCHER: t("voucher"), POINTS: t("points"), PACKAGE: t("package") },
   };

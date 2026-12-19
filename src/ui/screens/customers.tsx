@@ -138,7 +138,7 @@ function CustomerSheet({ customer, saved, onClose, extra }: { customer: SnapCust
   const { dispatch, discard, online } = useStore();
   const notify = useNotify();
   const [name, setName] = useState(customer.name);
-  const [phone, setPhone] = useState(customer.phone ?? "");
+  const [phone, setPhone] = useState(formatPhone(customer.phone ?? ""));
   const [notes, setNotes] = useState(customer.notes ?? "");
   const [consent, setConsent] = useState(customer.consent);
   const [error, setError] = useState("");

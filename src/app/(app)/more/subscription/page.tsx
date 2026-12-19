@@ -3,7 +3,6 @@ import { deletionAction, testPayAction } from "@/app/_actions/account";
 import { formatLkr } from "@/domain/money";
 import { requireWorkspace } from "@/domain/session";
 import { overview, platformCheckout } from "@/domain/subscriptions";
-import { colomboDate } from "@/lib/time";
 import { onlinePaymentAvailable } from "@/providers/payment";
 import { Button } from "@/ui/button";
 import { Badge, Field, PageTitle, Section } from "@/ui/fields";
@@ -70,7 +69,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
         <Button asChild variant="outline"><a href="/api/export" download>{t("privacy.exportAll")}</a></Button>
         {data.deleteRequestedAt ? (
           <>
-            <p role="status">{t("privacy.deleteRequested", { date: colomboDate(data.deleteRequestedAt) })}</p>
+            <p role="status">{t("privacy.deleteRequested", { date: formatDate(data.deleteRequestedAt, locale) })}</p>
             <ActionForm action={deletionAction.bind(null, false)} submit={t("privacy.keep")}>{null}</ActionForm>
           </>
         ) : (
