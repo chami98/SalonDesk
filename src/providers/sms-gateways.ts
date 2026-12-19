@@ -60,8 +60,14 @@ function fake(c: Credentials): Gateway {
 
 export const isFake = () => (process.env.MESSAGING_PROVIDER ?? "fake") === "fake";
 
-export function gateway(name: GatewayName, credentials: Credentials): Gateway {
-  if (isFake()) {
+/**
+ * In test mode nothing leaves the machine, except SMS from a salon's own connected
+ * account when SALON_SMS_LIVE is "true". Sign-in codes and email stay in the test inbox.
+ */
+export const usesFake = (salonsOwn: boolean) => isFake() && !(salonsOwn && process.env.SALON_SMS_LIVE === "true");
+
+export function gateway(name: GatewayName, credentials: Credentials, salonsOwn = false): Gateway {
+  if (usesFake(salonsOwn)) {
     if (process.env.NODE_ENV === "production" && process.env.ALLOW_FAKE_PROVIDERS !== "true") {
       throw new Error("Fake providers are disabled in production");
     }

@@ -107,7 +107,7 @@ export async function deliver(tenantId: string, id: string): Promise<void> {
   if (!error) {
     try {
       const { own, message } = job;
-      if (own) await gateway(own.provider as GatewayName, credentialsOf(own.secret!, own.senderId!)).send(message.recipient, message.body);
+      if (own) await gateway(own.provider as GatewayName, credentialsOf(own.secret!, own.senderId!), true).send(message.recipient, message.body);
       else await sms.send(message.recipient, message.body);
     } catch (e) {
       error = e instanceof Error ? e.message.slice(0, 200) : "failed";
@@ -170,7 +170,7 @@ export async function connectSms(actor: Actor, input: z.input<typeof connectInpu
   if (!(await allow(`sms-connect:${actor.ctx.tenantId}`, 5, 3600))) throw new DomainError("tooMany");
   const secret = { apiKey: data.apiKey, userId: data.userId || undefined };
   try {
-    await gateway(data.provider, { ...secret, senderId: data.senderId }).send(to, "Test message: your SMS account is connected.");
+    await gateway(data.provider, { ...secret, senderId: data.senderId }, true).send(to, "Test message: your SMS account is connected.");
   } catch {
     throw new DomainError("invalid");
   }
@@ -220,7 +220,7 @@ export async function smsBalance(actor: Actor): Promise<number | null> {
   authorize(actor, "salon.manage");
   const s = await db.forContext(actor.ctx, (tx) => tx.messagingSettings.findUnique({ where: { tenantId: actor.ctx.tenantId } }));
   if (!s?.provider || !s.secret || !s.senderId) return null;
-  return gateway(s.provider as GatewayName, credentialsOf(s.secret, s.senderId))
+  return gateway(s.provider as GatewayName, credentialsOf(s.secret, s.senderId), true)
     .balance()
     .catch(() => null);
 }

@@ -8,6 +8,8 @@ export function pointAtTestDatabase() {
     process.env[name] = url.toString();
   }
   process.env.MESSAGING_PROVIDER = "fake";
+  // Tests must never send a real SMS, whatever .env says.
+  process.env.SALON_SMS_LIVE = "false";
 }
 
 pointAtTestDatabase();

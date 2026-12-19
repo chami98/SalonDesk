@@ -17,6 +17,10 @@ Sign in as `owner@example.com` (or `0770000002` manager, `0770000003`
 receptionist, `0770000004` stylist). Codes and SMS are not really sent in
 development: read them at `http://localhost:3100/dev/inbox`.
 
+To test real SMS, set `SALON_SMS_LIVE=true` in `.env`, restart, and connect a
+Text.lk or Notify.lk account under More → SMS settings. Only SMS from that account
+really sends; sign-in codes and email stay in the test inbox.
+
 ## Checks
 
 ```sh

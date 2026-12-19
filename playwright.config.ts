@@ -25,7 +25,7 @@ export default defineConfig({
     url: `${url}/sign-in`,
     // Never reuse a dev server: it would be writing to the development database.
     reuseExistingServer: false,
-    env: { BETTER_AUTH_URL: url, DATABASE_URL: process.env.DATABASE_URL ?? "", MESSAGING_PROVIDER: "fake", ALLOW_FAKE_PROVIDERS: "true", PLATFORM_ADMIN_EMAILS: "admin@example.com", PLATFORM_BANK_DETAILS: "Test Bank 000-000" },
+    env: { BETTER_AUTH_URL: url, DATABASE_URL: process.env.DATABASE_URL ?? "", MESSAGING_PROVIDER: "fake", SALON_SMS_LIVE: "false", ALLOW_FAKE_PROVIDERS: "true", PLATFORM_ADMIN_EMAILS: "admin@example.com", PLATFORM_BANK_DETAILS: "Test Bank 000-000" },
     timeout: 300_000,
   },
 });
