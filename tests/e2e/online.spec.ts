@@ -10,7 +10,7 @@ test("a customer books online in Sinhala-ready steps, then changes and cancels",
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.locator("p[role=status]", { hasText: "Saved" })).toBeVisible();
   await page.goto("/today");
-  const url = await page.getByText(/^http:\/\/localhost:3100\//).innerText();
+  const url = await page.getByText(/^http:\/\/localhost:\d+\//).innerText();
 
   const visitor = await (await browser.newContext({ viewport: { width: 360, height: 740 } })).newPage();
   await visitor.goto(url);

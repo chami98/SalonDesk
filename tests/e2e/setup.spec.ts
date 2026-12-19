@@ -39,7 +39,7 @@ test("a new salon is set up, shares its QR code and has a public page", async ({
   await page.getByRole("link", { name: "Next" }).click();
   await expect(page.getByRole("img", { name: "QR code for Kandy" })).toBeVisible();
   await expectUsableLayout(page);
-  const url = await page.getByText(/^http:\/\/localhost:3100\//).innerText();
+  const url = await page.getByText(/^http:\/\/localhost:\d+\//).innerText();
 
   await page.goto(url);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Setup");
