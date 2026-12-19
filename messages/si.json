@@ -1034,7 +1034,9 @@
     "waitingList": "රැඳී සිටින ලැයිස්තුව",
     "waitingHelp": "පිරී ඇති දිනක වේලාවක් අවශ්‍ය අය. හිස් වූ විට දන්වන්න.",
     "addWaiting": "ලැයිස්තුවට එක් කරන්න",
-    "booked": "වෙන්කළා"
+    "booked": "වෙන්කළා",
+    "waitingCount": "{count} දෙනෙක් රැඳී සිටී",
+    "moreWaiting": "තවත් {count}"
   },
   "feedback": {
     "question": "ඔබේ පැමිණීම කොහොමද?",

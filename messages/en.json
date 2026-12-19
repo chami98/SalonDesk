@@ -1034,7 +1034,9 @@
     "waitingList": "Waiting list",
     "waitingHelp": "People who want a time on a full day. Contact them when one opens.",
     "addWaiting": "Add to waiting list",
-    "booked": "Booked"
+    "booked": "Booked",
+    "waitingCount": "{count} waiting",
+    "moreWaiting": "+{count} more"
   },
   "feedback": {
     "question": "How was your visit?",

@@ -92,7 +92,9 @@ export async function tvBoard(token: string) {
     const show = (e: (typeof list)[number]) => ({ number: e.number, name: e.name.split(/\s+/)[0]! });
     return {
       salon: branch.tenant.name,
+      slug: branch.tenant.slug,
       branch: branch.name,
+      branchId: branch.id,
       serving: list.filter((e) => e.status === "serving").map(show),
       waiting: list.filter((e) => e.status === "waiting").map(show),
     };

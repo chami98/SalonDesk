@@ -192,6 +192,14 @@
 /* A pair cutting its way along a dashed line. */
 .tv-cut { animation: tv-travel 12s linear infinite; }
 @keyframes tv-travel { from { left: -4rem; } to { left: 100%; } }
+/* A soft glow of the accent behind the board, and a barber pole along the top. */
+.tv-screen { background-image: radial-gradient(60rem 40rem at 0% 0%, color-mix(in oklab, var(--primary) 14%, transparent), transparent 70%); }
+.tv-pole {
+  background-image: repeating-linear-gradient(115deg, var(--primary) 0 1.25rem, var(--card) 1.25rem 2.5rem);
+  background-size: 4.6rem 100%;
+  animation: tv-spin 1.6s linear infinite;
+}
+@keyframes tv-spin { to { background-position: 4.6rem 0; } }
 .tv-live { animation: tv-blink 1.6s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
