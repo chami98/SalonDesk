@@ -185,6 +185,13 @@
   background-size: 250% 100%;
   animation: tv-call 0.8s ease-out backwards, tv-glow 2.4s ease-in-out 0.8s infinite, tv-shine 4s linear 1s infinite;
 }
+.blade-down, .blade-up { transform-origin: 32px 20px; animation: snip-down 0.7s ease-in-out infinite; }
+.blade-up { animation-name: snip-up; }
+@keyframes snip-down { 50% { transform: rotate(14deg); } }
+@keyframes snip-up { 50% { transform: rotate(-14deg); } }
+/* A pair cutting its way along a dashed line. */
+.tv-cut { animation: tv-travel 12s linear infinite; }
+@keyframes tv-travel { from { left: -4rem; } to { left: 100%; } }
 .tv-live { animation: tv-blink 1.6s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
