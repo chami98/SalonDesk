@@ -11,7 +11,7 @@ test("adds a walk-in, calls them, and shows the TV board", async ({ page }) => {
   await expectUsableLayout(page);
   const href = await page.getByRole("link", { name: "Open TV display" }).getAttribute("href");
   await page.goto(href!);
-  await expect(page.getByText("#1 Kamal")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Kamal" })).toHaveText(/^1\s*Kamal$/);
   await expect(page.getByText("Perera")).toHaveCount(0);
   await expectUsableLayout(page);
 });
