@@ -33,7 +33,8 @@ const stop = (why) => {
   process.exit(1);
 };
 
-const pooler = await ask("Transaction pooler address (port 6543, leave [YOUR-PASSWORD] in it)");
+// The address holds no secret, so it may be given on the command line.
+const pooler = process.argv[2] ?? await ask("Transaction pooler address (port 6543, leave [YOUR-PASSWORD] in it)");
 const address = URL.canParse(pooler) ? new URL(pooler) : stop("That is not an address.");
 const ref = address.username.split(".")[1];
 if (!ref || address.port !== "6543") stop("Use the Transaction pooler address: port 6543, user postgres.<project ref>.");
@@ -51,8 +52,7 @@ address.username = `salondesk_app.${ref}`;
 address.password = encodeURIComponent(password);
 const cronSecret = randomBytes(32).toString("hex");
 
-copy(
-  [
+const settings = [
     `DATABASE_URL=${address}`,
     `DATABASE_CA_CERT="${readFileSync(certificate, "utf8").trim()}"`,
     "DATABASE_POOL_MAX=3",
@@ -66,15 +66,24 @@ copy(
     ...(smsKey ? [`PLATFORM_SMS_API_KEY=${smsKey}`] : []),
     ...(sender ? [`PLATFORM_SMS_SENDER_ID=${sender}`] : []),
     "",
-  ].join("\n"),
-);
+  ].join("\n");
+copy(settings);
 console.log("\nCopied. In Vercel, open Environment Variables, click the first Key box and paste.");
 console.log("Keep ENCRYPTION_KEY in your password manager: saved SMS keys cannot be read without it.");
 
 // Never guess the address: the schedule sends the secret to it.
-const given = await ask("\nAfter the first deploy, paste the site address Vercel shows");
-const site = URL.canParse(given) ? new URL(given) : stop("That is not an address. Run the script again.");
-if (site.protocol !== "https:") stop("The address must start with https://");
+let site;
+while (!site) {
+  const given = await ask("\nAfter the deploy, paste the site address Vercel shows (Enter copies the settings again)");
+  if (!given) {
+    copy(settings);
+    console.log("Settings copied again.");
+  } else if (URL.canParse(given) && new URL(given).protocol === "https:") {
+    site = new URL(given);
+  } else {
+    console.log("The address must start with https://");
+  }
+}
 const schedule = readFileSync(new URL("./supabase/3-schedule.sql", import.meta.url), "utf8");
 copy(schedule.replace("https://YOUR-APP.vercel.app", site.origin).replace("YOUR_CRON_SECRET", cronSecret));
 console.log("Copied. Paste it into the Supabase SQL editor and click Run.");
