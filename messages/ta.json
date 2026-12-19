@@ -335,7 +335,8 @@
     "addCalendar": "நாட்காட்டியில் சேர்",
     "cannotChange": "இப்போது மாற்ற சலூனை அழைக்கவும்.",
     "reschedule": "நேரத்தை மாற்று",
-    "backToSalon": "சலூன் பக்கத்திற்கு"
+    "backToSalon": "சலூன் பக்கத்திற்கு",
+    "chosen": "{n, plural, one {# சேவை} other {# சேவைகள்}}"
   },
   "setup": {
     "stepOf": "படி {n} / {total}",

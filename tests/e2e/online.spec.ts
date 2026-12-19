@@ -22,7 +22,12 @@ test("a customer books online in Sinhala-ready steps, then changes and cancels",
   await visitor.getByRole("button", { name: /Gents haircut/ }).click();
   await visitor.getByRole("button", { name: /Beard trim/ }).click();
   await expectUsableLayout(visitor);
+  await expect(visitor.getByRole("button", { name: "Next", exact: true })).toBeInViewport();
   await visitor.getByRole("button", { name: "Next", exact: true }).click();
+  // The phone's Back button goes back one step and keeps the choices.
+  await visitor.goBack();
+  await expect(visitor.getByRole("button", { name: /Gents haircut/ })).toHaveAttribute("aria-pressed", "true");
+  await visitor.goForward();
   await visitor.getByRole("button", { name: "Next", exact: true }).click(); // anyone available
   await visitor.locator("[data-date]").nth(2).click();
   await visitor.getByTestId("slots").getByRole("button", { name: "10:00" }).click();

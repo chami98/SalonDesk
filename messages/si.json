@@ -335,7 +335,8 @@
     "addCalendar": "දින දර්ශනයට එක් කරන්න",
     "cannotChange": "දැන් මෙම වෙන්කිරීම වෙනස් කිරීමට සැලෝනය අමතන්න.",
     "reschedule": "වේලාව වෙනස් කරන්න",
-    "backToSalon": "සැලෝන් පිටුවට"
+    "backToSalon": "සැලෝන් පිටුවට",
+    "chosen": "සේවා {n}"
   },
   "setup": {
     "stepOf": "පියවර {n} / {total}",

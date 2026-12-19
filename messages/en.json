@@ -335,7 +335,8 @@
     "addCalendar": "Add to calendar",
     "cannotChange": "To change this booking now, please call the salon.",
     "reschedule": "Change time",
-    "backToSalon": "Back to the salon page"
+    "backToSalon": "Back to the salon page",
+    "chosen": "{n, plural, one {# service} other {# services}}"
   },
   "setup": {
     "stepOf": "Step {n} of {total}",
