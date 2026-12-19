@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import type { State } from "@/app/_actions/run";
 import { Button } from "./button";
+import { Toast } from "./toast";
 
 /**
  * A form bound to a server action. Submitting through onSubmit (not `action`)
@@ -18,6 +19,7 @@ export function ActionForm(props: {
   const t = useTranslations();
   const [state, dispatch, pending] = useActionState(props.action, {} as State);
   const [, start] = useTransition();
+  const [saves, setSaves] = useState(0);
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (state.ok && props.resetOnSuccess) ref.current?.reset();
@@ -30,12 +32,13 @@ export function ActionForm(props: {
       onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
+        setSaves((n) => n + 1);
         start(() => dispatch(data));
       }}
     >
       {props.children}
       {state.error && <p role="alert" className="text-destructive">{t(`errors.${state.error}`)}</p>}
-      {state.ok && !pending && <p role="status" className="text-primary">{t("common.saved")}</p>}
+      {state.ok && !pending && <Toast key={saves}>{t("common.saved")}</Toast>}
       <Button type="submit" disabled={pending}>{props.submit}</Button>
     </form>
   );

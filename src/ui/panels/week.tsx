@@ -1,13 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import { DEFAULT_CLOSE, DEFAULT_OPEN, WEEKDAYS } from "@/domain/schedule";
 import { fromMinutes } from "@/lib/time";
+import { Input, Select } from "@/ui/input";
 
 export type Day = { weekday: number; from: number; to: number; branchId?: string };
 
 /** Seven rows of from/to times, used for branch hours and staff working days. */
 export async function WeekFields({ days, branches }: { days: Day[]; branches?: { id: string; name: string }[] }) {
   const t = await getTranslations("week");
-  const time = "h-12 w-full min-w-0 rounded-md border border-input bg-transparent px-2";
   return (
     <ul className="flex flex-col divide-y">
       {WEEKDAYS.map((w) => {
@@ -20,14 +20,14 @@ export async function WeekFields({ days, branches }: { days: Day[]; branches?: {
               {name}
             </label>
             <div className="grid grid-cols-2 gap-2">
-              <input type="time" name={`from-${w}`} aria-label={`${name}: ${t("from")}`} defaultValue={fromMinutes(day?.from ?? DEFAULT_OPEN)} className={time} />
-              <input type="time" name={`to-${w}`} aria-label={`${name}: ${t("to")}`} defaultValue={fromMinutes(day?.to ?? DEFAULT_CLOSE)} className={time} />
+              <Input type="time" name={`from-${w}`} aria-label={`${name}: ${t("from")}`} defaultValue={fromMinutes(day?.from ?? DEFAULT_OPEN)} />
+              <Input type="time" name={`to-${w}`} aria-label={`${name}: ${t("to")}`} defaultValue={fromMinutes(day?.to ?? DEFAULT_CLOSE)} />
             </div>
             {branches &&
               (branches.length > 1 ? (
-                <select name={`branch-${w}`} aria-label={`${name}: ${t("branch")}`} defaultValue={day?.branchId ?? branches[0]?.id} className={time}>
+                <Select name={`branch-${w}`} aria-label={`${name}: ${t("branch")}`} defaultValue={day?.branchId ?? branches[0]?.id}>
                   {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                </select>
+                </Select>
               ) : (
                 <input type="hidden" name={`branch-${w}`} value={branches[0]?.id ?? ""} />
               ))}

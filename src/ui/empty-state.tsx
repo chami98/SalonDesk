@@ -10,8 +10,10 @@ export function EmptyState(props: {
 }) {
   const Icon = props.icon;
   return (
-    <section className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-8 text-center">
-      <Icon className="size-10 text-muted-foreground" aria-hidden />
+    <section className="flex flex-col items-center gap-3 rounded-xl border border-dashed bg-card/50 p-8 text-center">
+      <span className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <Icon className="size-7" aria-hidden />
+      </span>
       <h2 className="text-lg font-semibold">{props.title}</h2>
       <p className="text-muted-foreground">{props.body}</p>
       {props.action && (

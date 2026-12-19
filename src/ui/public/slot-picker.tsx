@@ -1,5 +1,6 @@
 "use client";
 
+import { Input } from "@/ui/input";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { addDays, atMinutes, colomboDate, fromMinutes } from "@/lib/time";
@@ -49,7 +50,7 @@ export function SlotPicker(props: {
           </button>
         ))}
       </div>
-      <input type="date" aria-label={t("otherDate")} value={date} min={today} max={addDays(today, 60)} onChange={(e) => e.target.value && props.onDate(e.target.value)} className="h-12 rounded-md border border-input bg-transparent px-3" />
+      <Input type="date" aria-label={t("otherDate")} value={date} min={today} max={addDays(today, 60)} onChange={(e) => e.target.value && props.onDate(e.target.value)} />
       {slots === undefined && <p role="status">{t("finding")}</p>}
       {slots === null && <p role="alert" className="text-destructive">{t("loadFailed")}</p>}
       {slots?.length === 0 && <p role="status" className="text-muted-foreground">{t("noTimes")}</p>}

@@ -2,44 +2,58 @@
 @import "@fontsource-variable/noto-sans";
 @import "@fontsource-variable/noto-sans-sinhala";
 @import "@fontsource-variable/noto-sans-tamil";
+@import "@fontsource-variable/fraunces";
 
 @custom-variant dark (&:is(.dark *));
 
-/* One accent colour (--primary). Contrast is checked for WCAG AA in both themes. */
+/*
+ * Design tokens. One accent colour (--primary, deep plum) on warm neutrals.
+ * Status colours carry meaning only. Contrast is checked for WCAG AA in both themes.
+ */
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.985 0.003 200);
-  --foreground: oklch(0.2 0.02 220);
+  --background: oklch(0.977 0.006 70);
+  --foreground: oklch(0.23 0.02 340);
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
-  --primary: oklch(0.48 0.09 195);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.95 0.008 200);
+  --primary: oklch(0.42 0.13 340);
+  --primary-foreground: oklch(0.99 0.005 340);
+  --secondary: oklch(0.945 0.012 40);
   --secondary-foreground: var(--foreground);
   --muted: var(--secondary);
-  --muted-foreground: oklch(0.46 0.02 220);
-  --accent: var(--secondary);
+  --muted-foreground: oklch(0.47 0.022 340);
+  --accent: oklch(0.945 0.022 340);
   --accent-foreground: var(--foreground);
-  --destructive: oklch(0.52 0.2 27);
-  --border: oklch(0.9 0.01 210);
-  --input: oklch(0.65 0.02 210);
+  --destructive: oklch(0.5 0.19 27);
+  --success: oklch(0.45 0.1 155);
+  --warning: oklch(0.48 0.1 70);
+  --info: oklch(0.45 0.11 250);
+  --border: oklch(0.9 0.012 40);
+  --input: oklch(0.63 0.025 340);
   --ring: var(--primary);
+  --shadow-color: oklch(0.3 0.05 340 / 0.08);
 }
 .dark {
-  --background: oklch(0.17 0.015 220);
-  --foreground: oklch(0.95 0.008 200);
-  --card: oklch(0.21 0.018 220);
-  --primary: oklch(0.78 0.11 190);
-  --primary-foreground: oklch(0.18 0.03 220);
-  --secondary: oklch(0.27 0.02 220);
-  --muted-foreground: oklch(0.74 0.015 210);
-  --destructive: oklch(0.72 0.17 25);
-  --border: oklch(0.31 0.02 220);
-  --input: oklch(0.55 0.02 220);
+  --background: oklch(0.17 0.012 330);
+  --foreground: oklch(0.95 0.008 60);
+  --card: oklch(0.215 0.016 330);
+  --primary: oklch(0.79 0.1 340);
+  --primary-foreground: oklch(0.2 0.05 340);
+  --secondary: oklch(0.275 0.02 330);
+  --muted-foreground: oklch(0.75 0.018 340);
+  --accent: oklch(0.3 0.05 340);
+  --destructive: oklch(0.74 0.16 25);
+  --success: oklch(0.79 0.12 155);
+  --warning: oklch(0.82 0.11 80);
+  --info: oklch(0.78 0.1 250);
+  --border: oklch(0.32 0.02 330);
+  --input: oklch(0.56 0.025 330);
+  --shadow-color: oklch(0 0 0 / 0.35);
 }
 
 @theme inline {
   --font-sans: "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", system-ui, sans-serif;
+  --font-display: "Fraunces Variable", "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -53,14 +67,27 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --shadow-card: 0 1px 2px var(--shadow-color), 0 4px 16px -8px var(--shadow-color);
+  --shadow-overlay: 0 16px 48px -12px var(--shadow-color), 0 4px 12px var(--shadow-color);
 }
 
 @layer base {
   * { @apply border-border; }
   body { @apply bg-background font-sans text-foreground antialiased; line-height: 1.6; }
+  /* The display face is for English headings; Sinhala and Tamil keep Noto. */
+  html:lang(en) h1 { font-family: var(--font-display); letter-spacing: -0.01em; }
+  button:not(:disabled), summary, select, [role="button"] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
 /* Printing a receipt prints only the receipt. */

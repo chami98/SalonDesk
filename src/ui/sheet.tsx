@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { Button } from "./button";
 
-/** A bottom sheet on phones, a centred panel on larger screens. Native dialog: focus is trapped and Escape closes. */
+/** A bottom sheet on phones, a drawer from the right on larger screens. Native dialog: focus is trapped and Escape closes. */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   const t = useTranslations("common");
   const ref = useRef<HTMLDialogElement>(null);
@@ -18,7 +18,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       ref={ref}
       onClose={onClose}
       aria-label={title}
-      className="mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border bg-card p-4 text-foreground backdrop:bg-black/50 md:my-auto md:rounded-2xl"
+      className="mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border bg-card p-4 text-foreground shadow-overlay backdrop:bg-black/40 md:mt-0 md:mr-0 md:h-dvh md:max-h-dvh md:max-w-md md:rounded-t-none md:rounded-l-2xl md:p-6"
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">{title}</h2>
