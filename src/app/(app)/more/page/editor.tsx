@@ -22,12 +22,13 @@ export function PageEditor({ initial }: { initial: PublicSalon }) {
     setMessage(null);
   };
 
-  async function upload(file: File, maxSide: number, done: (id: string) => void) {
+  async function upload(file: File, maxSide: number, done: (id: string) => void, transparent: boolean) {
     setBusy(true);
     setMessage(null);
     try {
       const form = new FormData();
-      form.set("file", new File([await resizeImage(file, maxSide)], "image.jpg", { type: "image/jpeg" }));
+      const small = await resizeImage(file, maxSide, transparent);
+      form.set("file", new File([small], "image", { type: small.type }));
       const r = await uploadImage(form);
       if (r.id) done(r.id);
       else setMessage({ ok: false, text: t(`errors.${r.error ?? "invalid"}`) });
@@ -38,7 +39,7 @@ export function PageEditor({ initial }: { initial: PublicSalon }) {
     }
   }
 
-  const picker = (label: string, maxSide: number, done: (id: string) => void) => (
+  const picker = (label: string, maxSide: number, done: (id: string) => void, transparent = false) => (
     <label className="flex flex-col gap-1">
       <span className="text-sm font-medium">{label}</span>
       <input
@@ -48,7 +49,7 @@ export function PageEditor({ initial }: { initial: PublicSalon }) {
         className="min-h-12 text-sm file:mr-3 file:min-h-12 file:rounded-md file:border file:bg-secondary file:px-3"
         onChange={(e) => {
           const f = e.target.files?.[0];
-          if (f) void upload(f, maxSide, done);
+          if (f) void upload(f, maxSide, done, transparent);
           e.target.value = "";
         }}
       />
@@ -67,7 +68,7 @@ export function PageEditor({ initial }: { initial: PublicSalon }) {
       </label>
       {picker(t("page.cover"), 1600, (id) => set("coverId", id))}
       {page.coverId && <Button variant="ghost" onClick={() => set("coverId", null)}>{t("page.removeCover")}</Button>}
-      {picker(t("page.logo"), 400, (id) => set("logoId", id))}
+      {picker(t("page.logo"), 400, (id) => set("logoId", id), true)}
       {page.logoId && <Button variant="ghost" onClick={() => set("logoId", null)}>{t("page.removeLogo")}</Button>}
       <Field label={t("page.tagline")} name="tagline" maxLength={120} value={page.tagline ?? ""} onChange={(e) => set("tagline", e.target.value)} />
       <TextArea label={t("page.about")} maxLength={2000} value={page.about ?? ""} onChange={(e) => set("about", e.target.value)} />

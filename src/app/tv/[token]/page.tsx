@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import { tvBoard } from "@/domain/queue";
 import { AutoRefresh } from "@/ui/auto-refresh";
 import { Clock } from "@/ui/clock";
+import { SalonLogo } from "@/ui/salon-logo";
 import { Scissors } from "@/ui/scissors";
 
 export const metadata: Metadata = { robots: { index: false }, referrer: "no-referrer" };
@@ -26,12 +27,15 @@ export default async function TvPage({ params }: { params: Promise<{ token: stri
       <div aria-hidden className="tv-pole absolute inset-x-0 top-0 h-2 lg:h-3" />
 
       <header className="flex items-center justify-between gap-4 pt-2">
-        <div>
+        <div className="flex min-w-0 items-center gap-4 lg:gap-6">
+          {board.logoId && <SalonLogo id={board.logoId} className="size-16 rounded-2xl lg:size-28" />}
+          <div className="min-w-0">
           <h1 className="font-display text-3xl font-bold text-primary lg:text-6xl">{board.salon}</h1>
           <p className="flex items-center gap-3 text-lg text-muted-foreground lg:text-2xl">
             <span aria-hidden className="tv-live size-2.5 shrink-0 rounded-full bg-success lg:size-3.5" />
             {board.branch}
           </p>
+          </div>
         </div>
         <Clock />
       </header>

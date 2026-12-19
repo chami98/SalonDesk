@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { db } from "@/db";
+import { db, type TenantContext } from "@/db";
 import { THEMES, SECTIONS } from "@/config/themes";
 import { authorize, type Actor } from "./permissions";
 
@@ -40,4 +40,9 @@ export async function savePage(actor: Actor, input: z.input<typeof pageInput>) {
     };
     await tx.salonPage.upsert({ where: { tenantId }, create: { tenantId, ...clean }, update: clean });
   });
+}
+
+/** The salon's own logo, for the app's menu. Any member of the salon may see it. */
+export async function salonLogo(ctx: TenantContext): Promise<string | null> {
+  return db.forContext(ctx, async (tx) => (await tx.salonPage.findUnique({ where: { tenantId: ctx.tenantId }, select: { logoId: true } }))?.logoId ?? null);
 }

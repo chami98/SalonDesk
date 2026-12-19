@@ -10,9 +10,10 @@ import { cn } from "@/lib/utils";
 import { Button } from "./button";
 import { Input, Select } from "./input";
 import { ProfileMenu } from "./profile-menu";
+import { SalonLogo } from "./salon-logo";
 
 /** Branch choice, phone search and the always-visible sync status. */
-export function AppHeader({ salonName, search, userName }: { salonName: string; search: boolean; userName: string }) {
+export function AppHeader({ salonName, logoId, search, userName }: { salonName: string; logoId: string | null; search: boolean; userName: string }) {
   const path = usePathname();
   const t = useTranslations();
   const router = useRouter();
@@ -32,6 +33,8 @@ export function AppHeader({ salonName, search, userName }: { salonName: string; 
   const Icon = status.icon;
   return (
     <header className="sticky top-0 z-20 -mx-4 mb-3 flex flex-wrap items-center gap-2 border-b bg-background/90 px-4 py-2 backdrop-blur print:hidden md:-mx-8 md:px-8 lg:flex-nowrap">
+      {/* The sidebar shows it from the md breakpoint up. */}
+      {logoId && <SalonLogo id={logoId} className="order-1 md:hidden" />}
       {data && data.branches.length > 1 ? (
         <Select aria-label={t("week.branch")} value={branchId} onChange={(e) => setBranchId(e.target.value)} className="order-1 min-w-0 flex-1 lg:w-64 lg:flex-none">
           {data.branches.map((b) => <option key={b.id} value={b.id}>{b.name} · {salonName}</option>)}

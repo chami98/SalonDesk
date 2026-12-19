@@ -85,6 +85,7 @@ export async function tvBoard(token: string) {
   return db.forContext(ctx, async (tx) => {
     const branch = await tx.branch.findUnique({ where: { id: branchId }, include: { tenant: true } });
     if (!branch?.active) return null;
+    const page = await tx.salonPage.findUnique({ where: { tenantId }, select: { logoId: true } });
     const list = await tx.queueEntry.findMany({
       where: { branchId, kind: "queue", date: new Date(colomboDate()), status: { in: ["waiting", "serving"] } },
       orderBy: { number: "asc" },
@@ -93,6 +94,7 @@ export async function tvBoard(token: string) {
     return {
       salon: branch.tenant.name,
       slug: branch.tenant.slug,
+      logoId: page?.logoId ?? null,
       branch: branch.name,
       branchId: branch.id,
       serving: list.filter((e) => e.status === "serving").map(show),

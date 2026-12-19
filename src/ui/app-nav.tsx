@@ -9,6 +9,7 @@ import { brand } from "@/config/brand";
 import { can, type Permission } from "@/domain/permissions";
 import type { Role } from "@/generated/prisma/enums";
 import { cn } from "@/lib/utils";
+import { SalonLogo } from "./salon-logo";
 
 const items = [
   { href: "/today", key: "today", icon: House, needs: "today.view" },
@@ -30,7 +31,7 @@ function setCollapsed(value: boolean) {
 }
 
 /** Bottom tab bar on phones, a sidebar that can fold down to icons from the md breakpoint. */
-export function AppNav({ role }: { role: Role }) {
+export function AppNav({ role, salonName, logoId }: { role: Role; salonName: string; logoId: string | null }) {
   const t = useTranslations("nav");
   const path = usePathname();
   const collapsed = useSyncExternalStore(subscribe, () => localStorage.getItem(KEY) === "1", () => false);
@@ -43,9 +44,16 @@ export function AppNav({ role }: { role: Role }) {
         collapsed ? "md:w-[4.5rem]" : "md:w-60",
       )}
     >
-      <p className={cn("hidden min-h-12 items-center px-3 font-display text-xl font-semibold text-primary md:flex", collapsed && "md:justify-center md:px-0")}>
-        {collapsed ? brand.name[0] : brand.name}
-      </p>
+      {logoId ? (
+        <p className={cn("hidden min-h-14 items-center gap-3 px-1 font-display text-lg leading-tight font-semibold md:flex", collapsed && "md:justify-center md:px-0")}>
+          <SalonLogo id={logoId} className="size-12" />
+          <span className={cn("min-w-0 break-words", collapsed && "md:sr-only")}>{salonName}</span>
+        </p>
+      ) : (
+        <p className={cn("hidden min-h-12 items-center px-3 font-display text-xl font-semibold text-primary md:flex", collapsed && "md:justify-center md:px-0")}>
+          {collapsed ? brand.name[0] : brand.name}
+        </p>
+      )}
       <ul className="flex md:mt-2 md:flex-col md:gap-1">
         {items
           .filter((i) => !i.needs || can(role, i.needs))
