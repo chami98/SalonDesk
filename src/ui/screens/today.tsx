@@ -63,7 +63,7 @@ function Today({ data }: { data: Snapshot }) {
     <div data-wide className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-3xl font-semibold">{t("nav.today")}</h1>
-        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto [&>*]:min-w-0 [&>*]:[overflow-wrap:anywhere]">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap [&>*]:min-w-0 [&>*]:[overflow-wrap:anywhere]">
           {can(data.me.role, "booking.manage") && (
             <>
               <Button onClick={() => setAdding("walkIn")}><UserPlus aria-hidden />{t("booking.walkIn")}</Button>
@@ -74,7 +74,7 @@ function Today({ data }: { data: Snapshot }) {
             <Button asChild variant="outline"><Link href="/bill"><ReceiptText aria-hidden />{t("today.newBill")}</Link></Button>
           )}
           {can(data.me.role, "customers.view") && (
-            <Button asChild variant="outline"><Link href="/customers"><Users aria-hidden />{t("customers.add")}</Link></Button>
+            <Button asChild variant="outline"><Link href="/customers?add=1"><Users aria-hidden />{t("customers.add")}</Link></Button>
           )}
         </div>
       </div>
@@ -93,7 +93,7 @@ function Today({ data }: { data: Snapshot }) {
           </div>
         ))}
       </dl>
-      <div className="grid gap-4 lg:grid-cols-[2fr_1fr] lg:items-start">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
       {todays.length === 0 ? (
         <EmptyState icon={CalendarDays} title={t("today.emptyTitle")} body={t("today.emptyBody")} />
       ) : (

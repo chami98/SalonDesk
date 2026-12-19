@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import type { State } from "@/app/_actions/run";
 import { Button } from "./button";
@@ -15,15 +16,20 @@ export function ActionForm(props: {
   submit: string;
   children: React.ReactNode;
   resetOnSuccess?: boolean;
+  /** Where to go once the server has accepted the form. */
+  next?: string;
 }) {
   const t = useTranslations();
   const [state, dispatch, pending] = useActionState(props.action, {} as State);
   const [, start] = useTransition();
   const [saves, setSaves] = useState(0);
   const ref = useRef<HTMLFormElement>(null);
+  const router = useRouter();
   useEffect(() => {
-    if (state.ok && props.resetOnSuccess) ref.current?.reset();
-  }, [state, props.resetOnSuccess]);
+    if (!state.ok) return;
+    if (props.resetOnSuccess) ref.current?.reset();
+    if (props.next) router.push(props.next);
+  }, [state, props.resetOnSuccess, props.next, router]);
   return (
     <form
       ref={ref}

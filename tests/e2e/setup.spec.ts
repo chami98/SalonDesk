@@ -11,20 +11,16 @@ test("a new salon is set up, shares its QR code and has a public page", async ({
 
   await expect(page).toHaveURL(/\/setup\/salon/);
   await page.getByLabel("Salon phone").fill("081 222 3333");
-  await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Saved")).toBeVisible();
   await expectUsableLayout(page);
-
-  await page.getByRole("link", { name: "Next" }).click();
+  // Saving and moving on are one action, so what was typed is not lost.
+  await page.getByRole("button", { name: "Save and continue" }).click();
+  await expect(page).toHaveURL(/\/setup\/branch/);
   await page.getByLabel("Address").fill("12 Temple Street");
-  await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Saved")).toBeVisible();
-
-  await page.getByRole("link", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Save and continue" }).click();
   await expect(page).toHaveURL(/\/setup\/hours/);
   await expectUsableLayout(page);
 
-  await page.getByRole("link", { name: "Next" }).click();
+  await page.getByRole("link", { name: "Skip this step" }).click();
   await page.getByRole("button", { name: "Gents" }).click();
   await expect(page.getByText("Gents haircut")).toBeVisible();
   await expectUsableLayout(page);

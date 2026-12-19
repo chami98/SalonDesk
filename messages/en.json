@@ -350,7 +350,9 @@
     "later": "Finish later",
     "checklist": "Setup: {done} of {total} done",
     "isDone": "Done",
-    "notDone": "Not done"
+    "notDone": "Not done",
+    "saveContinue": "Save and continue",
+    "skip": "Skip this step"
   },
   "status": {
     "BOOKED": "Booked",

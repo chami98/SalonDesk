@@ -350,7 +350,9 @@
     "later": "පසුව කරන්න",
     "checklist": "සැකසීම: {total}න් {done}ක් අවසන්",
     "isDone": "අවසන්",
-    "notDone": "අවසන් නැත"
+    "notDone": "අවසන් නැත",
+    "saveContinue": "සුරකිමින් ඉදිරියට",
+    "skip": "මේ පියවර මඟ හරින්න"
   },
   "status": {
     "BOOKED": "වෙන්කර ඇත",

@@ -21,8 +21,8 @@ import { Segmented } from "@/ui/segmented";
 import { Sheet } from "@/ui/sheet";
 import { WithData } from "./common";
 
-export function CustomersScreen({ query }: { query: string }) {
-  return <WithData>{(data) => <Customers data={data} query={query} />}</WithData>;
+export function CustomersScreen({ query, adding }: { query: string; adding?: boolean }) {
+  return <WithData>{(data) => <Customers data={data} query={query} adding={adding} />}</WithData>;
 }
 
 const FILTERS = {
@@ -40,11 +40,13 @@ export function matches(c: SnapCustomer, q: string) {
   return c.name.toLowerCase().includes(text) || (digits.length >= 3 && Boolean(c.phone?.includes(digits)));
 }
 
-function Customers({ data, query }: { data: Snapshot; query: string }) {
+const blank = (phone: string | null = ""): SnapCustomer => ({ id: uuidv7(), name: "", phone, notes: null, consent: false, allergies: null, memberBp: 0 });
+
+function Customers({ data, query, adding }: { data: Snapshot; query: string; adding?: boolean }) {
   const t = useTranslations();
   const { dispatch } = useStore();
   const [q, setQ] = useState(query);
-  const [editing, setEditing] = useState<SnapCustomer | null>(null);
+  const [editing, setEditing] = useState<SnapCustomer | null>(() => (adding ? blank() : null));
   const [filter, setFilter] = useState<keyof typeof FILTERS>("all");
   const found = data.customers.filter((c) => matches(c, q) && FILTERS[filter](c));
   const narrowed = Boolean(q.trim()) || filter !== "all";
@@ -54,7 +56,7 @@ function Customers({ data, query }: { data: Snapshot; query: string }) {
     <div data-wide className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold">{t("nav.customers")}</h1>
-        <Button variant="outline" onClick={() => setEditing({ id: uuidv7(), name: "", phone: asPhone, notes: null, consent: false, allergies: null, memberBp: 0 })}>
+        <Button variant="outline" onClick={() => setEditing(blank(asPhone))}>
           <UserPlus aria-hidden />{t("customers.add")}
         </Button>
       </div>
