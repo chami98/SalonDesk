@@ -178,6 +178,11 @@
     "light": "Light",
     "dark": "Dark",
     "bold": "Black and red",
+    "gold": "Black and gold",
+    "ocean": "Ocean",
+    "forest": "Forest",
+    "rose": "Rose",
+    "sunset": "Sunset",
     "system": "Same as phone"
   },
   "security": {

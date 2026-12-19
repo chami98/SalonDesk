@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { ThemeProvider } from "next-themes";
+import { themeNames } from "@/config/appearance";
 import { brand } from "@/config/brand";
 import { OfflineBanner } from "@/ui/offline-banner";
 import "./globals.css";
@@ -14,7 +15,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={await getLocale()} suppressHydrationWarning>
       <body className="min-h-dvh">
         <NextIntlClientProvider>
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange themes={["light", "dark", "bold"]}>
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange themes={[...themeNames]}>
             <OfflineBanner />
             {children}
           </ThemeProvider>
