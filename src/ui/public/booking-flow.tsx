@@ -11,16 +11,14 @@ import { toLkMobile } from "@/lib/phone";
 import { colomboDate, fromMinutes } from "@/lib/time";
 import { Button } from "@/ui/button";
 import { CheckField, Field, SelectField } from "@/ui/fields";
-import { LanguageSwitcher } from "@/ui/language-switcher";
 import { SlotPicker } from "./slot-picker";
 
-const STEPS = ["language", "services", "stylist", "time", "details"] as const;
+const STEPS = ["services", "stylist", "time", "details"] as const;
 
 export function BookingFlow({ salon, initialBranch }: { salon: PublicSalon; initialBranch?: string }) {
   const t = useTranslations();
   const locale = useLocale();
-  const name = (x: { nameEn: string; nameSi: string | null; nameTa: string | null }) =>
-    (locale === "si" ? x.nameSi : locale === "ta" ? x.nameTa : null) || x.nameEn;
+  const name = (x: { nameEn: string }) => x.nameEn;
 
   const [requested, setStep] = useState(0);
   const [branchId, setBranch] = useState(salon.branches.find((b) => b.id === initialBranch)?.id ?? salon.branches[0]?.id ?? "");
@@ -38,7 +36,7 @@ export function BookingFlow({ salon, initialBranch }: { salon: PublicSalon; init
   const total = chosen.reduce((n, s) => n + s.priceCents, 0);
   const minutes = chosen.reduce((n, s) => n + s.minutes, 0);
   // Going forward again in the browser cannot skip past a choice that is no longer made.
-  const step = !picked.length ? Math.min(requested, 1) : start === null ? Math.min(requested, 3) : requested;
+  const step = !picked.length ? 0 : start === null ? Math.min(requested, 2) : requested;
 
   // Each step is a history entry, so the phone's Back button goes back one step.
   useEffect(() => {
@@ -92,15 +90,10 @@ export function BookingFlow({ salon, initialBranch }: { salon: PublicSalon; init
         <progress value={step + 1} max={STEPS.length} aria-label={t("setup.stepOf", { n: step + 1, total: STEPS.length })} className="h-2 w-full accent-primary" />
         <h1 className="text-2xl font-semibold">{t(`public.step_${STEPS[step]!}`)}</h1>
 
-        {step === 0 && (
-          <>
-            <LanguageSwitcher />
-            {salon.branches.length > 1 && (
-              <SelectField label={t("week.branch")} value={branchId} onChange={(e) => { setBranch(e.target.value); setStaff(null); setStart(null); }} options={salon.branches.map((b) => ({ value: b.id, label: b.name }))} />
-            )}
-          </>
+        {step === 0 && salon.branches.length > 1 && (
+          <SelectField label={t("week.branch")} value={branchId} onChange={(e) => { setBranch(e.target.value); setStaff(null); setStart(null); }} options={salon.branches.map((b) => ({ value: b.id, label: b.name }))} />
         )}
-        {step === 1 &&
+        {step === 0 &&
           salon.categories.map((c) => {
             const list = salon.services.filter((s) => s.categoryId === c.id);
             if (!list.length) return null;
@@ -126,7 +119,7 @@ export function BookingFlow({ salon, initialBranch }: { salon: PublicSalon; init
               </fieldset>
             );
           })}
-        {step === 2 && (
+        {step === 1 && (
           <div className="flex flex-col gap-2">
             {[{ id: null, name: t("public.anyStylist") }, ...stylists].map((m) => (
               <Button key={m.id ?? "any"} type="button" variant={staffId === m.id ? "default" : "outline"} aria-pressed={staffId === m.id} onClick={() => { setStaff(m.id); setStart(null); }}>
@@ -136,7 +129,7 @@ export function BookingFlow({ salon, initialBranch }: { salon: PublicSalon; init
             {stylists.length === 0 && <p role="status" className="text-muted-foreground">{t("public.noOne")}</p>}
           </div>
         )}
-        {step === 3 && (
+        {step === 2 && (
           <SlotPicker
             date={date}
             onDate={(d) => { setDate(d); setStart(null); }}
@@ -149,7 +142,7 @@ export function BookingFlow({ salon, initialBranch }: { salon: PublicSalon; init
             }}
           />
         )}
-        {step === 4 && (
+        {step === 3 && (
           <form method="post" className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
             <p className="rounded-xl border bg-card shadow-card p-3">
               {chosen.map(name).join(", ")}
@@ -168,7 +161,7 @@ export function BookingFlow({ salon, initialBranch }: { salon: PublicSalon; init
         {/* The choice so far and the way on stay in view, however long the list is. */}
         <div className="sticky bottom-0 z-10 -mx-4 mt-auto flex flex-col gap-2 border-t bg-background px-4 pt-3 pb-4">
           {error && <p role="alert" className="text-destructive">{error}</p>}
-          {chosen.length > 0 && step > 0 && step < 4 && (
+          {chosen.length > 0 && step < 3 && (
             <p className="flex justify-between gap-2 font-semibold" data-testid="choice">
               <span>{t("public.chosen", { n: chosen.length })} · {t("services.minutes", { n: minutes })}</span>
               <span className="whitespace-nowrap tabular-nums">{formatLkr(BigInt(total))}</span>
@@ -176,10 +169,10 @@ export function BookingFlow({ salon, initialBranch }: { salon: PublicSalon; init
           )}
           <div className="flex justify-between gap-2">
             {step > 0 ? <Button variant="ghost" onClick={back}>{t("common.back")}</Button> : <span />}
-            {step < 4 && (
+            {step < 3 && (
               <Button
                 className="min-w-32"
-                disabled={(step === 1 && !picked.length) || (step === 2 && !stylists.length) || (step === 3 && start === null)}
+                disabled={(step === 0 && !picked.length) || (step === 1 && !stylists.length) || (step === 2 && start === null)}
                 onClick={forward}
               >
                 {t("setup.next")}

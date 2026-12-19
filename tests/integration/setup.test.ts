@@ -40,12 +40,9 @@ it("handles money without floats", () => {
 });
 
 describe("services", () => {
-  it("adds a template once, in three languages", async () => {
+  it("adds a template once", async () => {
     expect(await applyTemplate(salon, "ladies")).toBeGreaterThan(5);
     expect(await applyTemplate(salon, "ladies")).toBe(0);
-    const s = await db.forContext(salon.ctx, (tx) => tx.service.findFirstOrThrow({ where: { nameEn: "Facial" } }));
-    expect(s.nameSi).toBeTruthy();
-    expect(s.nameTa).toBeTruthy();
     expect((await progress(salon.ctx)).services).toBe(true);
   });
 
@@ -55,7 +52,7 @@ describe("services", () => {
     );
     if (!a || !b) throw new Error("no services");
     await saveService(salon, a.id, {
-      categoryId: a.categoryId, nameEn: a.nameEn, nameSi: "", nameTa: "", durationMin: 45,
+      categoryId: a.categoryId, nameEn: a.nameEn, durationMin: 45,
       processingMin: 0, finishMin: 0, bufferMin: 0, price: "1750", priceFrom: false,
     });
     const entry = await db.forContext(salon.ctx, (tx) =>

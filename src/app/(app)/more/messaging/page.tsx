@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { connectAction, disconnectAction, disconnectWhatsAppAction, preferencesAction, templateAction, whatsAppAction } from "@/app/_actions/messaging";
-import { DEFAULT_TEMPLATES, LANGUAGES, PLACEHOLDERS, TEMPLATE_KINDS, type Language } from "@/config/message-templates";
+import { DEFAULT_TEMPLATES, PLACEHOLDERS, TEMPLATE_KINDS } from "@/config/message-templates";
 import { db } from "@/db";
 import { platformUsage, smsBalance } from "@/domain/messaging";
 import { requireWorkspace } from "@/domain/session";
@@ -9,12 +9,10 @@ import { Badge, Disclosure, Field, PageTitle, Section, SelectField, TextArea } f
 import { ActionButton, ActionForm } from "@/ui/form";
 import { formatDate } from "@/lib/format";
 
-const NAMES: Record<Language, string> = { en: "English", si: "සිංහල", ta: "தமிழ்" };
 
 export default async function MessagingPage() {
   const workspace = await requireWorkspace("salon.manage");
   const t = await getTranslations();
-  const locale = (await getLocale()) as Language;
   const data = await db.forContext(workspace.ctx, async (tx) => ({
     settings: await tx.messagingSettings.findUnique({ where: { tenantId: workspace.ctx.tenantId } }),
     templates: await tx.messageTemplate.findMany(),
@@ -22,8 +20,8 @@ export default async function MessagingPage() {
     usage: await platformUsage(tx, workspace.ctx.tenantId),
   }));
   const s = data.settings;
+  const locale = await getLocale();
   const balance = s?.provider ? await smsBalance(workspace) : null;
-  const language = (s?.language ?? locale) as Language;
 
   return (
     <div className="flex flex-col gap-4">
@@ -51,7 +49,6 @@ export default async function MessagingPage() {
 
       <Section title={t("sms.settings")}>
         <ActionForm action={preferencesAction} submit={t("common.save")}>
-          <SelectField label={t("sms.language")} name="language" defaultValue={language} options={LANGUAGES.map((l) => ({ value: l, label: NAMES[l] }))} />
           <Field label={t("sms.reminderHours")} name="reminderHours" type="number" min={0} max={168} required defaultValue={s?.reminderHours ?? 24} />
           <Field label={t("sms.price")} name="price" type="number" min={0} step="0.01" required defaultValue={(s?.centsPerSegment ?? 100) / 100} />
         </ActionForm>
@@ -61,12 +58,10 @@ export default async function MessagingPage() {
         {TEMPLATE_KINDS.map((kind) => (
           <Disclosure key={kind} summary={t(`sms.kind.${kind}`)}>
             <p className="text-sm text-muted-foreground">{t("sms.words")}: {PLACEHOLDERS[kind].map((p) => `{${p}}`).join(" ")}</p>
-            {LANGUAGES.map((l) => (
-              <ActionForm key={l} action={templateAction.bind(null, kind, l)} submit={`${t("common.save")} · ${NAMES[l]}`}>
-                <TextArea label={NAMES[l]} name="body" lang={l} maxLength={600}
-                  defaultValue={data.templates.find((x) => x.kind === kind && x.language === l)?.body ?? DEFAULT_TEMPLATES[kind][l]} />
-              </ActionForm>
-            ))}
+            <ActionForm action={templateAction.bind(null, kind)} submit={t("common.save")}>
+              <TextArea label={t(`sms.kind.${kind}`)} name="body" maxLength={600}
+                defaultValue={data.templates.find((x) => x.kind === kind && x.language === "en")?.body ?? DEFAULT_TEMPLATES[kind]} />
+            </ActionForm>
           </Disclosure>
         ))}
       </Section>

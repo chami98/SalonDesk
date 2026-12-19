@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 import { cardClass } from "@/ui/card";
 import { requireWorkspace } from "@/domain/session";
 import { PageTitle } from "@/ui/fields";
-import { LanguageSwitcher } from "@/ui/language-switcher";
 import { SignOutButton } from "@/ui/sign-out-button";
 import { moreGroups, moreLinks } from "./links";
 
@@ -39,7 +38,6 @@ export default async function MorePage() {
           );
         })}
       </div>
-      <LanguageSwitcher />
       <SignOutButton />
     </div>
   );

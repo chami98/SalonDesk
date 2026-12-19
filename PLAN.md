@@ -26,7 +26,7 @@ Worker (database outbox): reminders, campaigns, SMS delivery, renewals ───
 | Auth | Better Auth for email and phone OTP; our own TOTP step | Better Auth asks for TOTP only after password-style sign-ins, so the second step is ours |
 | PWA | Serwist service worker, Dexie for IndexedDB | |
 | Calendar | Own grid with dnd-kit | FullCalendar's per-stylist columns need a paid licence |
-| PDF, posters, share images | Headless Chromium for PDF, `next/og` for share images | Sinhala and Tamil shaping is reliable in a browser engine. Share images must be checked for this; fall back to Chromium |
+| PDF, posters, share images | Headless Chromium for PDF, `next/og` for share images | Page layout is reliable in a browser engine; share images fall back to Chromium if needed |
 | Files | Storage interface: local disk in development, S3-compatible in production | |
 | Providers | `SmsProvider`, `WhatsAppProvider`, `PaymentProvider`, each with a fake | Fakes write to a dev inbox page where you can read OTPs and messages |
 
@@ -57,7 +57,7 @@ Cancelled and no-show bookings release their segments. Two people booking the sa
 - Online-only: online booking, reports, settings, void and refund, sending messages (queued and labelled as waiting).
 
 ### 1.4 Printing
-Cheap thermal printers usually cannot print Sinhala or Tamil text, so receipts are drawn to an image and sent as ESC/POS raster. Routes, in order: Web Bluetooth (BLE), WebUSB, then the system print dialog with 58mm and 80mm layouts. Many low-cost printers use classic Bluetooth, which Web Bluetooth cannot reach. **This needs testing on your real printer.**
+Cheap thermal printers usually have limited fonts, so receipts are drawn to an image and sent as ESC/POS raster. Routes, in order: Web Bluetooth (BLE), WebUSB, then the system print dialog with 58mm and 80mm layouts. Many low-cost printers use classic Bluetooth, which Web Bluetooth cannot reach. **This needs testing on your real printer.**
 
 ### 1.5 Security and privacy
 - Permissions are checked in domain services, not only hidden in the UI.
@@ -109,7 +109,7 @@ Phase 1 is too large to check in one go, so I propose eight checkpoints. **I sto
 | 1a Foundation | git, scaffold, Docker Postgres, schema, RLS, auth, roles, i18n, themes, app shell | Cross-tenant and cross-branch access tests |
 | 1b Setup | Onboarding, branches, services, staff, templates, QR | New salon set up on a 360px screen |
 | 1c Bookings | Calendar, drag, statuses, walk-ins, availability engine | Concurrent booking test; slot unit tests |
-| 1d Public | Salon page, themes, online booking with OTP, manage link, poster | End-to-end booking in three languages |
+| 1d Public | Salon page, themes, online booking with OTP, manage link, poster | End-to-end booking |
 | 1e Billing and offline | POS, payments, credit, void/refund, cash-up, printing, PWA, sync | Playwright: bill offline, reload, reconnect, exactly one bill |
 | 1f Messaging | SMS providers, templates, segment counter, reminders, marketing, opt-out | Cost estimate and Unicode segment tests |
 | 1g Reports | All reports, CSV and PDF, dashboard figures, audit log viewer | Figures reconcile with seeded bills |
@@ -128,7 +128,6 @@ Phase 1 is too large to check in one go, so I propose eight checkpoints. **I sto
 - **Printers** (1.4): send me the model you expect salons to use.
 - **SMS sender ID:** a new salon will not have its own approved ID on day one (see question 1).
 - **Real providers:** I build Text.lk, Notify.lk and PayHere against their documentation and test with fakes. Live checks need your accounts.
-- **Sinhala and Tamil text:** my translations are drafts. A native speaker should review them before launch.
 - **Legal and statutory values** (tax, EPF/ETF, holidays) are editable settings. Confirm the seeded values with an accountant.
 - **Offline data** sits on the salon's device, so a lost phone exposes customer names and numbers unless it is locked.
 
@@ -140,3 +139,5 @@ Phase 1 is too large to check in one go, so I propose eight checkpoints. **I sto
 4. **Admin in Phase 1:** bank slip approval needs an admin screen, though the admin panel is Phase 3. Default: a minimal one in 1h.
 5. **Hosting:** default is Docker on a single server, decided properly before launch.
 6. **Printer model and name:** optional for now.
+
+Decision (2026-12-19): the app is English only. Sinhala and Tamil were removed; their name columns remain unused in the database.

@@ -8,7 +8,6 @@ import { managedBooking } from "@/domain/public";
 import { formatDate } from "@/lib/format";
 import { timeLabel } from "@/lib/time";
 import { Button } from "@/ui/button";
-import { LanguageSwitcher } from "@/ui/language-switcher";
 import { PayHereForm } from "@/ui/payhere-form";
 import { SlipUpload } from "./deposit";
 import { ManageActions } from "./actions-view";
@@ -73,7 +72,6 @@ export default async function ManagePage({ params, searchParams }: { params: Pro
         )}
         {b.changeable ? <ManageActions token={token} /> : b.status !== "CANCELLED" && <p className="text-center text-muted-foreground">{t("public.cannotChange")}</p>}
         <Button asChild variant="ghost"><a href={`/${b.salon.slug}`}>{t("public.backToSalon")}</a></Button>
-        <LanguageSwitcher />
       </main>
     </div>
   );

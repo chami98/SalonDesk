@@ -1,9 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { DEFAULT_TERMS } from "@/config/event-terms";
-import type { Language } from "@/config/message-templates";
 import {
   addLine, addPackage, addPayment, createEvent, hidePackage, markPaid, removeLine, removePayment, saveDetails, setEventStatus, suggestSchedule,
 } from "@/domain/events";
@@ -22,13 +21,12 @@ const optional = (v: string) => (v ? v : null);
 
 export async function createEventAction(_: State, f: FormData): Promise<State> {
   const workspace = await requireWorkspace("events.manage");
-  const locale = (await getLocale()) as Language;
   let id: string;
   try {
     id = await createEvent(
       workspace,
       { branchId: text(f, "branchId"), kind: text(f, "kind") as "BRIDE", date: text(f, "date"), customerName: text(f, "name"), phone: text(f, "phone"), venue: text(f, "venue") },
-      DEFAULT_TERMS[locale],
+      DEFAULT_TERMS,
     );
   } catch (e) {
     return { error: e instanceof DomainError ? e.code : "invalid" };

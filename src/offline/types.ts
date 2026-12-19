@@ -1,7 +1,7 @@
 import type { BookingSource, BookingStatus, Role } from "@/generated/prisma/enums";
 import type { Override, ServiceRule } from "@/lib/booking-time";
 
-export type Names = { nameEn: string; nameSi: string | null; nameTa: string | null };
+export type Names = { nameEn: string };
 
 export type SnapBranch = {
   id: string; name: string; city: string | null; phone: string | null; address: string | null;

@@ -48,7 +48,7 @@ export async function saveHours(branchId: string, _: State, f: FormData) {
 
 export async function addCategory(_: State, f: FormData) {
   return run("catalog.manage", (w) =>
-    createCategory(w, { nameEn: text(f, "nameEn"), nameSi: text(f, "nameSi"), nameTa: text(f, "nameTa") }),
+    createCategory(w, { nameEn: text(f, "nameEn") }),
   );
 }
 
@@ -57,8 +57,6 @@ export async function saveServiceAction(id: string | null, _: State, f: FormData
     saveService(w, id, {
       categoryId: text(f, "categoryId"),
       nameEn: text(f, "nameEn"),
-      nameSi: text(f, "nameSi"),
-      nameTa: text(f, "nameTa"),
       durationMin: text(f, "durationMin"),
       processingMin: text(f, "processingMin") || "0",
       finishMin: text(f, "finishMin") || "0",

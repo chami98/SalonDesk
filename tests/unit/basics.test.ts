@@ -4,8 +4,6 @@ import { toLkMobile } from "@/lib/phone";
 import { can } from "@/domain/permissions";
 import { slugify } from "@/domain/salon";
 import en from "../../messages/en.json";
-import si from "../../messages/si.json";
-import ta from "../../messages/ta.json";
 
 describe("phone numbers", () => {
   it.each(["077 123 4567", "0771234567", "+94771234567", "94771234567"])("normalises %s", (v) => {
@@ -42,18 +40,7 @@ it("makes a URL slug even from a Sinhala-only name", () => {
   expect(slugify("අරලිය")).toBe("salon");
 });
 
-it("has the same message keys in all three languages", () => {
-  const keys = (o: object) =>
-    Object.entries(o).flatMap(([ns, v]) => Object.keys(v as object).map((k) => `${ns}.${k}`)).sort();
-  expect(keys(si)).toEqual(keys(en));
-  expect(keys(ta)).toEqual(keys(en));
-});
-
-it("has the same message keys in all three languages, none containing a dot", async () => {
-  const keys = (o: object, at = ""): string[] =>
-    Object.entries(o).flatMap(([k, v]) => (typeof v === "object" ? keys(v as object, `${at}${k}/`) : [`${at}${k}`]));
-  const [en, si, ta] = await Promise.all(["en", "si", "ta"].map(async (l) => keys((await import(`../../messages/${l}.json`)).default).sort()));
-  expect(si).toEqual(en);
-  expect(ta).toEqual(en);
-  expect(en!.filter((k) => k.includes("."))).toEqual([]);
+it("has no message key containing a dot", () => {
+  const keys = (o: object): string[] => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" ? [k, ...keys(v as object)] : [k]));
+  expect(keys(en).filter((k) => k.includes("."))).toEqual([]);
 });

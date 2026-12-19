@@ -1,7 +1,7 @@
 "use client";
 
 import { MapPin, MessageCircle, Phone } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { publicTheme } from "@/config/themes";
 import { formatLkr } from "@/domain/money";
 import type { PublicSalon } from "@/domain/public";
@@ -16,9 +16,7 @@ export const socialUrl = (base: string, value: string) => (value.startsWith("htt
 /** The public page. Used by the real page and by the editor's live preview. */
 export function SalonView({ salon, preview = false, branchId }: { salon: PublicSalon; preview?: boolean; branchId?: string }) {
   const t = useTranslations();
-  const locale = useLocale();
-  const name = (x: { nameEn: string; nameSi: string | null; nameTa: string | null }) =>
-    (locale === "si" ? x.nameSi : locale === "ta" ? x.nameTa : null) || x.nameEn;
+  const name = (x: { nameEn: string }) => x.nameEn;
   const { page } = salon;
   const show = (s: string) => !page.hidden.includes(s);
   const img = (id: string) => `/media/${id}`;

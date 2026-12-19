@@ -1,10 +1,9 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { campaignAction, previewAction } from "@/app/_actions/messaging";
 import { CAMPAIGN_TEMPLATES } from "@/config/campaign-templates";
-import type { Language } from "@/config/message-templates";
 import { formatLkr } from "@/domain/money";
 import { Button } from "@/ui/button";
 import { PageTitle, SelectField, TextArea } from "@/ui/fields";
@@ -14,7 +13,6 @@ type Audience = Parameters<typeof previewAction>[0];
 
 export function Campaign() {
   const t = useTranslations();
-  const locale = useLocale() as Language;
   const [audience, setAudience] = useState<Audience>("all");
   const [body, setBody] = useState("");
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -33,7 +31,7 @@ export function Campaign() {
         options={(["all", "recent", "inactive"] as const).map((a) => ({ value: a, label: t(`marketing.${a}`) }))} />
       <SelectField label={t("marketing.startFrom")} value="" onChange={(e) => {
           const key = e.target.value as keyof typeof CAMPAIGN_TEMPLATES;
-          if (CAMPAIGN_TEMPLATES[key]) { setBody(CAMPAIGN_TEMPLATES[key][locale]); edit(); }
+          if (CAMPAIGN_TEMPLATES[key]) { setBody(CAMPAIGN_TEMPLATES[key]); edit(); }
         }}
         options={[{ value: "", label: t("marketing.ownWords") }, ...Object.keys(CAMPAIGN_TEMPLATES).map((k) => ({ value: k, label: t(`marketing.season.${k}`) }))]} />
       <TextArea label={t("marketing.message")} name="body" maxLength={500} value={body} onChange={(e) => { setBody(e.target.value); edit(); }} />

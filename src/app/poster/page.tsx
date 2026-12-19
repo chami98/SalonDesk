@@ -3,11 +3,9 @@ import QRCode from "qrcode";
 import { db } from "@/db";
 import { requireWorkspace } from "@/domain/session";
 import en from "../../../messages/en.json";
-import si from "../../../messages/si.json";
-import ta from "../../../messages/ta.json";
 import { PrintButton } from "./print-button";
 
-/** A print-ready A4 poster for one branch, in all three languages at once. */
+/** A print-ready A4 poster for one branch. */
 export default async function Poster({ searchParams }: { searchParams: Promise<{ b?: string }> }) {
   const { ctx } = await requireWorkspace("branch.manage");
   const { b } = await searchParams;
@@ -24,9 +22,7 @@ export default async function Poster({ searchParams }: { searchParams: Promise<{
       <h1 className="text-5xl font-bold break-words">{tenant.name}</h1>
       {branches.length > 1 && <p className="text-2xl">{branch.name}</p>}
       <div className="w-full max-w-[120mm]" dangerouslySetInnerHTML={{ __html: svg }} />
-      {[en, si, ta].map((m, i) => (
-        <p key={i} className="text-2xl font-semibold">{m.public.scanToBook}</p>
-      ))}
+      <p className="text-2xl font-semibold">{en.public.scanToBook}</p>
       <p className="text-lg break-all">{url}</p>
       <PrintButton />
     </main>

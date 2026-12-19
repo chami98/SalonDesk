@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { codeFor, expectUsableLayout, newSalon } from "./helpers";
 
-test("a customer books online in Sinhala-ready steps, then changes and cancels", async ({ page, browser }) => {
+test("a customer books online, then changes and cancels", async ({ page, browser }) => {
   await newSalon(page);
   await page.goto("/more/page");
   // The header badge appears once the page is interactive.
@@ -17,8 +17,6 @@ test("a customer books online in Sinhala-ready steps, then changes and cancels",
   await expect(visitor.getByText("Sharp cuts in Kandy")).toBeVisible();
   await expectUsableLayout(visitor);
   await visitor.getByRole("link", { name: "Book now" }).click();
-  await expect(visitor.getByRole("heading", { name: "Choose your language" })).toBeVisible();
-  await visitor.getByRole("button", { name: "Next", exact: true }).click();
   await visitor.getByRole("button", { name: /Gents haircut/ }).click();
   await visitor.getByRole("button", { name: /Beard trim/ }).click();
   await expectUsableLayout(visitor);

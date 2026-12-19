@@ -5,7 +5,6 @@ import { rateAction } from "@/app/_actions/feedback";
 import { ratingPage } from "@/domain/feedback";
 import { Button } from "@/ui/button";
 import { TextArea } from "@/ui/fields";
-import { LanguageSwitcher } from "@/ui/language-switcher";
 
 export const metadata: Metadata = { robots: { index: false }, referrer: "no-referrer" };
 
@@ -40,7 +39,6 @@ export default async function RatePage({ params, searchParams }: { params: Promi
       {page.reviewUrl && (
         <Button asChild variant="outline" size="lg"><a href={page.reviewUrl} target="_blank" rel="noreferrer">{t("google")}</a></Button>
       )}
-      <LanguageSwitcher />
     </main>
   );
 }

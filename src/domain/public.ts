@@ -42,8 +42,8 @@ export type PublicSalon = {
     galleryIds: string[]; hidden: string[]; instagram: string | null; facebook: string | null; tiktok: string | null; whatsapp: string | null;
   };
   branches: { id: string; name: string; city: string | null; address: string | null; phone: string | null; mapUrl: string | null; hours: { weekday: number; openMin: number; closeMin: number }[] }[];
-  categories: { id: string; nameEn: string; nameSi: string | null; nameTa: string | null }[];
-  services: { id: string; categoryId: string; nameEn: string; nameSi: string | null; nameTa: string | null; minutes: number; priceCents: number; priceFrom: boolean }[];
+  categories: { id: string; nameEn: string }[];
+  services: { id: string; categoryId: string; nameEn: string; minutes: number; priceCents: number; priceFrom: boolean }[];
   team: { id: string; name: string; title: string | null; branchIds: string[]; cannot: string[] }[];
 };
 
@@ -77,9 +77,9 @@ export async function loadSalon(tx: Tx, tenantId: string): Promise<PublicSalon> 
       id: b.id, name: b.name, city: b.city, address: b.address, phone: b.phone, mapUrl: b.mapUrl,
       hours: b.hours.map((h) => ({ weekday: h.weekday, openMin: h.openMin, closeMin: h.closeMin })),
     })),
-    categories: categories.map((c) => ({ id: c.id, nameEn: c.nameEn, nameSi: c.nameSi, nameTa: c.nameTa })),
+    categories: categories.map((c) => ({ id: c.id, nameEn: c.nameEn })),
     services: services.map((s) => ({
-      id: s.id, categoryId: s.categoryId, nameEn: s.nameEn, nameSi: s.nameSi, nameTa: s.nameTa,
+      id: s.id, categoryId: s.categoryId, nameEn: s.nameEn,
       minutes: s.durationMin + s.processingMin + s.finishMin, priceCents: Number(s.priceCents), priceFrom: s.priceFrom,
     })),
     team: team.map((s) => ({

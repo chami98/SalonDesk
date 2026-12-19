@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { findPublicSalon } from "@/domain/public";
-import { LanguageSwitcher } from "@/ui/language-switcher";
 import { SalonView } from "@/ui/public/salon-view";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ b?: string }> };
@@ -27,7 +26,6 @@ export default async function SalonPage({ params, searchParams }: Props) {
   return (
     <main>
       <SalonView salon={salon} branchId={(await searchParams).b} />
-      <div className="py-4"><LanguageSwitcher /></div>
     </main>
   );
 }

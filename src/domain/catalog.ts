@@ -7,7 +7,6 @@ import { parseRupees } from "./money";
 import { authorize, type Actor } from "./permissions";
 
 const name = z.string().trim().min(1).max(80);
-const optionalName = z.string().trim().max(80).transform((v) => v || null);
 const rupees = z.string().transform((v, c) => {
   const cents = parseRupees(v);
   if (cents !== null) return cents;
@@ -16,7 +15,7 @@ const rupees = z.string().transform((v, c) => {
 });
 const minutes = (min: number, max: number) => z.coerce.number().int().min(min).max(max);
 
-export const categoryInput = z.object({ nameEn: name, nameSi: optionalName, nameTa: optionalName });
+export const categoryInput = z.object({ nameEn: name });
 
 export const serviceInput = categoryInput.extend({
   categoryId: z.uuid(),
@@ -143,7 +142,7 @@ export async function applyTemplate(actor: Actor, key: TemplateKey) {
       const category =
         (await tx.serviceCategory.findFirst({ where: { nameEn: c.en } })) ??
         (await tx.serviceCategory.create({
-          data: { tenantId, nameEn: c.en, nameSi: c.si, nameTa: c.ta, sortOrder: await nextOrder(tx, "serviceCategory") },
+          data: { tenantId, nameEn: c.en, sortOrder: await nextOrder(tx, "serviceCategory") },
         }));
       for (const s of c.services) {
         if (await tx.service.findFirst({ where: { nameEn: s.en } })) continue;
@@ -152,8 +151,6 @@ export async function applyTemplate(actor: Actor, key: TemplateKey) {
             tenantId,
             categoryId: category.id,
             nameEn: s.en,
-            nameSi: s.si,
-            nameTa: s.ta,
             durationMin: s.minutes,
             processingMin: s.processing ?? 0,
             finishMin: s.finish ?? 0,
@@ -168,9 +165,4 @@ export async function applyTemplate(actor: Actor, key: TemplateKey) {
     await audit(tx, actor.ctx, "service.template_applied", "Tenant", tenantId, { template: key, added });
     return added;
   });
-}
-
-/** The name in the viewer's language, falling back to English. */
-export function localName(row: { nameEn: string; nameSi: string | null; nameTa: string | null }, locale: string) {
-  return (locale === "si" ? row.nameSi : locale === "ta" ? row.nameTa : null) || row.nameEn;
 }

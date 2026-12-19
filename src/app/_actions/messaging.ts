@@ -27,14 +27,13 @@ export async function disconnectAction() {
 export async function preferencesAction(_: State, f: FormData) {
   return run("salon.manage", (w) =>
     savePreferences(w, {
-      language: text(f, "language") as "en",
       reminderHours: Number(text(f, "reminderHours")),
       centsPerSegment: Math.round(Number(text(f, "price")) * 100),
     }),
   );
 }
-export async function templateAction(kind: string, language: string, _: State, f: FormData) {
-  return run("salon.manage", (w) => saveTemplate(w, { kind: kind as "receipt", language: language as "en", body: text(f, "body") }));
+export async function templateAction(kind: string, _: State, f: FormData) {
+  return run("salon.manage", (w) => saveTemplate(w, { kind: kind as "receipt", body: text(f, "body") }));
 }
 
 export async function whatsAppAction(_: State, f: FormData) {

@@ -83,7 +83,6 @@ works). Uploads are limited to about 1 MB by the form handler.
 - PayHere (deposits and plan payments) is built from its documentation and has
   not been run against a sandbox or live merchant.
 - Thermal printing has not been tried on a real printer.
-- Sinhala and Tamil wording needs review by native speakers.
 - Plan prices are placeholders; change them at `/admin`.
 - WhatsApp messages are built from Meta's documentation and have not been sent
   through a live business account. Each message type needs an approved template.

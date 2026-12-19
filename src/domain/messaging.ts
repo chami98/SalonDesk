@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PLACEHOLDERS, DEFAULT_TEMPLATES, LANGUAGES, TEMPLATE_KINDS, type Language, type TemplateKind } from "@/config/message-templates";
+import { PLACEHOLDERS, DEFAULT_TEMPLATES, TEMPLATE_KINDS, type TemplateKind } from "@/config/message-templates";
 import { db, system, type TenantContext, type Tx } from "@/db";
 import { decrypt, encrypt, hmac, safeEqual } from "@/lib/crypto";
 import { toLkMobile } from "@/lib/phone";
@@ -34,14 +34,16 @@ export async function queueMessage(
   return row.id;
 }
 
+/** Messages are English only; the database still records a language. */
+const LANGUAGE = "en";
+
 /** Writes the salon's own wording (or the default) and queues it. */
 export async function queueFromTemplate(tx: Tx, tenantId: string, kind: TemplateKind, to: string, values: Record<string, string>) {
-  const language = ((await tx.messagingSettings.findUnique({ where: { tenantId } }))?.language ?? "en") as Language;
-  const own = await tx.messageTemplate.findUnique({ where: { tenantId_kind_language: { tenantId, kind, language } } });
+  const own = await tx.messageTemplate.findUnique({ where: { tenantId_kind_language: { tenantId, kind, language: LANGUAGE } } });
   return queueMessage(tx, tenantId, {
     kind,
     to,
-    body: fill(own?.body ?? DEFAULT_TEMPLATES[kind][language], values),
+    body: fill(own?.body ?? DEFAULT_TEMPLATES[kind], values),
     params: PLACEHOLDERS[kind].map((p) => values[p] ?? ""),
   });
 }
@@ -71,7 +73,7 @@ async function viaWhatsApp(ctx: TenantContext, message: { id: string; kind: stri
   try {
     await sendWhatsApp(
       { phoneNumberId: s.waPhoneNumberId, token: decrypt(s.waSecret) },
-      { to: message.recipient, template, language: s.language, params: message.params, preview: message.body },
+      { to: message.recipient, template, language: LANGUAGE, params: message.params, preview: message.body },
     );
   } catch (e) {
     console.warn("whatsapp:", e instanceof Error ? e.message : e);
@@ -191,7 +193,6 @@ export async function disconnectSms(actor: Actor): Promise<void> {
 }
 
 export const preferencesInput = z.object({
-  language: z.enum(LANGUAGES),
   reminderHours: z.number().int().min(0).max(168),
   centsPerSegment: z.number().int().min(0).max(100_000),
 });
@@ -203,15 +204,16 @@ export async function savePreferences(actor: Actor, input: z.input<typeof prefer
   await db.forContext(actor.ctx, (tx) => tx.messagingSettings.upsert({ where: { tenantId }, create: { tenantId, ...data }, update: data }));
 }
 
-export const templateInput = z.object({ kind: z.enum(TEMPLATE_KINDS), language: z.enum(LANGUAGES), body: z.string().trim().max(600) });
+export const templateInput = z.object({ kind: z.enum(TEMPLATE_KINDS), body: z.string().trim().max(600) });
 
 /** An empty body goes back to the default wording. */
 export async function saveTemplate(actor: Actor, input: z.input<typeof templateInput>): Promise<void> {
   authorize(actor, "salon.manage");
-  const { body, ...key } = templateInput.parse(input);
+  const { body, kind } = templateInput.parse(input);
+  const key = { kind, language: LANGUAGE };
   const where = { tenantId_kind_language: { tenantId: actor.ctx.tenantId, ...key } };
   await db.forContext(actor.ctx, async (tx) => {
-    if (!body || body === DEFAULT_TEMPLATES[key.kind][key.language]) await tx.messageTemplate.deleteMany({ where: { ...key } });
+    if (!body || body === DEFAULT_TEMPLATES[kind]) await tx.messageTemplate.deleteMany({ where: { ...key } });
     else await tx.messageTemplate.upsert({ where, create: { tenantId: actor.ctx.tenantId, ...key, body }, update: { body } });
   });
 }

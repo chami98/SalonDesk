@@ -1,6 +1,5 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import QRCode from "qrcode";
@@ -9,15 +8,9 @@ import { acceptInvite } from "@/domain/invites";
 import { createSalon, createSalonInput } from "@/domain/salon";
 import { requireSignedIn, requireVerified } from "@/domain/session";
 import { confirmTotp, disableTotp, startTotp, verifyTotpForSession } from "@/domain/totp";
-import { LOCALE_COOKIE, toLocale } from "@/i18n/config";
 
 // Server actions are public endpoints: each one authenticates and validates.
 const code = z.string().max(20);
-
-export async function setLocale(value: string) {
-  (await cookies()).set(LOCALE_COOKIE, toLocale(value), { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
-  revalidatePath("/", "layout");
-}
 
 export async function createSalonAction(_: { error: boolean }, form: FormData) {
   const s = await requireVerified();

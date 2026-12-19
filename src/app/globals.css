@@ -1,7 +1,5 @@
 @import "tailwindcss";
 @import "@fontsource-variable/noto-sans";
-@import "@fontsource-variable/noto-sans-sinhala";
-@import "@fontsource-variable/noto-sans-tamil";
 @import "@fontsource-variable/fraunces";
 
 @custom-variant dark (&:is(.dark *, .bold *, .gold *, .ocean *));
@@ -145,8 +143,8 @@
 }
 
 @theme inline {
-  --font-sans: "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", system-ui, sans-serif;
-  --font-display: "Fraunces Variable", "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", serif;
+  --font-sans: "Noto Sans Variable", system-ui, sans-serif;
+  --font-display: "Fraunces Variable", "Noto Sans Variable", serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -173,8 +171,7 @@
 @layer base {
   * { @apply border-border; }
   body { @apply bg-background font-sans text-foreground antialiased; line-height: 1.6; }
-  /* The display face is for English headings; Sinhala and Tamil keep Noto. */
-  html:lang(en) h1 { font-family: var(--font-display); letter-spacing: -0.01em; }
+  h1 { font-family: var(--font-display); letter-spacing: -0.01em; }
   button:not(:disabled), summary, select, [role="button"] { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 }

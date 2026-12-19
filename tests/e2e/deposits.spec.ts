@@ -18,7 +18,6 @@ test("a customer pays a deposit by bank slip and the salon confirms it", async (
   const slug = salon.toLowerCase().replace(" ", "-");
   const guest = await (await browser.newContext()).newPage();
   await guest.goto(`/${slug}/book`);
-  await guest.getByRole("button", { name: "Next", exact: true }).click();
   await guest.getByRole("button", { name: /Gents haircut/ }).click();
   await guest.getByRole("button", { name: "Next", exact: true }).click();
   await guest.getByRole("button", { name: "Next", exact: true }).click();

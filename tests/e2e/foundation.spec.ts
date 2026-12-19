@@ -5,7 +5,7 @@ import { expectUsableLayout, signIn } from "./helpers";
 
 const pages = ["/today", "/calendar", "/bill", "/customers", "/more", "/more/appearance", "/more/security"];
 
-test("sign up, set up a salon, use every screen in three languages, then add 2FA", async ({ page }) => {
+test("sign up, set up a salon, use every screen, then add 2FA", async ({ page }) => {
   const email = `${randomUUID()}@example.com`;
   await signIn(page, email);
 
@@ -18,15 +18,9 @@ test("sign up, set up a salon, use every screen in three languages, then add 2FA
   await page.goto("/today");
   await expect(page.getByText("Nothing booked yet")).toBeVisible();
 
-  for (const language of ["සිංහල", "தமிழ்", "English"]) {
-    await page.goto("/more");
-    const button = page.getByRole("button", { name: language });
-    await button.click();
-    await expect(button).toHaveAttribute("aria-pressed", "true");
-    for (const path of pages) {
-      await page.goto(path);
-      await expectUsableLayout(page);
-    }
+  for (const path of pages) {
+    await page.goto(path);
+    await expectUsableLayout(page);
   }
 
   await page.goto("/more/appearance");

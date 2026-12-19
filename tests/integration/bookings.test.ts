@@ -19,8 +19,8 @@ beforeAll(async () => {
   salon = await newSalon("Bookings");
   branchId = (await db.forContext(salon.ctx, (tx) => tx.branch.findFirstOrThrow())).id;
   staffId = (await db.forContext(salon.ctx, (tx) => tx.staffProfile.findFirstOrThrow())).id;
-  const categoryId = await createCategory(salon, { nameEn: "Hair", nameSi: "", nameTa: "" });
-  const base = { categoryId, nameSi: "", nameTa: "", processingMin: 0, finishMin: 0, bufferMin: 0, price: "1000", priceFrom: false };
+  const categoryId = await createCategory(salon, { nameEn: "Hair" });
+  const base = { categoryId, processingMin: 0, finishMin: 0, bufferMin: 0, price: "1000", priceFrom: false };
   cut = await saveService(salon, null, { ...base, nameEn: "Cut", durationMin: 30 });
   colour = await saveService(salon, null, { ...base, nameEn: "Colour", durationMin: 20, processingMin: 40, finishMin: 20 });
 });

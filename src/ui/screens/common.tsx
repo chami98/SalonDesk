@@ -1,7 +1,7 @@
 "use client";
 
 import { WifiOff } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useStore } from "@/offline/store";
 import type { Names, SnapBooking, Snapshot } from "@/offline/types";
 import { formatLkr } from "@/domain/money";
@@ -11,8 +11,7 @@ import { EmptyState } from "@/ui/empty-state";
 export const money = (cents: number) => formatLkr(BigInt(cents));
 
 export function useName() {
-  const locale = useLocale();
-  return (x: Names) => (locale === "si" ? x.nameSi : locale === "ta" ? x.nameTa : null) || x.nameEn;
+  return (x: Names) => x.nameEn;
 }
 
 /** Loading, first-load failure and ready states for screens that read the local copy. */

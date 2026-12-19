@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { saveOverride, saveServiceAction } from "@/app/_actions/setup";
 import { db } from "@/db";
-import { localName } from "@/domain/catalog";
 import { toRupeeInput } from "@/domain/money";
 import { requireWorkspace } from "@/domain/session";
 import { CheckField, Disclosure, Field, PageTitle, Section } from "@/ui/fields";
@@ -13,7 +12,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { ctx } = await requireWorkspace("catalog.manage");
   const { id } = await params;
   const t = await getTranslations();
-  const locale = await getLocale();
   const data = await db.forContext(ctx, async (tx) => ({
     service: /^[0-9a-f-]{36}$/.test(id) ? await tx.service.findUnique({ where: { id }, include: { staff: true } }) : null,
     categories: await tx.serviceCategory.findMany({ orderBy: { sortOrder: "asc" } }),
@@ -23,9 +21,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!service) notFound();
   return (
     <div className="flex flex-col gap-4">
-      <PageTitle>{localName(service, locale)}</PageTitle>
+      <PageTitle>{service.nameEn}</PageTitle>
       <ActionForm action={saveServiceAction.bind(null, service.id)} submit={t("common.save")}>
-        <ServiceFields values={service} categories={data.categories.map((c) => ({ value: c.id, label: localName(c, locale) }))} />
+        <ServiceFields values={service} categories={data.categories.map((c) => ({ value: c.id, label: c.nameEn }))} />
       </ActionForm>
       <Section title={t("services.perStylist")}>
         {data.staff.map((s) => {

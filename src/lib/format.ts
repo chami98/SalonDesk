@@ -1,5 +1,5 @@
 /** How dates and phone numbers are shown. Change a language's locale here. */
-export const DISPLAY_LOCALES: Record<string, string> = { en: "en-GB", si: "si-LK", ta: "ta-LK" };
+export const DISPLAY_LOCALES: Record<string, string> = { en: "en-GB" };
 
 const TIME_ZONE = "Asia/Colombo";
 

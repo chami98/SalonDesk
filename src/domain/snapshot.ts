@@ -97,9 +97,9 @@ export async function snapshot(actor: Actor, range?: { from: string; to: string 
         days: s.branches.flatMap((b) => b.days.map((d) => ({ branchId: d.branchId, weekday: d.weekday, startMin: d.startMin, endMin: d.endMin }))),
         leaves: s.leaves.map((l) => ({ fromDate: l.fromDate.toISOString().slice(0, 10), toDate: l.toDate.toISOString().slice(0, 10) })),
       })),
-      categories: categories.map((c) => ({ id: c.id, nameEn: c.nameEn, nameSi: c.nameSi, nameTa: c.nameTa })),
+      categories: categories.map((c) => ({ id: c.id, nameEn: c.nameEn })),
       services: services.map((s) => ({
-        id: s.id, categoryId: s.categoryId, nameEn: s.nameEn, nameSi: s.nameSi, nameTa: s.nameTa,
+        id: s.id, categoryId: s.categoryId, nameEn: s.nameEn,
         durationMin: s.durationMin, processingMin: s.processingMin, finishMin: s.finishMin, bufferMin: s.bufferMin,
         priceCents: Number(s.priceCents), priceFrom: s.priceFrom, hidden: s.hidden,
       })),

@@ -46,7 +46,7 @@ describe("sending", () => {
   });
 
   it("reminds once, using the salon's own wording", async () => {
-    await saveTemplate(salon, { kind: "booking_reminder", language: "en", body: "See you {name} at {time}" });
+    await saveTemplate(salon, { kind: "booking_reminder", body: "See you {name} at {time}" });
     const c = await customer(false, "Sunil");
     const branch = await db.forContext(salon.ctx, (tx) => tx.branch.findFirstOrThrow());
     await db.forContext(salon.ctx, (tx) =>
