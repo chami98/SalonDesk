@@ -9,7 +9,7 @@ test("records an expense and shows profit and pay rules", async ({ page }) => {
   await expect(page.getByText(/Rent · Rs 2,500/)).toBeVisible();
   await expectUsableLayout(page);
   await page.goto("/money");
-  await expect(page.getByTestId("profit")).toContainText("-Rs 2,500");
+  await expect(page.getByRole("main").getByTestId("profit")).toContainText("-Rs 2,500");
   await expectUsableLayout(page);
   await page.getByRole("link", { name: "Commission and pay" }).click();
   await expect(page.getByRole("heading", { name: "EPF and ETF rates" })).toBeVisible();

@@ -5,6 +5,7 @@ import { LockGate } from "@/ui/pwa/lock";
 import { RegisterServiceWorker } from "@/ui/pwa/register";
 import { AppHeader } from "@/ui/app-header";
 import { AppNav } from "@/ui/app-nav";
+import { Breadcrumbs } from "@/ui/breadcrumbs";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { role, salonName, user } = await requireWorkspace();
@@ -12,8 +13,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <DataProvider userId={user.id}>
       <div className="flex min-h-dvh flex-col md:flex-row">
         <AppNav role={role} />
-        <main className="mx-auto w-full min-w-0 max-w-3xl px-4 pt-3 pb-28 md:pb-8">
-          <AppHeader salonName={salonName} search={can(role, "customers.view")} />
+        <main className="mx-auto w-full min-w-0 max-w-3xl px-4 pt-3 pb-28 md:px-8 md:pb-8 has-[[data-wide]]:max-w-6xl">
+          <AppHeader salonName={salonName} search={can(role, "customers.view")} userName={user.name} />
+          <Breadcrumbs />
           <LockGate>{children}</LockGate>
           <RegisterServiceWorker />
         </main>
