@@ -177,6 +177,7 @@
   "theme": {
     "light": "Light",
     "dark": "Dark",
+    "bold": "Black and red",
     "system": "Same as phone"
   },
   "security": {
