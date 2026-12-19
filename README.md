@@ -46,6 +46,29 @@ pnpm install && pnpm db:migrate && pnpm build && pnpm start
 
 Settings are in [.env.example](.env.example).
 
+### Vercel with Supabase
+
+1. Supabase: create a project. In the SQL editor run
+   `scripts/supabase/1-before-migrations.sql` with a strong password.
+2. From your machine run
+   `MIGRATION_DATABASE_URL='<session pooler URL, user postgres>' pnpm exec prisma migrate deploy`.
+3. Run `scripts/supabase/2-after-migrations.sql` (again after every later
+   migration), and turn the Data API off.
+4. Storage: create a **private** bucket named `uploads`.
+5. Vercel: import the repository and set
+   - `DATABASE_URL`: the transaction pooler URL (port 6543), user
+     `salondesk_app.<project ref>`, and `DATABASE_CA_CERT`: the project's certificate
+   - `DATABASE_POOL_MAX=3`
+   - `BETTER_AUTH_URL` (the site's address), `BETTER_AUTH_SECRET`, `ENCRYPTION_KEY`, `CRON_SECRET`
+   - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
+   - `MESSAGING_PROVIDER=textlk` and `PLATFORM_SMS_API_KEY`, `PLATFORM_SMS_SENDER_ID`
+     (an approved sender ID; needed for sign-in codes)
+   - never `ALLOW_FAKE_PROVIDERS`: it would publish sign-in codes at `/dev/inbox`
+6. After the first deploy, run `scripts/supabase/3-schedule.sql`.
+
+On Vercel there is no email sign-in yet (phone only) and no PDF export (CSV
+works). Uploads are limited to about 1 MB by the form handler.
+
 ## Not ready for real customers yet
 
 - No email provider: email sign-in codes only reach the test inbox.

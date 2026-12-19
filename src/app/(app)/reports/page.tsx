@@ -19,6 +19,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const figures = await report(workspace, range);
   const tables = await reportTables(figures);
   const query = new URLSearchParams({ range: range.preset, from: range.from, to: range.to }).toString();
+  // PDF export drives a browser, which serverless hosting does not have.
+  const pdf = !process.env.VERCEL || Boolean(process.env.CHROMIUM_PATH);
   const nothing = !figures.bills && !figures.bookings.length && !figures.collected;
 
   return (
@@ -37,7 +39,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       <p className="text-sm text-muted-foreground">{formatDate(range.from, locale)} – {formatDate(range.to, locale)}</p>
       <div className="grid grid-cols-2 gap-2">
         <Button asChild variant="outline"><a href={`/api/reports/csv?${query}`} download><Download aria-hidden />CSV</a></Button>
-        <Button asChild variant="outline"><a href={`/api/reports/pdf?${query}`} download><Download aria-hidden />PDF</a></Button>
+        {pdf && <Button asChild variant="outline"><a href={`/api/reports/pdf?${query}`} download><Download aria-hidden />PDF</a></Button>}
       </div>
       {nothing ? (
         <EmptyState icon={BarChart3} title={t("reports.empty")} body={t("reports.emptyBody")} />
