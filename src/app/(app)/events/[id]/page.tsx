@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { detailsAction, lineAction, paidAction, removeLineAction, removeStageAction, stageAction, statusAction, suggestAction } from "@/app/_actions/events";
 import { getEvent } from "@/domain/events";
 import { formatLkr, toRupeeInput } from "@/domain/money";
@@ -10,6 +10,7 @@ import { fromMinutes } from "@/lib/time";
 import { Button } from "@/ui/button";
 import { Badge, CheckField, Disclosure, Field, PageTitle, Section, SelectField, TextArea } from "@/ui/fields";
 import { ActionButton, ActionForm } from "@/ui/form";
+import { formatDate, formatPhone } from "@/lib/format";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const lkr = (c: number | bigint) => formatLkr(BigInt(c));
@@ -19,13 +20,14 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const e = await getEvent(workspace, (await params).id);
   if (!e) notFound();
   const t = await getTranslations();
+  const locale = await getLocale();
   const open = e.status === "QUOTE" || e.status === "CONFIRMED";
   const staffName = (id: string | null) => e.staff.find((s) => s.id === id)?.name ?? t("events.noStaff");
 
   return (
     <div className="flex flex-col gap-4">
-      <PageTitle>{e.customer.name || e.customer.phone}</PageTitle>
-      <p>{t(`events.kind.${e.kind}`)} · {iso(e.date)} · {e.customer.phone} <Badge>{t(`events.status.${e.status}`)}</Badge></p>
+      <PageTitle>{e.customer.name || formatPhone(e.customer.phone ?? "")}</PageTitle>
+      <p>{t(`events.kind.${e.kind}`)} · {formatDate(e.date, locale)} · {formatPhone(e.customer.phone ?? "")} <Badge>{t(`events.status.${e.status}`)}</Badge></p>
       <div className="flex flex-wrap gap-2">
         <Button asChild variant="outline"><Link href={`/events/${e.id}/print?doc=quotation`}>{t("events.quotation")}</Link></Button>
         <Button asChild variant="outline"><Link href={`/events/${e.id}/print?doc=agreement`}>{t("events.agreement")}</Link></Button>
@@ -41,7 +43,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
               <span className="min-w-0">
                 <span className="block font-medium">{l.person} · {l.description}{l.qty > 1 && ` × ${l.qty}`}</span>
                 <span className="text-sm text-muted-foreground">
-                  {iso(l.date)}{l.startMin !== null && ` ${fromMinutes(l.startMin)}–${fromMinutes(l.startMin + l.durationMin)}`} · {staffName(l.staffId)}{l.atVenue && ` · ${t("events.atVenue")}`} · {lkr(l.qty * Number(l.unitCents))}
+                  {formatDate(l.date, locale)}{l.startMin !== null && ` ${fromMinutes(l.startMin)}–${fromMinutes(l.startMin + l.durationMin)}`} · {staffName(l.staffId)}{l.atVenue && ` · ${t("events.atVenue")}`} · {lkr(l.qty * Number(l.unitCents))}
                 </span>
               </span>
               {open && <ActionButton variant="ghost" confirm={t("common.confirmRemove")} action={removeLineAction.bind(null, e.id, l.id)}>{t("common.remove")}</ActionButton>}
@@ -78,9 +80,9 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         <ul className="divide-y">
           {e.payments.map((p) => (
             <li key={p.id} className="flex flex-col gap-1 py-2">
-              <p>{p.label} · {t("events.due", { date: iso(p.dueDate) })} · <strong>{lkr(p.amountCents)}</strong></p>
+              <p>{p.label} · {t("events.due", { date: formatDate(p.dueDate, locale) })} · <strong>{lkr(p.amountCents)}</strong></p>
               {p.paidDate ? (
-                <p className="text-sm">{t("receipt.paid")} {iso(p.paidDate)}</p>
+                <p className="text-sm">{t("receipt.paid")} {formatDate(p.paidDate, locale)}</p>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {(["CASH", "CARD", "BANK"] as const).map((m) => (

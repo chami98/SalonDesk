@@ -50,7 +50,7 @@ export function Campaign() {
         {t("marketing.preview")}
       </Button>
       {preview && (
-        <section className="flex flex-col gap-2 rounded-xl border bg-card p-3" aria-label={t("marketing.preview")}>
+        <section className="flex flex-col gap-2 rounded-xl border bg-card shadow-card p-3" aria-label={t("marketing.preview")}>
           <p className="whitespace-pre-wrap break-words" data-testid="sample">{preview.sample}</p>
           <p>{t("marketing.size", { length: preview.length, parts: preview.segments })}{preview.unicode && ` · ${t("marketing.unicode")}`}</p>
           <p className="font-semibold">{t("marketing.cost", { people: preview.recipients, parts: preview.totalSegments, cost: formatLkr(BigInt(preview.costCents)) })}</p>

@@ -14,7 +14,7 @@ export default async function SecurityPage() {
   const email = user.email.endsWith("@phone.invalid") ? null : user.email;
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{t("security")}</h1>
+      <h1 className="text-3xl font-semibold">{t("security")}</h1>
       <Section title={t2("security.methods")}>
         {phone ? <p>{phone}</p> : <AddMethod kind="phone" />}
         {email ? <p className="break-all">{email}</p> : <AddMethod kind="email" />}

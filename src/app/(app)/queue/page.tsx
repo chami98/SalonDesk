@@ -1,6 +1,6 @@
 import { Phone, Users } from "lucide-react";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { joinAction, moveAction } from "@/app/_actions/queue";
 import { queuePage } from "@/domain/queue";
 import { requireWorkspace } from "@/domain/session";
@@ -10,10 +10,12 @@ import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { Badge, Disclosure, Field, PageTitle, Section, SelectField } from "@/ui/fields";
 import { ActionButton, ActionForm } from "@/ui/form";
+import { formatDate } from "@/lib/format";
 
 export default async function QueuePage({ searchParams }: { searchParams: Promise<{ branch?: string }> }) {
   const workspace = await requireWorkspace("queue.manage");
   const t = await getTranslations();
+  const locale = await getLocale();
   const d = await queuePage(workspace, (await searchParams).branch);
   const active = d.queue.filter((e) => e.status === "serving" || e.status === "waiting");
   const gone = d.queue.filter((e) => e.status === "done" || e.status === "left");
@@ -89,7 +91,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
           {d.waiting.map((e) => (
             <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span>
-                {e.name} · {e.date.toISOString().slice(0, 10)}
+                {e.name} · {formatDate(e.date, locale)}
                 <span className="block text-sm text-muted-foreground">{about(e)}</span>
               </span>
               <span className="flex flex-wrap gap-2">

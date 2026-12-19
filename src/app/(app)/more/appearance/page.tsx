@@ -7,7 +7,7 @@ export default async function AppearancePage() {
   const t = await getTranslations("more");
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{t("appearance")}</h1>
+      <h1 className="text-3xl font-semibold">{t("appearance")}</h1>
       <ThemePicker />
     </div>
   );

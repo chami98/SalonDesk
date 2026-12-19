@@ -15,7 +15,7 @@ export default async function Page() {
   return (
     <div className="flex flex-col gap-4">
       <PageTitle>{t("more.branches")}</PageTitle>
-      <ul className="divide-y rounded-xl border bg-card">
+      <ul className="divide-y rounded-xl border bg-card shadow-card">
         {branches.map((b) => (
           <li key={b.id}>
             <Link href={`/more/branches/${b.id}`} className="flex min-h-16 items-center gap-3 px-4">

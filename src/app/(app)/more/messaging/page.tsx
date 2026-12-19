@@ -4,9 +4,10 @@ import { DEFAULT_TEMPLATES, LANGUAGES, PLACEHOLDERS, TEMPLATE_KINDS, type Langua
 import { db } from "@/db";
 import { platformUsage, smsBalance } from "@/domain/messaging";
 import { requireWorkspace } from "@/domain/session";
-import { colomboDate, timeLabel } from "@/lib/time";
+import { timeLabel } from "@/lib/time";
 import { Badge, Disclosure, Field, PageTitle, Section, SelectField, TextArea } from "@/ui/fields";
 import { ActionButton, ActionForm } from "@/ui/form";
+import { formatDate } from "@/lib/format";
 
 const NAMES: Record<Language, string> = { en: "English", si: "සිංහල", ta: "தமிழ்" };
 
@@ -102,7 +103,7 @@ export default async function MessagingPage() {
               </span>
               <span className="text-sm break-words">{m.body}</span>
               <span className="text-sm text-muted-foreground">
-                {colomboDate(m.createdAt)} {timeLabel(m.createdAt)} · {t("sms.parts", { n: m.segments })}
+                {formatDate(m.createdAt, locale)} {timeLabel(m.createdAt)} · {t("sms.parts", { n: m.segments })}
                 {m.error && ` · ${m.error === "cap" ? t("sms.capReached") : m.error}`}
               </span>
             </li>

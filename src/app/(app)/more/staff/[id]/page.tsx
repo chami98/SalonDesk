@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { addLeaveAction, invite, removeLeaveAction, saveStaffAction, saveWorkingDays, toggleStaff } from "@/app/_actions/setup";
 import { db } from "@/db";
 import { requireWorkspace } from "@/domain/session";
@@ -9,11 +9,13 @@ import { Field, PageTitle, Section } from "@/ui/fields";
 import { ActionButton, ActionForm } from "@/ui/form";
 import { StaffFields } from "@/ui/panels/staff-fields";
 import { WeekFields } from "@/ui/panels/week";
+import { formatDate } from "@/lib/format";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const actor = await requireWorkspace("staff.manage");
   const { id } = await params;
   const t = await getTranslations();
+  const locale = await getLocale();
   const staff = (await listStaff(actor)).find((s) => s.id === id);
   if (!staff) notFound();
   const { branches, titles, leaves } = await db.forContext(actor.ctx, async (tx) => ({
@@ -58,7 +60,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         <ul>
           {leaves.map((l) => (
             <li key={l.id} className="flex items-center justify-between gap-2">
-              <span>{l.fromDate.toISOString().slice(0, 10)} → {l.toDate.toISOString().slice(0, 10)} {l.note}</span>
+              <span>{formatDate(l.fromDate, locale)} → {formatDate(l.toDate, locale)} {l.note}</span>
               <ActionButton variant="ghost" confirm={t("common.confirmRemove")} action={removeLeaveAction.bind(null, staff.id, l.id)}>{t("common.remove")}</ActionButton>
             </li>
           ))}

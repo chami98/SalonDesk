@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { deletionAction, testPayAction } from "@/app/_actions/account";
 import { formatLkr } from "@/domain/money";
 import { requireWorkspace } from "@/domain/session";
@@ -10,10 +10,12 @@ import { Badge, Field, PageTitle, Section } from "@/ui/fields";
 import { ActionButton, ActionForm } from "@/ui/form";
 import { PayHereForm } from "@/ui/payhere-form";
 import { PayForm } from "./slip-form";
+import { formatDate } from "@/lib/format";
 
 export default async function SubscriptionPage({ searchParams }: { searchParams: Promise<{ pay?: string }> }) {
   const workspace = await requireWorkspace("salon.manage");
   const t = await getTranslations();
+  const locale = await getLocale();
   const data = await overview(workspace);
   const { pay } = await searchParams;
   const paying = data.payments.find((p) => p.id === pay && p.status === "PENDING" && p.method === "online");
@@ -29,7 +31,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
           {form ? <PayHereForm form={form} label={t("plan.payNow")} /> : <ActionButton variant="default" action={testPayAction.bind(null, paying.id)}>{t("plan.payNow")}</ActionButton>}
         </Section>
       )}
-      <p role="status" className="rounded-xl border bg-card p-4">
+      <p role="status" className="rounded-xl border bg-card shadow-card p-4">
         {t(`plan.state.${current.state}`, { date: current.until, plan: data.plans.find((p) => p.id === current.planId)?.name ?? current.planId })}
       </p>
       <Section title={t("plan.plans")}>
@@ -57,7 +59,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
           <ul className="divide-y">
             {data.payments.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-2 py-2">
-                <span>{colomboDate(p.createdAt)} · {p.planId} × {p.months} · {formatLkr(p.amountCents)}</span>
+                <span>{formatDate(p.createdAt, locale)} · {p.planId} × {p.months} · {formatLkr(p.amountCents)}</span>
                 <Badge>{t(`plan.status.${p.status}`)}</Badge>
               </li>
             ))}

@@ -14,7 +14,7 @@ export default async function PackagesPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageTitle>{t("more.packages")}</PageTitle>
-      <ul className="divide-y rounded-xl border bg-card empty:hidden">
+      <ul className="divide-y rounded-xl border bg-card shadow-card empty:hidden">
         {packages.map((p) => (
           <li key={p.id} className="flex items-center justify-between gap-2 p-3">
             <span className={p.hidden ? "text-muted-foreground line-through" : ""}>

@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { hidePlanAction, loyaltySettingsAction, planAction, voidSaleAction, voucherAction } from "@/app/_actions/loyalty";
 import { loyaltyPage } from "@/domain/loyalty";
 import { formatLkr, toRupeeInput } from "@/domain/money";
@@ -6,10 +6,12 @@ import { can } from "@/domain/permissions";
 import { requireWorkspace } from "@/domain/session";
 import { Disclosure, Field, PageTitle, Section, SelectField } from "@/ui/fields";
 import { ActionButton, ActionForm } from "@/ui/form";
+import { formatDate } from "@/lib/format";
 
 export default async function LoyaltyPage() {
   const workspace = await requireWorkspace("bill.create");
   const t = await getTranslations();
+  const locale = await getLocale();
   const d = await loyaltyPage(workspace);
   const branches = d.branches.map((b) => ({ value: b.id, label: b.name }));
   const methods = (["CASH", "CARD", "BANK", "QR"] as const).map((m) => ({ value: m, label: m === "QR" ? "LankaQR" : t(`receipt.${m.toLowerCase()}`) }));
@@ -30,7 +32,7 @@ export default async function LoyaltyPage() {
           {d.vouchers.map((v) => (
             <li key={v.id} className="flex flex-wrap justify-between gap-2 py-2">
               <span><strong className="font-mono">{v.code}</strong>{v.forName && ` · ${v.forName}`}</span>
-              <span>{t("loyalty.remaining", { amount: formatLkr(v.balanceCents), date: v.expiresOn.toISOString().slice(0, 10) })}</span>
+              <span>{t("loyalty.remaining", { amount: formatLkr(v.balanceCents), date: formatDate(v.expiresOn, locale) })}</span>
             </li>
           ))}
         </ul>

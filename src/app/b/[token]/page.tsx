@@ -29,7 +29,7 @@ export default async function ManagePage({ params, searchParams }: { params: Pro
         <h1 className="text-center text-2xl font-semibold">
           {b.status === "CANCELLED" ? t("public.cancelled") : isNew ? t("public.booked") : t("public.yourBooking")}
         </h1>
-        <section className="flex flex-col gap-1 rounded-xl border bg-card p-4">
+        <section className="flex flex-col gap-1 rounded-xl border bg-card shadow-card p-4">
           <p className="text-lg font-semibold">{colomboDate(new Date(b.startsAt))} · {timeLabel(b.startsAt)}</p>
           <p>{b.branch.name} · {b.staffName}</p>
           <p className="text-muted-foreground">{b.branch.address}</p>

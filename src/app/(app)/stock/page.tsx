@@ -1,14 +1,14 @@
 import { Package } from "lucide-react";
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { productAction, receiveAction, supplierAction, usageAction } from "@/app/_actions/stock";
 import { formatLkr, toRupeeInput } from "@/domain/money";
 import { requireWorkspace } from "@/domain/session";
 import { stockPage } from "@/domain/stock";
-import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
+import { Segmented } from "@/ui/segmented";
 import { Badge, Disclosure, Field, PageTitle, Section, SelectField } from "@/ui/fields";
 import { ActionForm } from "@/ui/form";
+import { formatPhone } from "@/lib/format";
 
 export default async function StockPage({ searchParams }: { searchParams: Promise<{ branch?: string }> }) {
   const workspace = await requireWorkspace("catalog.manage");
@@ -31,13 +31,8 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
     <div className="flex flex-col gap-4">
       <PageTitle>{t("more.stock")}</PageTitle>
       {d.branches.length > 1 && (
-        <nav className="flex flex-wrap gap-2" aria-label={t("week.branch")}>
-          {d.branches.map((b) => (
-            <Button key={b.id} asChild variant={b.id === d.branch.id ? "default" : "outline"}>
-              <Link href={`/stock?branch=${b.id}`}>{b.name}</Link>
-            </Button>
-          ))}
-        </nav>
+        <Segmented label={t("week.branch")} value={d.branch.id}
+          options={d.branches.map((b) => ({ value: b.id, label: b.name, href: `/stock?branch=${b.id}` }))} />
       )}
       {d.products.length === 0 && <EmptyState icon={Package} title={t("stock.none")} body={t("stock.noneBody")} />}
       {d.products.map((p) => (
@@ -101,7 +96,7 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
           {d.suppliers.map((s) => (
             <li key={s.id} className="flex min-h-12 items-center justify-between gap-2">
               <span>{s.name}</span>
-              {s.phone && <a className="underline" href={`tel:${s.phone}`}>{s.phone}</a>}
+              {s.phone && <a className="underline" href={`tel:${s.phone}`}>{formatPhone(s.phone)}</a>}
             </li>
           ))}
         </ul>

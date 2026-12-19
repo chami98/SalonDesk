@@ -214,7 +214,7 @@ function DayGrid({ data, date, bookings, branchId, draggable, onOpen, onMove, on
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card">
+    <div className="overflow-x-auto rounded-xl border bg-card shadow-card">
       {!hours && <p className="p-2 text-center text-sm text-muted-foreground">{t("booking.closed")}</p>}
       <div className="flex min-w-fit">
         <div className="sticky left-0 z-10 w-12 shrink-0 bg-card">

@@ -22,7 +22,7 @@ export function SalonView({ salon, preview = false, branchId }: { salon: PublicS
   const { page } = salon;
   const show = (s: string) => !page.hidden.includes(s);
   const img = (id: string) => `/media/${id}`;
-  const card = "rounded-xl border bg-card p-4 flex flex-col gap-2";
+  const card = "rounded-xl border bg-card shadow-card p-4 flex flex-col gap-2";
   const branches = branchId && salon.branches.some((b) => b.id === branchId) ? salon.branches.filter((b) => b.id === branchId) : salon.branches;
   const socials = [
     page.instagram && { label: "Instagram", href: socialUrl("https://instagram.com/", page.instagram) },

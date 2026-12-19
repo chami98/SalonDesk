@@ -17,7 +17,7 @@ export default async function WelcomePage() {
   return (
     <AuthFrame title={t("title")}>
       {invites.map((i) => (
-        <form key={i.staffId} action={acceptInviteAction.bind(null, i.staffId)} className="flex flex-col gap-2 rounded-xl border bg-card p-4">
+        <form key={i.staffId} action={acceptInviteAction.bind(null, i.staffId)} className="flex flex-col gap-2 rounded-xl border bg-card shadow-card p-4">
           <p>{tr("welcome.invitedTo", { salon: i.salonName, role: tr(`roles.${i.role}`) })}</p>
           <Button type="submit">{tr("welcome.join")}</Button>
         </form>

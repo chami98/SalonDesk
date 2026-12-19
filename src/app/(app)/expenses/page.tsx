@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { expenseAction, removeExpenseAction, topUpAction } from "@/app/_actions/money";
 import { formatLkr } from "@/domain/money";
 import { expenseBook } from "@/domain/money-book";
@@ -7,10 +7,12 @@ import { requireWorkspace } from "@/domain/session";
 import { colomboDate } from "@/lib/time";
 import { CheckField, Field, PageTitle, Section, SelectField } from "@/ui/fields";
 import { ActionButton, ActionForm } from "@/ui/form";
+import { formatDate } from "@/lib/format";
 
 export default async function ExpensesPage() {
   const workspace = await requireWorkspace("expenses.add");
   const t = await getTranslations();
+  const locale = await getLocale();
   const month = colomboDate().slice(0, 7);
   const data = await expenseBook(workspace, month);
   const branches = data.branches.map((b) => ({ value: b.id, label: b.name }));
@@ -45,7 +47,7 @@ export default async function ExpensesPage() {
         <ul className="divide-y">
           {data.expenses.map((e) => (
             <li key={e.id} className="flex items-center justify-between gap-2 py-1">
-              <span>{e.date.toISOString().slice(0, 10)} · {e.category} · {formatLkr(e.amountCents)}{e.note && ` · ${e.note}`}</span>
+              <span>{formatDate(e.date, locale)} · {e.category} · {formatLkr(e.amountCents)}{e.note && ` · ${e.note}`}</span>
               {can(workspace.role, "money.manage") && (
                 <ActionButton variant="ghost" confirm={t("common.confirmRemove")} action={removeExpenseAction.bind(null, e.id)}>{t("common.remove")}</ActionButton>
               )}

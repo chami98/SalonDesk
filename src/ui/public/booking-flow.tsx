@@ -134,7 +134,7 @@ export function BookingFlow({ salon, initialBranch }: { salon: PublicSalon; init
         )}
         {step === 4 && (
           <form method="post" className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-            <p className="rounded-xl border bg-card p-3">
+            <p className="rounded-xl border bg-card shadow-card p-3">
               {chosen.map(name).join(", ")}
               <span className="block font-semibold">{date} · {start !== null && fromMinutes(start)} · {formatLkr(BigInt(total))}</span>
             </p>

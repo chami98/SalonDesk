@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { closedAction, closureAction, holidayAction, importAction, nekathAction, removeDayAction } from "@/app/_actions/special-days";
 import { can } from "@/domain/permissions";
 import { requireWorkspace } from "@/domain/session";
@@ -6,12 +6,13 @@ import { specialDays } from "@/domain/special-days";
 import { fromMinutes } from "@/lib/time";
 import { CheckField, Field, PageTitle, Section, SelectField } from "@/ui/fields";
 import { ActionButton, ActionForm } from "@/ui/form";
+import { formatDate } from "@/lib/format";
 
-const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 export default async function HolidaysPage() {
   const workspace = await requireWorkspace("branch.manage");
   const t = await getTranslations();
+  const locale = await getLocale();
   const data = await specialDays(workspace);
   const owner = can(workspace.role, "salon.manage");
   const everyBranch = workspace.ctx.branchIds === "*";
@@ -26,7 +27,7 @@ export default async function HolidaysPage() {
         <ul className="divide-y">
           {data.closures.map((c) => (
             <li key={c.id} className="flex items-center justify-between gap-2 py-1">
-              <span>{iso(c.fromDate)} – {iso(c.toDate)} · {c.reason} · {data.branches.find((b) => b.id === c.branchId)?.name ?? t("special.allBranches")}</span>
+              <span>{formatDate(c.fromDate, locale)} – {formatDate(c.toDate, locale)} · {c.reason} · {data.branches.find((b) => b.id === c.branchId)?.name ?? t("special.allBranches")}</span>
               {remove("closure", c.id)}
             </li>
           ))}
@@ -48,7 +49,7 @@ export default async function HolidaysPage() {
         <ul className="divide-y">
           {data.holidays.map((h) => (
             <li key={h.id} className="flex flex-wrap items-center justify-between gap-2 py-1">
-              <span>{iso(h.date)} · {h.name}{h.closed && <strong> · {t("special.closed")}</strong>}</span>
+              <span>{formatDate(h.date, locale)} · {h.name}{h.closed && <strong> · {t("special.closed")}</strong>}</span>
               {owner && (
                 <span className="flex gap-1">
                   <ActionButton variant="ghost" action={closedAction.bind(null, h.id, !h.closed)}>{h.closed ? t("special.open") : t("special.close")}</ActionButton>
@@ -73,7 +74,7 @@ export default async function HolidaysPage() {
           <ul className="divide-y">
             {data.times.map((n) => (
               <li key={n.id} className="flex items-center justify-between gap-2 py-1">
-                <span>{iso(n.date)} {fromMinutes(n.minutes)} · {n.label}</span>
+                <span>{formatDate(n.date, locale)} {fromMinutes(n.minutes)} · {n.label}</span>
                 {remove("nekath", n.id)}
               </li>
             ))}
