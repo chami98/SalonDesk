@@ -52,8 +52,8 @@ export async function salonLogo(ctx: TenantContext): Promise<string | null> {
 export async function setPageTheme(actor: Actor, input: string) {
   authorize(actor, "salon.manage");
   const choice = z.enum([...themeNames, "system"]).parse(input);
-  // "Same as phone" cannot be followed for customers: back to the page's standard look.
-  const theme = choice === "system" ? "classic" : choice;
+  // "Same as phone" cannot be followed for customers: back to the standard look, black and red.
+  const theme = choice === "system" ? "bold" : choice;
   const tenantId = actor.ctx.tenantId;
   await db.forContext(actor.ctx, (tx) => tx.salonPage.upsert({ where: { tenantId }, create: { tenantId, theme }, update: { theme } }));
 }

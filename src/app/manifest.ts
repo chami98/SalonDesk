@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: brand.name,
     start_url: "/today",
     display: "standalone",
-    background_color: "#fafaf9",
-    theme_color: "#6b2457",
+    background_color: "#050505",
+    theme_color: "#050505",
     icons: [192, 512].map((s) => ({ src: `/icons/${s}`, sizes: `${s}x${s}`, type: "image/png", purpose: "any" })),
   };
 }

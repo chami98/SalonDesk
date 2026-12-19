@@ -15,7 +15,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={await getLocale()} suppressHydrationWarning>
       <body className="min-h-dvh">
         <NextIntlClientProvider>
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange themes={[...themeNames]}>
+          <ThemeProvider attribute="class" defaultTheme="bold" enableSystem disableTransitionOnChange themes={[...themeNames]}>
             <OfflineBanner />
             {children}
           </ThemeProvider>

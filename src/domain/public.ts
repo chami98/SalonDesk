@@ -48,7 +48,7 @@ export type PublicSalon = {
 };
 
 export const DEFAULT_PAGE: PublicSalon["page"] = {
-  theme: "classic", accent: "#0f766e", tagline: null, about: null, logoId: null, coverId: null,
+  theme: "bold", accent: "#0f766e", tagline: null, about: null, logoId: null, coverId: null,
   galleryIds: [], hidden: [], instagram: null, facebook: null, tiktok: null, whatsapp: null,
 };
 
