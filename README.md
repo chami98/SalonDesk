@@ -68,6 +68,10 @@ Settings are in [.env.example](.env.example).
    - never `ALLOW_FAKE_PROVIDERS`: it would publish sign-in codes at `/dev/inbox`
 6. After the first deploy, run `scripts/supabase/3-schedule.sql`.
 
+For "Continue with Google", create an OAuth web client in Google Cloud with the
+redirect URI `<site address>/api/auth/callback/google`, then set
+`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` and redeploy.
+
 On Vercel there is no email sign-in yet (phone only) and no PDF export (CSV
 works). Uploads are limited to about 1 MB by the form handler.
 

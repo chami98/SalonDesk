@@ -37,7 +37,10 @@
     "badCode": "That code is wrong or has expired",
     "tooMany": "Too many tries. Wait a few minutes.",
     "failed": "Could not connect. Check your internet and try again.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "or": "or",
+    "google": "Continue with Google",
+    "googleFailed": "Google sign-in did not work. Try again, or use a code."
   },
   "mfa": {
     "title": "Two-step verification",

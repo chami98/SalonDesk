@@ -12,6 +12,7 @@ export function pointAtTestDatabase() {
   process.env.SALON_SMS_LIVE = "false";
   // Nor touch a hosted bucket.
   process.env.SUPABASE_URL = "";
+  process.env.GOOGLE_CLIENT_ID = "";
 }
 
 pointAtTestDatabase();

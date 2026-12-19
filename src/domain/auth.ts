@@ -11,6 +11,10 @@ import { OTP_ATTEMPTS, OTP_TTL_SECONDS, sendCode, verifyCode } from "./otp";
 
 const FRESH_MS = 24 * 60 * 60 * 1000;
 
+const { GOOGLE_CLIENT_ID: googleId, GOOGLE_CLIENT_SECRET: googleSecret } = process.env;
+/** The button is offered only when the keys are set. */
+export const googleEnabled = Boolean(googleId && googleSecret);
+
 /** What a session may call before it has passed the second (TOTP) step. */
 const ALLOWED_BEFORE_MFA = new Set([
   "/get-session",
@@ -19,6 +23,8 @@ const ALLOWED_BEFORE_MFA = new Set([
   "/sign-in/email-otp",
   "/phone-number/send-otp",
   "/phone-number/verify",
+  "/sign-in/social",
+  "/callback/:id",
 ]);
 
 export const auth = betterAuth({
@@ -30,6 +36,12 @@ export const auth = betterAuth({
       totpEnabled: { type: "boolean", defaultValue: false, input: false },
     },
   },
+  // A Google account joins an existing user only when both emails are verified
+  // (the library's default). Two-step verification still applies to the session.
+  socialProviders: googleEnabled
+    ? { google: { clientId: googleId!, clientSecret: googleSecret!, prompt: "select_account" } }
+    : {},
+  account: { encryptOAuthTokens: true },
   session: {
     expiresIn: 60 * 60 * 24 * 30,
     additionalFields: { mfaVerifiedAt: { type: "date", required: false, input: false } },
