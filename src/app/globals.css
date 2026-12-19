@@ -169,8 +169,26 @@
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 }
 
+/* The waiting-room TV. A card animates when it first appears, so a refresh only
+   moves what is new. */
+@keyframes tv-enter { from { opacity: 0; transform: translateX(2rem); } }
+@keyframes tv-call { 0% { opacity: 0; transform: scale(0.85); } 60% { opacity: 1; transform: scale(1.03); } }
+@keyframes tv-glow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 0%, transparent); }
+  50% { box-shadow: 0 0 2.5rem 0.35rem color-mix(in oklab, var(--primary) 55%, transparent); }
+}
+@keyframes tv-shine { from { background-position: 200% 0; } to { background-position: -100% 0; } }
+@keyframes tv-blink { 50% { opacity: 0.25; transform: scale(0.75); } }
+.tv-next { animation: tv-enter 0.6s ease-out backwards; }
+.tv-serving {
+  background-image: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.22) 50%, transparent 65%);
+  background-size: 250% 100%;
+  animation: tv-call 0.8s ease-out backwards, tv-glow 2.4s ease-in-out 0.8s infinite, tv-shine 4s linear 1s infinite;
+}
+.tv-live { animation: tv-blink 1.6s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
 /* Printing a receipt prints only the receipt. */
