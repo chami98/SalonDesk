@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { DomainError } from "@/domain/errors";
-import { addPlan, hidePlan, redeem, saveLoyalty, sellPackage, sellVoucher, setReferrer, voidSale } from "@/domain/loyalty";
+import { addPlan, hidePlan, redeem, saveLoyalty, sellPackage, sellVoucher, setReferrer, voidSale, voucherBalance } from "@/domain/loyalty";
 import { parseRupees } from "@/domain/money";
 import { run, text, type State } from "./run";
 
@@ -62,4 +62,17 @@ export async function redeemAction(billId: string, _: State, f: FormData) {
   });
   if (result.ok) redirect("/bills");
   return result;
+}
+
+export async function checkVoucherAction(code: string): Promise<State & { balanceCents?: number }> {
+  let balanceCents: number | undefined;
+  const state = await run("bill.create", async (w) => {
+    balanceCents = await voucherBalance(w, String(code));
+  });
+  return { ...state, balanceCents };
+}
+
+/** Like redeemAction, but stays on the billing screen. */
+export async function payVoucherAction(billId: string, code: string): Promise<State> {
+  return run("bill.create", (w) => redeem(w, String(billId), { type: "voucher", code: String(code) }));
 }

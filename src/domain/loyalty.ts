@@ -122,6 +122,17 @@ export async function redeem(actor: Actor, billId: string, input: z.input<typeof
   });
 }
 
+/** What is left on a voucher, so the counter can see it before using it. */
+export async function voucherBalance(actor: Actor, code: string): Promise<number> {
+  authorize(actor, "bill.create");
+  const clean = z.string().trim().toUpperCase().min(4).max(20).parse(code);
+  return db.forContext(actor.ctx, async (tx) => {
+    const v = await tx.voucher.findUnique({ where: { tenantId_code: { tenantId: actor.ctx.tenantId, code: clean } } });
+    if (!v || v.voidedAt || v.expiresOn < today() || v.balanceCents <= 0n) throw new DomainError("notFound");
+    return Number(v.balanceCents);
+  });
+}
+
 export async function redeemOptions(actor: Actor, billId: string) {
   authorize(actor, "bill.create");
   if (!uuid.safeParse(billId).success) return null;

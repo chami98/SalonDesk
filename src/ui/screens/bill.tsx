@@ -1,9 +1,10 @@
 "use client";
 
-import { Banknote, ChevronDown, ChevronUp, Minus, Plus, ReceiptText } from "lucide-react";
+import { Banknote, ChevronDown, ChevronUp, Minus, Plus, ReceiptText, Ticket } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { payVoucherAction } from "@/app/_actions/loyalty";
 import { parseRupees, toRupeeInput } from "@/domain/money";
 import { billTotals, type Discount } from "@/lib/bill-math";
 import { forStaff } from "@/lib/booking-time";
@@ -20,6 +21,7 @@ import { Select } from "@/ui/input";
 import { Sheet, SheetFooter } from "@/ui/sheet";
 import { money, useName, WithData } from "./common";
 import { Receipt } from "./receipt";
+import { VoucherSheet } from "./voucher-sheet";
 
 const PAY_METHODS: PayMethod[] = ["CASH", "CARD", "BANK", "QR"];
 export const toCents = (v: string) => (v.trim() ? Number(parseRupees(v) ?? NaN) : 0);
@@ -48,7 +50,8 @@ function fromBooking(booking?: SnapBooking): SnapLine[] {
 function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBooking; onNext: () => void }) {
   const t = useTranslations();
   const name = useName();
-  const { branchId, dispatch, nextBillNumber } = useStore();
+  const { branchId, dispatch, nextBillNumber, online, refresh } = useStore();
+  const [voucher, setVoucher] = useState(false);
   const staff = data.staff.filter((s) => s.branchIds.includes(booking?.branchId ?? branchId));
   const [staffId, setStaffId] = useState(booking?.items[0]?.staffId ?? staff.find((s) => s.id === data.me.staffId)?.id ?? staff[0]?.id ?? "");
   const [lines, setLines] = useState<SnapLine[]>(() => fromBooking(booking));
@@ -86,15 +89,16 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
   const change = (i: number, patch: Partial<SnapLine>) =>
     setLines((list) => list.flatMap((l, n) => (n !== i ? [l] : (patch.qty ?? l.qty) < 1 ? [] : [{ ...l, ...patch }])));
 
-  function save(payments: { method: PayMethod; amountCents: number }[]) {
+  /** `voucherCovers` is paid straight afterwards, so it is not the customer's credit. */
+  function save(payments: { method: PayMethod; amountCents: number }[], voucherCovers = 0) {
     const paid = payments.reduce((n, p) => n + p.amountCents, 0);
-    if (Number.isNaN(paid) || Number.isNaN(tip) || Number.isNaN(discountValue) || paid > toPay) return setError(t("bill.badAmounts"));
-    if (phone && !toLkMobile(phone)) return setError(t("booking.badPhone"));
-    if (paid < toPay && !toLkMobile(phone) && !customerName.trim()) return setError(t("bill.creditNeedsCustomer"));
+    if (Number.isNaN(paid) || Number.isNaN(tip) || Number.isNaN(discountValue) || paid > toPay) return void setError(t("bill.badAmounts"));
+    if (phone && !toLkMobile(phone)) return void setError(t("booking.badPhone"));
+    if (paid + voucherCovers < toPay && !toLkMobile(phone) && !customerName.trim()) return void setError(t("bill.creditNeedsCustomer"));
     const branch = data.branches.find((b) => b.id === (booking?.branchId ?? branchId))!;
     const id = uuidv7();
     // Not awaited: the bill is saved on this device first, so the counter never waits on the network.
-    void dispatch({
+    const sent = dispatch({
       type: "bill.create",
       payload: {
         id, branchId: branch.id, number: nextBillNumber(branch.name), createdAt: new Date().toISOString(), bookingId: booking?.id,
@@ -105,12 +109,25 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
     });
     setDoneId(id);
     setMore(false);
+    return { id, sent };
+  }
+
+  // A voucher's balance lives on the server, so the bill has to arrive there first.
+  async function payWithVoucher({ code, covers }: { code: string; covers: number }, rest: PayMethod) {
+    const saved = save([{ method: rest, amountCents: toPay - covers }], covers);
+    if (!saved) return;
+    setVoucher(false);
+    const result = await saved.sent;
+    const paid = result?.ok ? await payVoucherAction(saved.id, code).catch(() => null) : null;
+    if (!paid?.ok) return setError(t("loyalty.voucherNotUsed"));
+    await refresh();
   }
 
   if (done) {
     return (
       <div className="mx-auto flex w-full max-w-md flex-col gap-3">
         <h1 className="text-3xl font-semibold">{t("bill.saved")}</h1>
+        {error && <p role="alert" className="text-destructive">{error}</p>}
         <Receipt data={data} bill={done} />
         <Button size="lg" variant="outline" onClick={onNext}>{t("today.newBill")}</Button>
       </div>
@@ -221,11 +238,18 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
         <div className="grid grid-cols-2 gap-2">
           <Button size="lg" onClick={() => save([{ method: "CASH", amountCents: toPay }])}><Banknote aria-hidden />{t("receipt.cash")}</Button>
           <Button size="lg" variant="outline" onClick={() => setMore(true)}>{t("bill.options")}</Button>
+          {toPay > 0 && (
+            <Button size="lg" variant="outline" className="col-span-2" disabled={!online} onClick={() => { setError(""); setVoucher(true); }}>
+              <Ticket aria-hidden />{online ? t("loyalty.voucher") : t("loyalty.voucherOnline")}
+            </Button>
+          )}
         </div>
-        {error && !more && <p role="alert" className="text-destructive">{error}</p>}
+        {error && !more && !voucher && <p role="alert" className="text-destructive">{error}</p>}
       </section>
       )}
       </div>
+
+      {voucher && <VoucherSheet toPay={toPay} error={error} onPay={payWithVoucher} onClose={() => setVoucher(false)} />}
 
       {more && (
         <Sheet title={`${t("bill.options")} · ${money(toPay)}`} onClose={() => setMore(false)}>

@@ -1012,7 +1012,15 @@
     "offHint": "0 turns points off",
     "pointValue": "One point is worth (Rs)",
     "referralPoints": "Points for referring a friend",
-    "referredBy": "Referred by"
+    "referredBy": "Referred by",
+    "check": "Check voucher",
+    "onVoucher": "On the voucher",
+    "pays": "Voucher pays",
+    "stillToPay": "Still to pay",
+    "restBy": "Rest paid by",
+    "badVoucher": "No usable voucher has that code. It may be used up or expired.",
+    "voucherOnline": "Gift voucher needs a connection",
+    "voucherNotUsed": "The bill is saved, but the voucher was not used. Open it under Bills and use the voucher there."
   },
   "queue": {
     "now": "Walk-in queue today",
