@@ -1043,7 +1043,7 @@
     "addWaiting": "Add to waiting list",
     "booked": "Booked",
     "waitingCount": "{count} waiting",
-    "moreWaiting": "+{count} more"
+    "showing": "Showing {from}–{to} of {total}"
   },
   "feedback": {
     "question": "How was your visit?",

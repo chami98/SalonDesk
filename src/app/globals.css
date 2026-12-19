@@ -199,6 +199,11 @@
 /* A pair cutting its way along a dashed line. */
 .tv-cut { animation: tv-travel 12s linear infinite; }
 @keyframes tv-travel { from { left: -4rem; } to { left: 100%; } }
+/* Every TV shows the same picture: sizes follow the screen, whatever its pixel count
+   (many TV browsers report only 960 by 540). */
+@media (min-width: 768px) {
+  html:has(.tv-screen) { font-size: clamp(8px, min(1.48vh, 0.83vw), 32px); }
+}
 /* A soft glow of the accent behind the board, and a barber pole along the top. */
 .tv-screen { background-image: radial-gradient(60rem 40rem at 0% 0%, color-mix(in oklab, var(--primary) 14%, transparent), transparent 70%); }
 .tv-pole {
