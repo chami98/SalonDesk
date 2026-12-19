@@ -55,7 +55,8 @@ Settings are in [.env.example](.env.example).
 3. Run `scripts/supabase/2-after-migrations.sql` (again after every later
    migration), and turn the Data API off.
 4. Storage: create a **private** bucket named `uploads`.
-5. Vercel: import the repository and set
+5. Vercel: import the repository and set the values below
+   (`node scripts/vercel-env.mjs` builds them on your clipboard)
    - `DATABASE_URL`: the transaction pooler URL (port 6543), user
      `salondesk_app.<project ref>`, and `DATABASE_CA_CERT`: the project's certificate
    - `DATABASE_POOL_MAX=3`
