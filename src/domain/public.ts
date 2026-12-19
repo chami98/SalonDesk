@@ -15,6 +15,7 @@ import { addDays, atMinutes, colomboDate, minutesInto, timeLabel, weekdayOf } fr
 import { uuidv7 } from "@/lib/uuid";
 import { createBooking, moveBooking, setBookingStatus } from "./bookings";
 import { DomainError } from "./errors";
+import { smsAvailable } from "@/providers/messaging";
 import { sendCode, verifyCode } from "./otp";
 import type { Actor } from "./permissions";
 
@@ -170,7 +171,11 @@ export async function requestBookingCode(slug: string, phone: string, ip: string
   const within =
     (await allow(`book-otp:${to}`, 3, 600)) && (await allow(`book-otp-ip:${ip}`, 15, 3600)) && (await allow(`book-otp-salon:${id}`, 200, 86400));
   if (!within) throw new DomainError("tooMany");
-  await sendCode(`book:${id}:${to}`, to);
+  if (!smsAvailable()) throw new DomainError("smsUnavailable");
+  await sendCode(`book:${id}:${to}`, to).catch((e: unknown) => {
+    console.error("booking code:", e instanceof Error ? e.message : e);
+    throw new DomainError("smsUnavailable");
+  });
 }
 
 export const confirmInput = slotQuery.extend({

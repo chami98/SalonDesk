@@ -13,6 +13,12 @@ export const emailAvailable = () =>
   (process.env.MESSAGING_PROVIDER ?? "fake") === "fake" &&
   (process.env.NODE_ENV !== "production" || process.env.ALLOW_FAKE_PROVIDERS === "true");
 
+/** False when the platform has no account to text from. */
+export const smsAvailable = () =>
+  (process.env.MESSAGING_PROVIDER ?? "fake") === "fake"
+    ? process.env.NODE_ENV !== "production" || process.env.ALLOW_FAKE_PROVIDERS === "true"
+    : Boolean(process.env.PLATFORM_SMS_API_KEY && process.env.PLATFORM_SMS_SENDER_ID);
+
 function assertFakeAllowed(): void {
   if (process.env.MESSAGING_PROVIDER !== "fake") {
     throw new Error("No real email provider is configured yet");

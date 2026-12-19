@@ -37,6 +37,7 @@ export function SignInForm({ google, googleFailed }: { google: boolean; googleFa
       const { error } = await work();
       if (!error) return onOk();
       if (error.code === "EMAIL_UNAVAILABLE") return setError(t("emailUnavailable"));
+      if (error.code === "SMS_UNAVAILABLE") return setError(t("smsUnavailable"));
       setError(t(error.status === 429 ? "tooMany" : error.status >= 500 ? "failed" : "badCode"));
     } catch {
       setError(t("failed"));

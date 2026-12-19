@@ -41,7 +41,8 @@
     "or": "or",
     "google": "Continue with Google",
     "googleFailed": "Google sign-in did not work. Try again, or use a code.",
-    "emailUnavailable": "Email codes are not available yet. Use your phone number or Google."
+    "emailUnavailable": "Email codes are not available yet. Use your phone number or Google.",
+    "smsUnavailable": "Text message codes are not available yet. Use Google to sign in."
   },
   "mfa": {
     "title": "Two-step verification",
@@ -207,7 +208,8 @@
     "duplicate": "That is already in use",
     "tooMany": "Too many tries. Please wait.",
     "clash": "That stylist is already busy then. Choose another time.",
-    "plan": "Your plan does not include this. See Plan and data."
+    "plan": "Your plan does not include this. See Plan and data.",
+    "smsUnavailable": "We cannot send text messages right now. Please call the salon to book."
   },
   "roles": {
     "OWNER": "Owner",

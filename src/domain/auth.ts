@@ -6,7 +6,7 @@ import { emailOTP, phoneNumber } from "better-auth/plugins";
 import { authAdapterClient, identityDb } from "@/db";
 import { allow } from "@/db/throttle";
 import { toLkMobile } from "@/lib/phone";
-import { email, emailAvailable } from "@/providers/messaging";
+import { email, emailAvailable, smsAvailable } from "@/providers/messaging";
 import { OTP_ATTEMPTS, OTP_TTL_SECONDS, sendCode, verifyCode } from "./otp";
 
 const FRESH_MS = 24 * 60 * 60 * 1000;
@@ -99,6 +99,10 @@ export const auth = betterAuth({
       // The library reports success even when sending fails, so say so up front.
       if ((ctx.path === "/email-otp/send-verification-otp" || ctx.path === "/email-otp/request-email-change") && !emailAvailable()) {
         throw new APIError("BAD_REQUEST", { message: "Email codes are not available", code: "EMAIL_UNAVAILABLE" });
+      }
+
+      if (ctx.path === "/phone-number/send-otp" && !smsAvailable()) {
+        throw new APIError("BAD_REQUEST", { message: "SMS codes are not available", code: "SMS_UNAVAILABLE" });
       }
 
       // Per-recipient limit, checked before anything is sent.
