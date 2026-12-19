@@ -12,7 +12,7 @@ test("saves allergy notes, a formula and a consented photo", async ({ page }) =>
   await page.getByRole("main").getByLabel("Customer agrees to photos being kept").check();
   await page.getByRole("button", { name: "Save" }).first().click();
   await expect(page.getByRole("note")).toContainText("PPD dye");
-  await page.locator("textarea[name=formula]").fill("6N + 20 vol");
+  await page.locator("main textarea[name=formula]").fill("6N + 20 vol");
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "6N + 20 vol" })).toBeVisible();
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");

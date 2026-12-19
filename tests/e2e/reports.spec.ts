@@ -11,7 +11,7 @@ test("shows takings and exports reports", async ({ page }) => {
   await page.goto("/today");
   await expect(page.getByTestId("takings")).toHaveText("Rs 800");
   await page.goto("/reports");
-  await expect(page.getByTestId("report-sales")).toContainText("Rs 800");
+  await expect(page.getByRole("main").getByTestId("report-sales")).toContainText("Rs 800");
   await expectUsableLayout(page);
 
   const csv = await page.request.get("/api/reports/csv?range=today");
