@@ -45,7 +45,6 @@ const password = await ask("Password of the salondesk_app role", { secret: true 
 const serviceKey = await ask("Supabase secret (service role) key", { secret: true });
 const smsKey = await ask("Text.lk API key (empty to add later)", { secret: true });
 const sender = await ask("Text.lk approved sender ID (empty to add later)");
-const site = await ask("Site address", { fallback: "https://salon-desk.vercel.app" });
 if (!password || !serviceKey) stop("The role password and the Supabase key are both needed.");
 
 address.username = `salondesk_app.${ref}`;
@@ -57,7 +56,6 @@ copy(
     `DATABASE_URL=${address}`,
     `DATABASE_CA_CERT="${readFileSync(certificate, "utf8").trim()}"`,
     "DATABASE_POOL_MAX=3",
-    `BETTER_AUTH_URL=${site}`,
     `BETTER_AUTH_SECRET=${randomBytes(32).toString("hex")}`,
     `ENCRYPTION_KEY=${randomBytes(32).toString("base64")}`,
     `CRON_SECRET=${cronSecret}`,
@@ -73,8 +71,11 @@ copy(
 console.log("\nCopied. In Vercel, open Environment Variables, click the first Key box and paste.");
 console.log("Keep ENCRYPTION_KEY in your password manager: saved SMS keys cannot be read without it.");
 
-await ask("\nAfter the first deploy, press Enter to copy the schedule script");
+// Never guess the address: the schedule sends the secret to it.
+const given = await ask("\nAfter the first deploy, paste the site address Vercel shows");
+const site = URL.canParse(given) ? new URL(given) : stop("That is not an address. Run the script again.");
+if (site.protocol !== "https:") stop("The address must start with https://");
 const schedule = readFileSync(new URL("./supabase/3-schedule.sql", import.meta.url), "utf8");
-copy(schedule.replace("https://YOUR-APP.vercel.app", site.replace(/\/$/, "")).replace("YOUR_CRON_SECRET", cronSecret));
+copy(schedule.replace("https://YOUR-APP.vercel.app", site.origin).replace("YOUR_CRON_SECRET", cronSecret));
 console.log("Copied. Paste it into the Supabase SQL editor and click Run.");
 rl.close();

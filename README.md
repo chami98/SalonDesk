@@ -60,8 +60,9 @@ Settings are in [.env.example](.env.example).
    - `DATABASE_URL`: the transaction pooler URL (port 6543), user
      `salondesk_app.<project ref>`, and `DATABASE_CA_CERT`: the project's certificate
    - `DATABASE_POOL_MAX=3`
-   - `BETTER_AUTH_URL` (the site's address), `BETTER_AUTH_SECRET`, `ENCRYPTION_KEY`, `CRON_SECRET`
+   - `BETTER_AUTH_SECRET`, `ENCRYPTION_KEY`, `CRON_SECRET`
    - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
+   - `BETTER_AUTH_URL` only for your own domain; otherwise Vercel's address is used
    - `MESSAGING_PROVIDER=textlk` and `PLATFORM_SMS_API_KEY`, `PLATFORM_SMS_SENDER_ID`
      (an approved sender ID; needed for sign-in codes)
    - never `ALLOW_FAKE_PROVIDERS`: it would publish sign-in codes at `/dev/inbox`
