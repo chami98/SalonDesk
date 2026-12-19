@@ -2,7 +2,7 @@ import { CalendarPlus, MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { themeVars } from "@/config/themes";
+import { publicTheme } from "@/config/themes";
 import { formatLkr } from "@/domain/money";
 import { managedBooking } from "@/domain/public";
 import { formatDate } from "@/lib/format";
@@ -24,8 +24,9 @@ export default async function ManagePage({ params, searchParams }: { params: Pro
   const locale = await getLocale();
   const phone = b.branch.phone ?? b.salon.phone;
   const isNew = Boolean((await searchParams).new);
+  const look = publicTheme(b.salon.page.theme, b.salon.page.accent);
   return (
-    <div style={themeVars(b.salon.page.theme, b.salon.page.accent) as React.CSSProperties} className="min-h-dvh bg-background text-foreground">
+    <div style={look.style as React.CSSProperties} className={`${look.className} min-h-dvh bg-background text-foreground`}>
       <main className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-6">
         <p className="text-center text-xl font-bold" style={{ color: "var(--accent-text)" }}>{b.salon.name}</p>
         <h1 className="text-center text-2xl font-semibold">

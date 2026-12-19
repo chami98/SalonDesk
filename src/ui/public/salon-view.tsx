@@ -2,7 +2,7 @@
 
 import { MapPin, MessageCircle, Phone } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { themeVars } from "@/config/themes";
+import { publicTheme } from "@/config/themes";
 import { formatLkr } from "@/domain/money";
 import type { PublicSalon } from "@/domain/public";
 import { fromMinutes } from "@/lib/time";
@@ -31,8 +31,9 @@ export function SalonView({ salon, preview = false, branchId }: { salon: PublicS
   ].filter((x): x is { label: string; href: string } => Boolean(x));
   const book = `/${salon.slug}/book${branchId ? `?b=${branchId}` : ""}`;
 
+  const look = publicTheme(page.theme, page.accent);
   return (
-    <div style={themeVars(page.theme, page.accent) as React.CSSProperties} className={cn("bg-background text-foreground", !preview && "min-h-dvh")}>
+    <div style={look.style as React.CSSProperties} className={cn(look.className, "bg-background text-foreground", !preview && "min-h-dvh")}>
       {page.coverId && (
         // eslint-disable-next-line @next/next/no-img-element -- already resized before upload
         <img src={img(page.coverId)} alt="" className="h-48 w-full object-cover" />

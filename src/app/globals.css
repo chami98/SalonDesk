@@ -10,7 +10,7 @@
  * Design tokens. One accent colour (--primary, deep plum) on warm neutrals.
  * Status colours carry meaning only. Contrast is checked for WCAG AA in both themes.
  */
-:root, .light {
+:root, .light, .forest, .rose, .sunset {
   --radius: 0.75rem;
   --background: oklch(0.977 0.006 70);
   --foreground: oklch(0.23 0.02 340);
@@ -133,6 +133,16 @@
 /* Space taken by the bottom tab bar, so other fixed things can sit above it. */
 :root { --nav-h: calc(4rem + 1px + env(safe-area-inset-bottom)); --header-h: 4.25rem; }
 @media (min-width: 48rem) { :root { --nav-h: 0px; } }
+/* Derived colours are worked out again wherever a theme class is used, so a theme
+   also works on part of a page (the public pages). */
+.light, .dark, .bold, .gold, .ocean, .forest, .rose, .sunset {
+  --card-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --ring: var(--primary);
+  --accent-text: var(--primary);
+}
 
 @theme inline {
   --font-sans: "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", system-ui, sans-serif;

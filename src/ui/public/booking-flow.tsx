@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { confirm, getSlots, sendBookingCode } from "@/app/_actions/public";
-import { themeVars } from "@/config/themes";
+import { publicTheme } from "@/config/themes";
 import { formatLkr } from "@/domain/money";
 import { formatDate } from "@/lib/format";
 import type { PublicSalon } from "@/domain/public";
@@ -84,8 +84,9 @@ export function BookingFlow({ salon, initialBranch }: { salon: PublicSalon; init
     }
   }
 
+  const look = publicTheme(salon.page.theme, salon.page.accent);
   return (
-    <div style={themeVars(salon.page.theme, salon.page.accent) as React.CSSProperties} className="min-h-dvh bg-background text-foreground">
+    <div style={look.style as React.CSSProperties} className={`${look.className} min-h-dvh bg-background text-foreground`}>
       <main className="mx-auto flex min-h-dvh max-w-lg flex-col gap-4 px-4 pt-6">
         <p className="text-center text-xl font-bold" style={{ color: "var(--accent-text)" }}>{salon.name}</p>
         <progress value={step + 1} max={STEPS.length} aria-label={t("setup.stepOf", { n: step + 1, total: STEPS.length })} className="h-2 w-full accent-primary" />

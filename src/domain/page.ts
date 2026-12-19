@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { db, type TenantContext } from "@/db";
-import { THEMES, SECTIONS } from "@/config/themes";
+import { themeNames } from "@/config/appearance";
+import { PUBLIC_THEMES, SECTIONS } from "@/config/themes";
 import { authorize, type Actor } from "./permissions";
 
 // The editor sends null for a field that was never filled.
@@ -10,7 +11,7 @@ const social = optional(200).refine((v) => !v || /^https:\/\/\S+$/.test(v) || /^
 const asset = z.uuid().nullable();
 
 export const pageInput = z.object({
-  theme: z.enum(Object.keys(THEMES) as [keyof typeof THEMES]),
+  theme: z.enum(PUBLIC_THEMES),
   accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   tagline: optional(120),
   about: optional(2000),
@@ -45,4 +46,14 @@ export async function savePage(actor: Actor, input: z.input<typeof pageInput>) {
 /** The salon's own logo, for the app's menu. Any member of the salon may see it. */
 export async function salonLogo(ctx: TenantContext): Promise<string | null> {
   return db.forContext(ctx, async (tx) => (await tx.salonPage.findUnique({ where: { tenantId: ctx.tenantId }, select: { logoId: true } }))?.logoId ?? null);
+}
+
+/** The theme an owner or manager picks under Appearance is also the public page's. */
+export async function setPageTheme(actor: Actor, input: string) {
+  authorize(actor, "salon.manage");
+  const choice = z.enum([...themeNames, "system"]).parse(input);
+  // "Same as phone" cannot be followed for customers: back to the page's standard look.
+  const theme = choice === "system" ? "classic" : choice;
+  const tenantId = actor.ctx.tenantId;
+  await db.forContext(actor.ctx, (tx) => tx.salonPage.upsert({ where: { tenantId }, create: { tenantId, theme }, update: { theme } }));
 }

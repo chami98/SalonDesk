@@ -185,7 +185,9 @@
     "forest": "Forest",
     "rose": "Rose",
     "sunset": "Sunset",
-    "system": "Same as phone"
+    "system": "Same as phone",
+    "publicHint": "The theme you pick here is also what customers see on your public and booking pages.",
+    "publicSaved": "Your public page now uses this theme."
   },
   "security": {
     "start": "Turn on two-step verification",

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { SECTIONS, THEMES, type ThemeName } from "@/config/themes";
+import { PUBLIC_THEMES, SECTIONS, THEMES, type ThemeName } from "@/config/themes";
 import type { PublicSalon } from "@/domain/public";
 import { resizeImage } from "@/lib/resize-image";
 import { cn } from "@/lib/utils";
@@ -61,7 +61,7 @@ export function PageEditor({ initial }: { initial: PublicSalon }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <SelectField label={t("page.theme")} value={page.theme} onChange={(e) => set("theme", e.target.value as ThemeName)} options={Object.keys(THEMES).map((k) => ({ value: k, label: t(`page.theme_${k}`) }))} />
+      <SelectField label={t("page.theme")} value={page.theme} onChange={(e) => set("theme", e.target.value as ThemeName)} options={PUBLIC_THEMES.map((k) => ({ value: k, label: k in THEMES ? t(`page.theme_${k}`) : t(`theme.${k}`) }))} />
       <label className="flex items-center gap-3">
         <input type="color" value={page.accent} onChange={(e) => set("accent", e.target.value)} className="h-12 w-20" />
         {t("page.accent")}
