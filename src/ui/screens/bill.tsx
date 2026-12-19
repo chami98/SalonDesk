@@ -148,11 +148,11 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
               </li>
             ))}
           </ul>
-          <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-3">
+          <dl className="mt-2 grid grid-cols-[1fr_auto]">
             {totals.discount > 0 && (<><dt>{t("receipt.discount")}</dt><dd>-{money(totals.discount)}</dd></>)}
             {totals.taxes.map((x) => (<div key={x.name} className="contents"><dt className="text-muted-foreground">{x.name}</dt><dd className="text-muted-foreground">{money(x.cents)}</dd></div>))}
             {totals.tip > 0 && (<><dt>{t("receipt.tip")}</dt><dd>{money(totals.tip)}</dd></>)}
-            <dt className="mt-1 border-t pt-2 text-xl font-bold">{t("receipt.total")}</dt>
+            <dt className="mt-1 border-t pt-2 pr-3 text-xl font-bold">{t("receipt.total")}</dt>
             <dd className="mt-1 border-t pt-2 text-right text-2xl font-bold text-primary tabular-nums" data-testid="total">{money(totals.due)}</dd>
             {held > 0 && (<><dt>{t("receipt.deposit")}</dt><dd>-{money(held)}</dd><dt className="font-semibold">{t("receipt.balance")}</dt><dd className="font-semibold">{money(toPay)}</dd></>)}
           </dl>

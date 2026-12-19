@@ -49,7 +49,8 @@ export function AppHeader({ salonName, search, userName }: { salonName: string; 
       )}
       <Link href="/attention" data-testid="sync-status" className={`order-2 flex min-h-12 items-center gap-1 text-sm md:order-3 ${status.tone}`}>
         <Icon className="size-4" aria-hidden />
-        <span role="status">{status.text}</span>
+        {/* On a phone the tick says "saved"; anything that needs attention is spelled out. */}
+        <span role="status" className={status.icon === Check ? "max-sm:sr-only" : undefined}>{status.text}</span>
       </Link>
       <div className="order-3 md:order-4">
         <ProfileMenu name={userName} />

@@ -90,7 +90,7 @@ function Calendar({ data }: { data: Snapshot }) {
   return (
     <div data-wide className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="flex-1 text-3xl font-semibold">{t("nav.calendar")}</h1>
+        <h1 className="grow text-3xl font-semibold">{t("nav.calendar")}</h1>
         <div className="w-44">
           <Segmented label={t("nav.calendar")} value={view} onChange={(v) => setView(v as "day" | "week")}
             options={(["day", "week"] as const).map((v) => ({ value: v, label: t(`booking.${v}`) }))} />

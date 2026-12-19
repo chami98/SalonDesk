@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-const group = "flex gap-1 overflow-x-auto rounded-xl bg-secondary p-1";
+const group = "flex flex-wrap gap-1 rounded-xl bg-secondary p-1";
 const item = (active: boolean) =>
   cn(
     "flex min-h-12 flex-1 items-center justify-center rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors duration-150",
