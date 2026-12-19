@@ -88,10 +88,10 @@ function Calendar({ data }: { data: Snapshot }) {
   }
 
   return (
-    <div data-wide className="flex flex-col gap-3">
+    <div data-wide className="flex flex-col gap-3 pb-16 md:pb-0">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="grow text-3xl font-semibold">{t("nav.calendar")}</h1>
-        <div className="w-44">
+        <h1 className="sr-only text-3xl font-semibold md:not-sr-only md:grow">{t("nav.calendar")}</h1>
+        <div className="grow md:w-44 md:grow-0">
           <Segmented label={t("nav.calendar")} value={view} onChange={(v) => setView(v as "day" | "week")}
             options={(["day", "week"] as const).map((v) => ({ value: v, label: t(`booking.${v}`) }))} />
         </div>
@@ -122,9 +122,10 @@ function Calendar({ data }: { data: Snapshot }) {
         ))}
       </div>
       {manages && (
-        <div className="grid grid-cols-2 gap-2">
-          <Button onClick={() => setAdding({ walkIn: true })}><UserPlus aria-hidden />{t("booking.walkIn")}</Button>
-          <Button variant="outline" onClick={() => setAdding({ walkIn: false })}><CalendarPlus aria-hidden />{t("booking.new")}</Button>
+        // Phones: floating over the grid, within reach of a thumb. Wider screens: in the page.
+        <div className="pointer-events-none fixed inset-x-3 bottom-[calc(var(--nav-h)+0.75rem)] z-10 flex flex-wrap justify-end gap-2 md:static md:grid md:grid-cols-2 [&>*]:pointer-events-auto [&>*]:shadow-overlay md:[&>*]:shadow-none">
+          <Button variant="outline" onClick={() => setAdding({ walkIn: false })} className="md:order-2"><CalendarPlus aria-hidden />{t("booking.new")}</Button>
+          <Button onClick={() => setAdding({ walkIn: true })} className="md:order-1"><UserPlus aria-hidden />{t("booking.walkIn")}</Button>
         </div>
       )}
       {unavailable && <p role="status" className="text-destructive">{t("booking.needsConnection")}</p>}
@@ -188,6 +189,18 @@ function DayGrid({ data, date, bookings, branchId, draggable, onOpen, onMove, on
   const last = Math.ceil(Math.max(hours?.closeMin ?? 1140, ...ends) / 60) * 60;
   const height = (last - first) * PX;
 
+  // Where the time now falls on this day's grid, if it is today and within hours.
+  const nowAt = date === colomboDate() ? minutesInto(date, new Date()) : null;
+  const nowShown = nowAt !== null && nowAt >= first && nowAt <= last ? (nowAt - first) * PX : null;
+  const scroller = useRef<HTMLDivElement>(null);
+  // Open at the current time, half an hour above the line. Only when the day or branch changes, not on each sync.
+  useEffect(() => {
+    const box = scroller.current;
+    if (!box) return;
+    const minute = date === colomboDate() ? minutesInto(date, new Date()) : first;
+    box.scrollTop = Math.max(0, (minute - first - 30) * PX);
+  }, [date, branchId, first]);
+
   if (!staff.length) return <p className="text-center text-muted-foreground">{t("booking.noStaff")}</p>;
 
   /** Arrow keys walk the empty slots, so booking a time does not need a pointer. */
@@ -214,11 +227,11 @@ function DayGrid({ data, date, bookings, branchId, draggable, onOpen, onMove, on
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card shadow-card">
+    <div ref={scroller} className="isolate max-h-[max(20rem,calc(100dvh-22rem))] overflow-auto rounded-xl border bg-card shadow-card">
       {!hours && <p className="p-2 text-center text-sm text-muted-foreground">{t("booking.closed")}</p>}
       <div className="flex min-w-fit">
-        <div className="sticky left-0 z-10 w-12 shrink-0 bg-card">
-          <div className="h-12 border-b" />
+        <div className="sticky left-0 z-20 w-12 shrink-0 bg-card">
+          <div className="sticky top-0 z-10 h-12 border-b bg-card" />
           <div className="relative" style={{ height }}>
             {Array.from({ length: (last - first) / 60 }, (_, i) => (
               <span key={i} className="absolute left-1 text-xs text-muted-foreground" style={{ top: i * 60 * PX }}>{fromMinutes(first + i * 60)}</span>
@@ -231,7 +244,7 @@ function DayGrid({ data, date, bookings, branchId, draggable, onOpen, onMove, on
             const away = !shift || s.leaves.some((l) => date >= l.fromDate && date <= l.toDate);
             return (
               <div key={s.id} className="min-w-36 flex-1 border-l">
-                <div className="flex h-12 items-center justify-center border-b px-1 text-center text-sm font-medium">
+                <div className="sticky top-0 z-[15] flex h-12 items-center justify-center border-b bg-card px-1 text-center text-sm font-medium">
                   <span className="truncate">{s.name}{away && <span className="block text-xs text-muted-foreground">{t("schedule.off")}</span>}</span>
                 </div>
                 <div className="relative" style={{ height }}>
@@ -253,6 +266,7 @@ function DayGrid({ data, date, bookings, branchId, draggable, onOpen, onMove, on
                       />
                     );
                   })}
+                  {nowShown !== null && <div aria-hidden className="pointer-events-none absolute inset-x-0 z-[5] border-t-2 border-primary" style={{ top: nowShown }} />}
                   {dayList.map((b) => {
                     const own = b.items.filter((i) => i.staffId === s.id);
                     if (!own.length) return null;

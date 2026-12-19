@@ -61,6 +61,8 @@ test("drags a booking to another time with a mouse", async ({ page, isMobile }) 
   await sheet.getByRole("button", { name: "Save" }).click();
   await expect(sheet).toBeHidden();
   const block = page.getByTestId("booking-block");
+  // The grid opens at the current time, which may not be near ten.
+  await block.scrollIntoViewIfNeeded();
   const box = (await block.boundingBox())!;
   await page.mouse.move(box.x + 30, box.y + 10);
   await page.mouse.down();

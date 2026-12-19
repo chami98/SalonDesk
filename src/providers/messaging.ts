@@ -8,6 +8,11 @@ export interface EmailProvider {
   send(to: string, subject: string, body: string): Promise<void>;
 }
 
+/** False when there is nowhere for an email to go: no real provider exists yet. */
+export const emailAvailable = () =>
+  (process.env.MESSAGING_PROVIDER ?? "fake") === "fake" &&
+  (process.env.NODE_ENV !== "production" || process.env.ALLOW_FAKE_PROVIDERS === "true");
+
 function assertFakeAllowed(): void {
   if (process.env.MESSAGING_PROVIDER !== "fake") {
     throw new Error("No real email provider is configured yet");

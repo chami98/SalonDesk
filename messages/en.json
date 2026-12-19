@@ -40,7 +40,8 @@
     "signOut": "Sign out",
     "or": "or",
     "google": "Continue with Google",
-    "googleFailed": "Google sign-in did not work. Try again, or use a code."
+    "googleFailed": "Google sign-in did not work. Try again, or use a code.",
+    "emailUnavailable": "Email codes are not available yet. Use your phone number or Google."
   },
   "mfa": {
     "title": "Two-step verification",

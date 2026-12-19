@@ -30,12 +30,13 @@ export function SignInForm({ google, googleFailed }: { google: boolean; googleFa
   const [error, setError] = useState(googleFailed ? t("googleFailed") : "");
   const [busy, setBusy] = useState(false);
 
-  async function run(work: () => Promise<{ error: { status: number } | null }>, onOk: () => void) {
+  async function run(work: () => Promise<{ error: { status: number; code?: string } | null }>, onOk: () => void) {
     setBusy(true);
     setError("");
     try {
       const { error } = await work();
       if (!error) return onOk();
+      if (error.code === "EMAIL_UNAVAILABLE") return setError(t("emailUnavailable"));
       setError(t(error.status === 429 ? "tooMany" : error.status >= 500 ? "failed" : "badCode"));
     } catch {
       setError(t("failed"));

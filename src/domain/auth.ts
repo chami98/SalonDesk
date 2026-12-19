@@ -6,7 +6,7 @@ import { emailOTP, phoneNumber } from "better-auth/plugins";
 import { authAdapterClient, identityDb } from "@/db";
 import { allow } from "@/db/throttle";
 import { toLkMobile } from "@/lib/phone";
-import { email } from "@/providers/messaging";
+import { email, emailAvailable } from "@/providers/messaging";
 import { OTP_ATTEMPTS, OTP_TTL_SECONDS, sendCode, verifyCode } from "./otp";
 
 const FRESH_MS = 24 * 60 * 60 * 1000;
@@ -94,6 +94,11 @@ export const auth = betterAuth({
       const linking = ctx.path.startsWith("/email-otp/") && ctx.path.includes("change") || body?.updatePhoneNumber;
       if (linking && (!session || Date.now() - new Date(session.session.createdAt).getTime() > FRESH_MS)) {
         throw new APIError("FORBIDDEN", { message: "Sign in again first", code: "NOT_FRESH" });
+      }
+
+      // The library reports success even when sending fails, so say so up front.
+      if ((ctx.path === "/email-otp/send-verification-otp" || ctx.path === "/email-otp/request-email-change") && !emailAvailable()) {
+        throw new APIError("BAD_REQUEST", { message: "Email codes are not available", code: "EMAIL_UNAVAILABLE" });
       }
 
       // Per-recipient limit, checked before anything is sent.
