@@ -6,9 +6,9 @@ import { TodayScreen } from "@/ui/screens/today";
 export default async function TodayPage() {
   const { ctx, role } = await requireWorkspace("today.view");
   return (
-    <div className="flex flex-col gap-4">
-      {can(role, "salon.manage") && <Checklist ctx={ctx} />}
+    <div data-wide className="flex flex-col gap-4">
       <TodayScreen />
+      {can(role, "salon.manage") && <Checklist ctx={ctx} />}
     </div>
   );
 }

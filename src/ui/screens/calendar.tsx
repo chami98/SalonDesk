@@ -10,6 +10,10 @@ import { cn } from "@/lib/utils";
 import { useStore } from "@/offline/store";
 import type { SnapBooking, Snapshot } from "@/offline/types";
 import { Button } from "@/ui/button";
+import { cardClass } from "@/ui/card";
+import { Segmented } from "@/ui/segmented";
+import { statusStyle, StatusPill } from "@/ui/status";
+import { Toast } from "@/ui/toast";
 import { BookingDetail } from "./booking-detail";
 import { customerLabel, WithData } from "./common";
 import { NewBooking } from "./new-booking";
@@ -52,7 +56,9 @@ function Calendar({ data }: { data: Snapshot }) {
   const [view, setView] = useState<"day" | "week">("day");
   const [openId, setOpenId] = useState<string | null>(null);
   const [adding, setAdding] = useState<{ walkIn: boolean; minutes?: number; staffId?: string } | null>(null);
-  const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
+  const [notice, showNotice] = useState<{ id: number; text: string; undo?: () => void } | null>(null);
+  // A new id restarts the toast, even when the words repeat.
+  const setNotice = (n: { text: string; undo?: () => void } | null) => showNotice((old) => n && { ...n, id: (old?.id ?? 0) + 1 });
   const manages = can(data.me.role, "booking.manage");
 
   const weekStart = addDays(date, -((weekdayOf(date) + 6) % 7));
@@ -82,14 +88,13 @@ function Calendar({ data }: { data: Snapshot }) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-1">
-        <h1 className="flex-1 text-2xl font-semibold">{t("nav.calendar")}</h1>
-        {(["day", "week"] as const).map((v) => (
-          <Button key={v} variant={view === v ? "default" : "outline"} aria-pressed={view === v} onClick={() => setView(v)}>
-            {t(`booking.${v}`)}
-          </Button>
-        ))}
+    <div data-wide className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="flex-1 text-3xl font-semibold">{t("nav.calendar")}</h1>
+        <div className="w-44">
+          <Segmented label={t("nav.calendar")} value={view} onChange={(v) => setView(v as "day" | "week")}
+            options={(["day", "week"] as const).map((v) => ({ value: v, label: t(`booking.${v}`) }))} />
+        </div>
       </div>
       <DayNotes data={data} date={date} branchId={branchId} />
       <div className="flex items-center gap-1">
@@ -124,27 +129,27 @@ function Calendar({ data }: { data: Snapshot }) {
       )}
       {unavailable && <p role="status" className="text-destructive">{t("booking.needsConnection")}</p>}
       {notice && (
-        <div role="status" className="flex items-center justify-between gap-2 rounded-md bg-secondary p-2">
-          <span>{notice.text}</span>
-          {notice.undo && <Button variant="outline" onClick={notice.undo}>{t("common.undo")}</Button>}
-        </div>
+        <Toast key={notice.id} ms={8000} tone={notice.undo ? "success" : "info"}
+          action={notice.undo && <Button variant="outline" onClick={notice.undo}>{t("common.undo")}</Button>}>
+          {notice.text}
+        </Toast>
       )}
 
       {view === "day" ? (
         <DayGrid data={data} date={date} bookings={bookings} branchId={branchId} draggable={manages} onOpen={setOpenId} onMove={move}
           onSlot={manages ? (staffId, minutes) => setAdding({ walkIn: false, staffId, minutes }) : undefined} />
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="grid gap-2 md:grid-cols-2 md:items-start xl:grid-cols-3">
           {Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).map((d) => {
             const list = bookings.filter((b) => colomboDate(new Date(b.startsAt)) === d && !gone(b));
             return (
-              <li key={d} className="rounded-xl border bg-card p-2">
+              <li key={d} className={cn(cardClass, "p-2", d === today && "border-primary")}>
                 <h2 className="px-1 font-semibold">{dayName(d, { weekday: "long", day: "numeric", month: "short" })} · {list.length}</h2>
                 {list.map((b) => (
                   <button key={b.id} type="button" onClick={() => setOpenId(b.id)} className="flex min-h-12 w-full items-center gap-2 px-1 text-left">
                     <span className="w-12 shrink-0 font-medium">{timeLabel(b.startsAt)}</span>
                     <span className="min-w-0 flex-1 truncate">{customerLabel(data, b, t("booking.walkInCustomer"))} · {b.items.map((x) => x.name).join(", ")}</span>
-                    <span className="text-xs text-muted-foreground">{t(`status.${b.status}`)}</span>
+                    <StatusPill status={b.status} />
                   </button>
                 ))}
               </li>
@@ -185,6 +190,15 @@ function DayGrid({ data, date, bookings, branchId, draggable, onOpen, onMove, on
 
   if (!staff.length) return <p className="text-center text-muted-foreground">{t("booking.noStaff")}</p>;
 
+  /** Arrow keys walk the empty slots, so booking a time does not need a pointer. */
+  function moveFocus(e: React.KeyboardEvent<HTMLButtonElement>) {
+    const step = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const [column, row] = e.currentTarget.dataset.slotAt!.split(":").map(Number);
+    columns.current?.querySelector<HTMLElement>(`[data-slot-at="${column! + step[0]!}:${row! + step[1]!}"]`)?.focus();
+  }
+
   function end(e: React.PointerEvent, booking: SnapBooking) {
     const d = drag;
     setDrag(null);
@@ -212,7 +226,7 @@ function DayGrid({ data, date, bookings, branchId, draggable, onOpen, onMove, on
           </div>
         </div>
         <div ref={columns} className="flex flex-1">
-          {staff.map((s) => {
+          {staff.map((s, column) => {
             const shift = s.days.find((d) => d.weekday === weekday && d.branchId === branchId);
             const away = !shift || s.leaves.some((l) => date >= l.fromDate && date <= l.toDate);
             return (
@@ -228,11 +242,13 @@ function DayGrid({ data, date, bookings, branchId, draggable, onOpen, onMove, on
                       <button
                         key={i}
                         type="button"
-                        tabIndex={-1}
+                        tabIndex={column === 0 && i === 0 ? 0 : -1}
+                        data-slot-at={`${column}:${i}`}
+                        onKeyDown={moveFocus}
                         disabled={!onSlot}
                         aria-label={`${s.name} ${fromMinutes(at)}`}
                         onClick={() => onSlot?.(s.id, at)}
-                        className={cn("absolute inset-x-0 border-b border-border/60", !inShift && "bg-secondary/60")}
+                        className={cn("absolute inset-x-0 border-b border-border/60 transition-colors enabled:hover:bg-primary/8 focus-visible:z-10 focus-visible:-outline-offset-2", !inShift && "bg-secondary/60")}
                         style={{ top: i * 30 * PX, height: 30 * PX }}
                       />
                     );
@@ -270,8 +286,8 @@ function DayGrid({ data, date, bookings, branchId, draggable, onOpen, onMove, on
                           if (!movable || ((e.nativeEvent as PointerEvent).pointerType !== "mouse" && !grip)) onOpen(b.id);
                         }}
                         className={cn(
-                          "absolute inset-x-0.5 flex overflow-hidden rounded-md border-l-4 border-primary bg-secondary text-left text-xs shadow-sm select-none",
-                          b.status === "DONE" && "opacity-60",
+                          "absolute inset-x-0.5 flex overflow-hidden rounded-md border-l-4 text-left text-xs shadow-card transition-shadow select-none hover:shadow-overlay",
+                          statusStyle[b.status].block,
                           b.pending && "border-dashed",
                           moving && drag.moved && "z-20 opacity-90 ring-2 ring-ring",
                         )}

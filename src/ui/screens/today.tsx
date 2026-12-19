@@ -1,15 +1,19 @@
 "use client";
 
 import { isNewMoney } from "@/lib/bill-math";
-import { CalendarDays, Copy, ExternalLink, ReceiptText, UserPlus } from "lucide-react";
+import { CalendarDays, CalendarPlus, Copy, ExternalLink, ReceiptText, TriangleAlert, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { can } from "@/domain/permissions";
 import { addDays, colomboDate, timeLabel, weekdayOf } from "@/lib/time";
+import { cn } from "@/lib/utils";
 import { useStore } from "@/offline/store";
 import type { Snapshot } from "@/offline/types";
+import { Avatar } from "@/ui/avatar";
 import { Button } from "@/ui/button";
+import { cardClass } from "@/ui/card";
+import { StatusPill } from "@/ui/status";
 import { EmptyState } from "@/ui/empty-state";
 import { Section } from "@/ui/fields";
 import { BookingDetail } from "./booking-detail";
@@ -25,7 +29,7 @@ function Today({ data }: { data: Snapshot }) {
   const t = useTranslations();
   const { branchId } = useStore();
   const [openId, setOpenId] = useState<string | null>(null);
-  const [walkIn, setWalkIn] = useState(false);
+  const [adding, setAdding] = useState<"walkIn" | "booking" | null>(null);
   const [copied, setCopied] = useState(false);
   const today = colomboDate();
   const monday = addDays(today, -((weekdayOf(today) + 6) % 7));
@@ -49,54 +53,68 @@ function Today({ data }: { data: Snapshot }) {
     .reduce((n, p) => n + p.amountCents, 0)
     + data.prepaidToday.filter((p) => p.branchId === branchId && p.date === today).reduce((n, p) => n + p.cents, 0);
 
+  const kpis = [
+    ...(can(data.me.role, "bill.create") ? [{ label: t("today.takings"), value: money(takings), testId: "takings", strong: true }] : []),
+    { label: t("today.appointments"), value: todays.length },
+    ...stats,
+  ] as { label: string; value: string | number; testId?: string; strong?: boolean }[];
+
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{t("nav.today")}</h1>
-      <DayNotes data={data} date={today} branchId={branchId} />
-      <div className="grid grid-cols-2 gap-2">
-        {can(data.me.role, "booking.manage") && (
-          <Button size="lg" onClick={() => setWalkIn(true)}><UserPlus aria-hidden />{t("booking.walkIn")}</Button>
-        )}
-        {can(data.me.role, "bill.create") && (
-          <Button asChild size="lg" variant="outline"><Link href="/bill"><ReceiptText aria-hidden />{t("today.newBill")}</Link></Button>
-        )}
+    <div data-wide className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="text-3xl font-semibold">{t("nav.today")}</h1>
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+          {can(data.me.role, "booking.manage") && (
+            <>
+              <Button onClick={() => setAdding("walkIn")}><UserPlus aria-hidden />{t("booking.walkIn")}</Button>
+              <Button variant="outline" onClick={() => setAdding("booking")}><CalendarPlus aria-hidden />{t("booking.new")}</Button>
+            </>
+          )}
+          {can(data.me.role, "bill.create") && (
+            <Button asChild variant="outline"><Link href="/bill"><ReceiptText aria-hidden />{t("today.newBill")}</Link></Button>
+          )}
+          {can(data.me.role, "customers.view") && (
+            <Button asChild variant="outline"><Link href="/customers"><Users aria-hidden />{t("customers.add")}</Link></Button>
+          )}
+        </div>
       </div>
-      {can(data.me.role, "bill.create") && (
-        <p className="flex items-center justify-between gap-2 rounded-xl border bg-card p-4">
-          <span>{t("today.takings")}</span>
-          <strong className="text-2xl" data-testid="takings">{money(takings)}</strong>
-        </p>
-      )}
+      <DayNotes data={data} date={today} branchId={branchId} />
       {data.stockAlerts > 0 && (
-        <Link href="/stock" className="flex min-h-12 items-center rounded-xl border border-destructive bg-card px-4">
+        <Link href="/stock" className="flex min-h-12 items-center gap-3 rounded-xl border border-destructive bg-destructive/10 px-4">
+          <TriangleAlert className="size-5 shrink-0 text-destructive" aria-hidden />
           {t("today.stockAlerts", { n: data.stockAlerts })}
         </Link>
       )}
-      <dl className="grid grid-cols-3 gap-2">
-        {stats.map((s) => (
-          <div key={s.label} className="rounded-xl border bg-card p-3 text-center">
-            <dd className="text-2xl font-bold">{s.value}</dd>
-            <dt className="text-xs text-muted-foreground">{s.label}</dt>
+      <dl className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-5">
+        {kpis.map((k) => (
+          <div key={k.label} className={cn(cardClass, "flex flex-col-reverse justify-end p-4", k.strong && "col-span-2 border-primary/30 bg-primary/8 md:col-span-1")}>
+            <dd className="text-2xl font-semibold tabular-nums" data-testid={k.testId}>{k.value}</dd>
+            <dt className="text-sm text-muted-foreground">{k.label}</dt>
           </div>
         ))}
       </dl>
+      <div className="grid gap-4 lg:grid-cols-[2fr_1fr] lg:items-start">
       {todays.length === 0 ? (
         <EmptyState icon={CalendarDays} title={t("today.emptyTitle")} body={t("today.emptyBody")} />
       ) : (
         <Section title={t("today.appointments")}>
           <ul className="divide-y">
-            {todays.map((b) => (
-              <li key={b.id}>
-                <button type="button" onClick={() => setOpenId(b.id)} className="flex min-h-14 w-full items-center gap-3 text-left">
-                  <span className="w-12 shrink-0 font-semibold">{timeLabel(b.startsAt)}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate">{customerLabel(data, b, t("booking.walkInCustomer"))}</span>
-                    <span className="block truncate text-sm text-muted-foreground">{b.items.map((i) => i.name).join(", ")}</span>
-                  </span>
-                  <span className="text-xs">{t(`status.${b.status}`)}</span>
-                </button>
-              </li>
-            ))}
+            {todays.map((b) => {
+              const label = customerLabel(data, b, t("booking.walkInCustomer"));
+              return (
+                <li key={b.id}>
+                  <button type="button" onClick={() => setOpenId(b.id)} className="flex min-h-16 w-full items-center gap-3 rounded-lg px-1 text-left transition-colors hover:bg-accent">
+                    <span className="w-12 shrink-0 font-semibold tabular-nums">{timeLabel(b.startsAt)}</span>
+                    <Avatar name={label} className="max-sm:hidden" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{label}</span>
+                      <span className="block truncate text-sm text-muted-foreground">{b.items.map((i) => i.name).join(", ")}</span>
+                    </span>
+                    <StatusPill status={b.status} />
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </Section>
       )}
@@ -117,8 +135,9 @@ function Today({ data }: { data: Snapshot }) {
           </Button>
         </div>
       </Section>
+      </div>
       {open && <BookingDetail data={data} booking={open} onClose={() => setOpenId(null)} />}
-      {walkIn && <NewBooking data={data} walkIn onClose={() => setWalkIn(false)} />}
+      {adding && <NewBooking data={data} walkIn={adding === "walkIn"} onClose={() => setAdding(null)} />}
     </div>
   );
 }

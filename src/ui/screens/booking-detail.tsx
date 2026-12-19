@@ -10,7 +10,8 @@ import { useStore } from "@/offline/store";
 import type { OpBody, SnapBooking, Snapshot } from "@/offline/types";
 import type { BookingStatus } from "@/generated/prisma/enums";
 import { Button } from "@/ui/button";
-import { Badge, Field, SelectField } from "@/ui/fields";
+import { Field, SelectField } from "@/ui/fields";
+import { StatusPill } from "@/ui/status";
 import { Sheet } from "@/ui/sheet";
 import { customerLabel, money } from "./common";
 
@@ -56,7 +57,7 @@ export function BookingDetail({ data, booking, onClose }: { data: Snapshot; book
   return (
     <Sheet title={customerLabel(data, booking, t("booking.walkInCustomer"))} onClose={onClose}>
       <p>
-        <Badge>{t(`status.${booking.status}`)}</Badge> {date} · {timeLabel(booking.startsAt)}–{timeLabel(booking.endsAt)}
+        <StatusPill status={booking.status} /> {date} · {timeLabel(booking.startsAt)}–{timeLabel(booking.endsAt)}
         {booking.pending && <> · {t("sync.notSent")}</>}
       </p>
       <ul className="divide-y">
