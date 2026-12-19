@@ -18,7 +18,7 @@ export function Toast({ children, action, tone = "success", ms = 5000 }: { child
   if (!shown) return null;
   const Icon = tone === "success" ? Check : Info;
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 print:hidden md:bottom-6">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-h)+1rem)] z-50 flex justify-center px-4 print:hidden">
       <div
         onPointerEnter={() => (held.current = true)}
         onPointerLeave={() => (held.current = false)}

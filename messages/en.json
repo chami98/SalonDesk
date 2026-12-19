@@ -120,7 +120,7 @@
     "needReason": "Give a reason",
     "onlineOnly": "Voiding and refunds need a connection",
     "emptyCart": "Tap a service to start the bill.",
-    "viewBill": "{n, plural, one {# item} other {# items}} · {total}"
+    "items": "{n, plural, one {# item} other {# items}}"
   },
   "customers": {
     "emptyTitle": "No customers yet",
@@ -1076,5 +1076,14 @@
     "money": "Money and reports",
     "salon": "Salon setup",
     "account": "Account and help"
+  },
+  "toast": {
+    "booking": "Booking saved",
+    "walkIn": "Walk-in saved",
+    "moved": "Booking changed",
+    "customer": "Customer saved",
+    "payment": "Payment recorded",
+    "voided": "Bill voided",
+    "refunded": "Refund recorded"
   }
 }

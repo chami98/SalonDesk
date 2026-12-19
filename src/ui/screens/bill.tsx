@@ -1,6 +1,6 @@
 "use client";
 
-import { Banknote, Minus, Plus, ReceiptText } from "lucide-react";
+import { Banknote, ChevronDown, ChevronUp, Minus, Plus, ReceiptText } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -16,7 +16,8 @@ import { Button } from "@/ui/button";
 import { cardClass } from "@/ui/card";
 import { EmptyState } from "@/ui/empty-state";
 import { Field, SelectField } from "@/ui/fields";
-import { Sheet } from "@/ui/sheet";
+import { Select } from "@/ui/input";
+import { Sheet, SheetFooter } from "@/ui/sheet";
 import { money, useName, WithData } from "./common";
 import { Receipt } from "./receipt";
 
@@ -59,6 +60,8 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
   const [tipText, setTipText] = useState("");
   const [paying, setPaying] = useState<Record<PayMethod, string>>({ CASH: "", CARD: "", BANK: "", QR: "" });
   const [more, setMore] = useState(false);
+  // Phones keep the bill folded at the bottom, so adding an item never moves the list.
+  const [open, setOpen] = useState(false);
   const [doneId, setDoneId] = useState<string | null>(null);
   const [error, setError] = useState("");
 
@@ -123,50 +126,8 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
       </div>
       {!hasCatalog && <EmptyState icon={ReceiptText} title={t("services.empty")} body={t("bill.addServices")} action={{ href: "/more/services", label: t("more.services") }} />}
 
-      {/* Phones: the bill, then what can be added. Wide screens: side by side, the bill staying in view. */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] lg:items-start">
-      <div id="bill-cart" className="flex scroll-mt-32 flex-col gap-3 lg:sticky lg:top-20 lg:col-start-2 lg:row-start-1">
-      {lines.length === 0 && <p className={cn(cardClass, "hidden p-6 text-center text-muted-foreground lg:block")}>{t("bill.emptyCart")}</p>}
-      {lines.length > 0 && (
-        <section className={cn(cardClass, "p-4")} aria-label={t("bill.lines")}>
-          <ul className="divide-y">
-            {lines.map((l, i) => (
-              <li key={i} className="flex flex-col gap-1 py-2">
-                <div className="flex justify-between gap-2">
-                  <span className="font-medium">{l.name}</span>
-                  <span>{money(totals.lineTotals[i] ?? 0)}</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Button variant="ghost" size="icon" aria-label={t("bill.less", { name: l.name })} onClick={() => change(i, { qty: l.qty - 1 })}><Minus aria-hidden /></Button>
-                  <span className="w-6 text-center">{l.qty}</span>
-                  <Button variant="ghost" size="icon" aria-label={t("bill.more", { name: l.name })} onClick={() => change(i, { qty: l.qty + 1 })}><Plus aria-hidden /></Button>
-                  <select aria-label={`${l.name}: ${t("booking.stylist")}`} value={l.staffId ?? ""} onChange={(e) => change(i, { staffId: e.target.value || null })} className="h-12 min-w-0 flex-1 rounded-md border border-input bg-background px-2">
-                    <option value="">—</option>
-                    {staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                  </select>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <dl className="mt-2 grid grid-cols-[1fr_auto]">
-            {totals.discount > 0 && (<><dt>{t("receipt.discount")}</dt><dd>-{money(totals.discount)}</dd></>)}
-            {totals.taxes.map((x) => (<div key={x.name} className="contents"><dt className="text-muted-foreground">{x.name}</dt><dd className="text-muted-foreground">{money(x.cents)}</dd></div>))}
-            {totals.tip > 0 && (<><dt>{t("receipt.tip")}</dt><dd>{money(totals.tip)}</dd></>)}
-            <dt className="mt-1 border-t pt-2 pr-3 text-xl font-bold">{t("receipt.total")}</dt>
-            <dd className="mt-1 border-t pt-2 text-right text-2xl font-bold text-primary tabular-nums" data-testid="total">{money(totals.due)}</dd>
-            {held > 0 && (<><dt>{t("receipt.deposit")}</dt><dd>-{money(held)}</dd><dt className="font-semibold">{t("receipt.balance")}</dt><dd className="font-semibold">{money(toPay)}</dd></>)}
-          </dl>
-        </section>
-      )}
-      {lines.length > 0 && (
-        <div className="grid grid-cols-2 gap-2">
-          <Button size="lg" onClick={() => save([{ method: "CASH", amountCents: toPay }])}><Banknote aria-hidden />{t("receipt.cash")}</Button>
-          <Button size="lg" variant="outline" onClick={() => setMore(true)}>{t("bill.options")}</Button>
-        </div>
-      )}
-      {error && !more && <p role="alert" className="text-destructive">{error}</p>}
-      </div>
-
+      {/* Phones: what can be added, with the bill held at the bottom. Wide screens: side by side. */}
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] lg:items-start">
       <div className="flex min-w-0 flex-col gap-3 lg:col-start-1 lg:row-start-1">
       <SelectField label={t("booking.stylist")} value={staffId} onChange={(e) => setStaffId(e.target.value)} options={staff.map((s) => ({ value: s.id, label: s.name }))} />
       {data.categories.map((c) => {
@@ -206,20 +167,73 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
       )}
 
       </div>
-      </div>
 
-      {lines.length > 0 && (
-        <a href="#bill-cart" className="fixed inset-x-3 bottom-20 z-10 flex min-h-12 items-center justify-center rounded-xl bg-foreground px-4 font-semibold text-background shadow-overlay lg:hidden">
-          {t("bill.viewBill", { n: lines.reduce((n, l) => n + l.qty, 0), total: money(toPay) })}
-        </a>
+      {lines.length === 0 ? (
+        <p className={cn(cardClass, "hidden p-6 text-center text-muted-foreground lg:col-start-2 lg:row-start-1 lg:block")}>{t("bill.emptyCart")}</p>
+      ) : (
+      <section
+        aria-label={t("bill.lines")}
+        className="sticky bottom-[var(--nav-h)] z-10 -mx-4 flex flex-col gap-2 border-t bg-card px-4 py-3 shadow-overlay md:-mx-8 md:px-8 lg:top-[var(--header-h)] lg:bottom-auto lg:col-start-2 lg:row-start-1 lg:mx-0 lg:rounded-xl lg:border lg:p-4 lg:shadow-card"
+      >
+        <div id="bill-details" className={cn("max-h-[45dvh] overflow-y-auto lg:block lg:max-h-none", !open && "hidden")}>
+          <ul className="divide-y">
+            {lines.map((l, i) => (
+              <li key={i} className="flex flex-col gap-1 py-2">
+                <div className="flex justify-between gap-2">
+                  <span className="font-medium">{l.name}</span>
+                  <span>{money(totals.lineTotals[i] ?? 0)}</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Button variant="ghost" size="icon" aria-label={t("bill.less", { name: l.name })} onClick={() => change(i, { qty: l.qty - 1 })}><Minus aria-hidden /></Button>
+                  <span className="w-6 text-center">{l.qty}</span>
+                  <Button variant="ghost" size="icon" aria-label={t("bill.more", { name: l.name })} onClick={() => change(i, { qty: l.qty + 1 })}><Plus aria-hidden /></Button>
+                  <Select aria-label={`${l.name}: ${t("booking.stylist")}`} value={l.staffId ?? ""} onChange={(e) => change(i, { staffId: e.target.value || null })} className="w-auto flex-1 px-2">
+                    <option value="">—</option>
+                    {staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                  </Select>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <dl className="grid grid-cols-[1fr_auto]">
+            {totals.discount > 0 && (<><dt>{t("receipt.discount")}</dt><dd>-{money(totals.discount)}</dd></>)}
+            {totals.taxes.map((x) => (<div key={x.name} className="contents"><dt className="text-muted-foreground">{x.name}</dt><dd className="text-muted-foreground">{money(x.cents)}</dd></div>))}
+            {totals.tip > 0 && (<><dt>{t("receipt.tip")}</dt><dd>{money(totals.tip)}</dd></>)}
+          </dl>
+        </div>
+        <div className="flex items-center gap-2 lg:border-t lg:pt-2">
+          <Button variant="ghost" className="min-w-0 flex-1 justify-start px-1 lg:hidden" aria-expanded={open} aria-controls="bill-details" onClick={() => setOpen(!open)}>
+            {open ? <ChevronDown aria-hidden /> : <ChevronUp aria-hidden />}
+            <span className="shrink-0">{t("bill.items", { n: lines.reduce((n, l) => n + l.qty, 0) })}</span>
+            <span className="truncate text-sm font-normal text-muted-foreground">{lines.map((l) => l.name).join(", ")}</span>
+          </Button>
+          <dl className="ml-auto flex items-baseline gap-2 lg:ml-0 lg:w-full lg:justify-between">
+            <dt className="sr-only lg:not-sr-only lg:text-xl lg:font-bold">{t("receipt.total")}</dt>
+            <dd className="text-2xl font-bold whitespace-nowrap text-primary tabular-nums" data-testid="total">{money(totals.due)}</dd>
+          </dl>
+        </div>
+        {held > 0 && (
+          <dl className="grid grid-cols-[1fr_auto]">
+            <dt>{t("receipt.deposit")}</dt><dd>-{money(held)}</dd>
+            <dt className="font-semibold">{t("receipt.balance")}</dt><dd className="font-semibold">{money(toPay)}</dd>
+          </dl>
+        )}
+        <div className="grid grid-cols-2 gap-2">
+          <Button size="lg" onClick={() => save([{ method: "CASH", amountCents: toPay }])}><Banknote aria-hidden />{t("receipt.cash")}</Button>
+          <Button size="lg" variant="outline" onClick={() => setMore(true)}>{t("bill.options")}</Button>
+        </div>
+        {error && !more && <p role="alert" className="text-destructive">{error}</p>}
+      </section>
       )}
+      </div>
 
       {more && (
         <Sheet title={`${t("bill.options")} · ${money(toPay)}`} onClose={() => setMore(false)}>
+          <form noValidate className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); save(PAY_METHODS.map((m) => ({ method: m, amountCents: toCents(paying[m]) }))); }}>
           <Field label={t("booking.phone")} name="phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} hint={match?.name} />
           <Field label={t("booking.customerName")} name="customer" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
           {Boolean(match?.memberBp) && (
-            <Button variant="outline" onClick={() => { setPercent(true); setDiscountText(String(match!.memberBp / 100)); }}>
+            <Button type="button" variant="outline" onClick={() => { setPercent(true); setDiscountText(String(match!.memberBp / 100)); }}>
               {t("loyalty.memberDiscount", { percent: match!.memberBp / 100 })}
             </Button>
           )}
@@ -227,8 +241,8 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
             <div className="flex-1">
               <Field label={t("receipt.discount")} name="discount" inputMode="decimal" value={discountText} onChange={(e) => setDiscountText(e.target.value)} />
             </div>
-            <Button variant={percent ? "outline" : "default"} aria-pressed={!percent} onClick={() => setPercent(false)}>Rs</Button>
-            <Button variant={percent ? "default" : "outline"} aria-pressed={percent} onClick={() => setPercent(true)}>%</Button>
+            <Button type="button" variant={percent ? "outline" : "default"} aria-pressed={!percent} onClick={() => setPercent(false)}>Rs</Button>
+            <Button type="button" variant={percent ? "default" : "outline"} aria-pressed={percent} onClick={() => setPercent(true)}>%</Button>
           </div>
           <Field label={t("receipt.tip")} name="tip" inputMode="decimal" value={tipText} onChange={(e) => setTipText(e.target.value)} />
           <fieldset className="grid grid-cols-2 gap-2">
@@ -236,16 +250,19 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
             {PAY_METHODS.map((m) => (
               <div key={m} className="flex flex-col gap-1">
                 <Field label={m === "QR" ? "LankaQR" : t(`receipt.${m.toLowerCase()}`)} name={`pay-${m}`} inputMode="decimal" value={paying[m]} onChange={(e) => setPaying({ ...paying, [m]: e.target.value })} />
-                <Button variant="ghost" onClick={() => {
+                <Button type="button" variant="ghost" onClick={() => {
                   const others = PAY_METHODS.filter((x) => x !== m).reduce((n, x) => n + (toCents(paying[x]) || 0), 0);
                   setPaying({ ...paying, [m]: toRupeeInput(BigInt(Math.max(0, toPay - others))) });
                 }}>{t("bill.rest")}</Button>
               </div>
             ))}
           </fieldset>
-          {error && <p role="alert" className="text-destructive">{error}</p>}
-          <Button size="lg" onClick={() => save(PAY_METHODS.map((m) => ({ method: m, amountCents: toCents(paying[m]) })))}>{t("bill.save")}</Button>
           <p className="text-sm text-muted-foreground">{t("bill.unpaidHint")}</p>
+          <SheetFooter>
+            {error && <p role="alert" className="text-destructive">{error}</p>}
+            <Button type="submit" size="lg">{t("bill.save")}</Button>
+          </SheetFooter>
+          </form>
         </Sheet>
       )}
     </div>

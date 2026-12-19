@@ -130,6 +130,10 @@
   --input: oklch(0.62 0.04 55);
 }
 
+/* Space taken by the bottom tab bar, so other fixed things can sit above it. */
+:root { --nav-h: calc(4rem + 1px + env(safe-area-inset-bottom)); --header-h: 4.25rem; }
+@media (min-width: 48rem) { :root { --nav-h: 0px; } }
+
 @theme inline {
   --font-sans: "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", system-ui, sans-serif;
   --font-display: "Fraunces Variable", "Noto Sans Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", serif;

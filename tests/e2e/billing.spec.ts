@@ -55,7 +55,7 @@ test("splits a payment, leaves credit, collects it and voids", async ({ page }) 
   await detail.getByRole("button", { name: "Void bill" }).click();
   await detail.getByLabel("Reason").fill("Test entry");
   await detail.getByRole("button", { name: "Void bill" }).last().click();
-  await expect(detail.getByRole("status").filter({ hasText: "Voided" })).toBeVisible();
+  await expect(detail.getByRole("status").filter({ hasText: /^Voided$/ })).toBeVisible();
 
   await page.goto("/cash-up");
   await page.getByRole("textbox", { name: "Cash counted now (Rs)" }).fill("0");

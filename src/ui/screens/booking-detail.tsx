@@ -13,6 +13,7 @@ import type { BookingStatus } from "@/generated/prisma/enums";
 import { Button } from "@/ui/button";
 import { Field, SelectField } from "@/ui/fields";
 import { StatusPill } from "@/ui/status";
+import { useNotify } from "@/ui/notify";
 import { Sheet } from "@/ui/sheet";
 import { customerLabel, money } from "./common";
 
@@ -29,6 +30,7 @@ const NEXT: Record<BookingStatus, BookingStatus[]> = {
 export function BookingDetail({ data, booking, onClose }: { data: Snapshot; booking: SnapBooking; onClose: () => void }) {
   const t = useTranslations();
   const { dispatch, discard } = useStore();
+  const notify = useNotify();
   const [error, setError] = useState("");
   const [confirming, setConfirming] = useState<BookingStatus | null>(null);
   const locale = useLocale();
@@ -119,7 +121,9 @@ export function BookingDetail({ data, booking, onClose }: { data: Snapshot; book
                     type: "booking.move",
                     payload: { id: booking.id, startsAt: atMinutes(newDate, at).toISOString(), staffId: newStaff || undefined },
                   });
-                  if (ok) onClose();
+                  if (!ok) return;
+                  notify(t("toast.moved"));
+                  onClose();
                 }}
               >
                 {t("booking.reschedule")}
@@ -134,7 +138,9 @@ export function BookingDetail({ data, booking, onClose }: { data: Snapshot; book
                 className="h-auto min-h-12 whitespace-normal"
                 onClick={async () => {
                   if (confirming !== s) return setConfirming(s);
-                  if (await status(s)) onClose();
+                  if (!(await status(s))) return;
+                  notify(t("toast.moved"));
+                  onClose();
                 }}
               >
                 {confirming === s ? t("booking.confirmAgain") : t(`booking.mark.${s}`)}

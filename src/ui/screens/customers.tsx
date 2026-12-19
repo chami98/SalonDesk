@@ -18,7 +18,8 @@ import { cardClass } from "@/ui/card";
 import { EmptyState } from "@/ui/empty-state";
 import { CheckField, Field, TextArea } from "@/ui/fields";
 import { Segmented } from "@/ui/segmented";
-import { Sheet } from "@/ui/sheet";
+import { useNotify } from "@/ui/notify";
+import { Sheet, SheetFooter } from "@/ui/sheet";
 import { WithData } from "./common";
 
 export function CustomersScreen({ query, adding }: { query: string; adding?: boolean }) {
@@ -45,6 +46,7 @@ const blank = (phone: string | null = ""): SnapCustomer => ({ id: uuidv7(), name
 function Customers({ data, query, adding }: { data: Snapshot; query: string; adding?: boolean }) {
   const t = useTranslations();
   const { dispatch } = useStore();
+  const notify = useNotify();
   const [q, setQ] = useState(query);
   const [editing, setEditing] = useState<SnapCustomer | null>(() => (adding ? blank() : null));
   const [filter, setFilter] = useState<keyof typeof FILTERS>("all");
@@ -64,7 +66,7 @@ function Customers({ data, query, adding }: { data: Snapshot; query: string; add
       <Segmented label={t("customers.filter")} value={filter} onChange={(v) => setFilter(v as keyof typeof FILTERS)}
         options={(Object.keys(FILTERS) as (keyof typeof FILTERS)[]).map((k) => ({ value: k, label: t(`customers.${k}`) }))} />
       {asPhone && !data.customers.some((c) => c.phone === asPhone) && (
-        <Button onClick={() => void dispatch({ type: "customer.save", payload: { id: uuidv7(), name: "", phone: asPhone } })}>
+        <Button onClick={() => { void dispatch({ type: "customer.save", payload: { id: uuidv7(), name: "", phone: asPhone } }); notify(t("toast.customer")); }}>
           {t("customers.quickAdd", { phone: formatPhone(asPhone) })}
         </Button>
       )}
@@ -134,6 +136,7 @@ function PrivacyTools({ customer, onErased }: { customer: SnapCustomer; onErased
 function CustomerSheet({ customer, saved, onClose, extra }: { customer: SnapCustomer; saved: boolean; onClose: () => void; extra?: React.ReactNode }) {
   const t = useTranslations();
   const { dispatch, discard, online } = useStore();
+  const notify = useNotify();
   const [name, setName] = useState(customer.name);
   const [phone, setPhone] = useState(customer.phone ?? "");
   const [notes, setNotes] = useState(customer.notes ?? "");
@@ -143,14 +146,11 @@ function CustomerSheet({ customer, saved, onClose, extra }: { customer: SnapCust
     <Sheet title={customer.name || formatPhone(customer.phone ?? "") || t("customers.add")} onClose={onClose}>
       {customer.allergies && <p role="note" className="rounded-md border border-destructive p-2 font-medium">{t("profile.allergies")}: {customer.allergies}</p>}
       {saved && online && <Button asChild variant="outline"><a href={`/customers/${customer.id}`}>{t("profile.open")}</a></Button>}
-      <Field label={t("booking.phone")} name="phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
-      <Field label={t("booking.customerName")} name="name" value={name} onChange={(e) => setName(e.target.value)} />
-      <TextArea label={t("customers.notes")} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} />
-      <CheckField label={t("customers.consent")} checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-      {error && <p role="alert" className="text-destructive">{error}</p>}
-      <Button
-        size="lg"
-        onClick={async () => {
+      <form
+        noValidate
+        className="flex flex-col gap-3"
+        onSubmit={async (e) => {
+          e.preventDefault();
           if (phone && !toLkMobile(phone)) return setError(t("booking.badPhone"));
           if (!phone && !name.trim()) return setError(t("errors.invalid"));
           const result = await dispatch({
@@ -161,11 +161,19 @@ function CustomerSheet({ customer, saved, onClose, extra }: { customer: SnapCust
             discard(result.opId);
             return setError(t(`errors.${result.error ?? "invalid"}`));
           }
+          notify(t("toast.customer"));
           onClose();
         }}
       >
-        {t("common.save")}
-      </Button>
+      <Field label={t("booking.phone")} name="phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+      <Field label={t("booking.customerName")} name="name" value={name} onChange={(e) => setName(e.target.value)} />
+      <TextArea label={t("customers.notes")} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} />
+      <CheckField label={t("customers.consent")} checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+      <SheetFooter>
+        {error && <p role="alert" className="text-destructive">{error}</p>}
+        <Button type="submit" size="lg">{t("common.save")}</Button>
+      </SheetFooter>
+      </form>
       {extra}
     </Sheet>
   );

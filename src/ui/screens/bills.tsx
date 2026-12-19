@@ -19,6 +19,7 @@ import { Segmented } from "@/ui/segmented";
 import { EmptyState } from "@/ui/empty-state";
 import { Badge, Field, SelectField } from "@/ui/fields";
 import { Sheet } from "@/ui/sheet";
+import { Toast } from "@/ui/toast";
 import { toCents } from "./bill";
 import { money, WithData } from "./common";
 import { Receipt } from "./receipt";
@@ -73,6 +74,9 @@ function BillSheet({ data, bill, onClose }: { data: Snapshot; bill: SnapBill; on
   const [reason, setReason] = useState("");
   const [refundText, setRefundText] = useState("");
   const [error, setError] = useState("");
+  // Said inside the sheet: a message on the page behind a modal cannot be seen.
+  const [note, setNote] = useState({ id: 0, text: "" });
+  const say = (text: string) => setNote((last) => ({ id: last.id + 1, text }));
   const due = balance(bill);
   const methods = (["CASH", "CARD", "BANK", "QR"] as const).map((m) => ({ value: m, label: m === "QR" ? "LankaQR" : t(`receipt.${m.toLowerCase()}`) }));
 
@@ -82,6 +86,7 @@ function BillSheet({ data, bill, onClose }: { data: Snapshot; bill: SnapBill; on
     const r = mode === "void" ? await voidAction(bill.id, reason) : await refundAction(bill.id, { amountCents: toCents(refundText), method, reason });
     if (r.error) return setError(t(`errors.${r.error}`));
     await refresh();
+    say(t(mode === "void" ? "toast.voided" : "toast.refunded"));
     setMode("none");
   }
 
@@ -99,7 +104,9 @@ function BillSheet({ data, bill, onClose }: { data: Snapshot; bill: SnapBill; on
               const cents = toCents(amount);
               if (!(cents > 0 && cents <= due)) return setError(t("bill.badAmounts"));
               setError("");
-              void dispatch({ type: "bill.payment", payload: { billId: bill.id, createdAt: new Date().toISOString(), payments: [{ id: uuidv7(), method, amountCents: cents }] } });
+              void dispatch({ type: "bill.payment", payload: { billId: bill.id, createdAt: new Date().toISOString(), payments: [{ id: uuidv7(), method, amountCents: cents }] } })
+                // A refusal is listed under Needs attention, so it is not called saved here.
+                .then((r) => (!r || r.ok) && say(t("toast.payment")));
             }}
           >
             {t("bill.collect")}
@@ -132,6 +139,7 @@ function BillSheet({ data, bill, onClose }: { data: Snapshot; bill: SnapBill; on
         </div>
       )}
       {error && <p role="alert" className="text-destructive">{error}</p>}
+      {note.id > 0 && <Toast key={note.id}>{note.text}</Toast>}
     </Sheet>
   );
 }

@@ -10,7 +10,8 @@ import { useStore } from "@/offline/store";
 import type { Snapshot } from "@/offline/types";
 import { Button } from "@/ui/button";
 import { Field, SelectField } from "@/ui/fields";
-import { Sheet } from "@/ui/sheet";
+import { useNotify } from "@/ui/notify";
+import { Sheet, SheetFooter } from "@/ui/sheet";
 import { money, useName } from "./common";
 
 type Props = { data: Snapshot; walkIn: boolean; date?: string; minutes?: number; staffId?: string; onClose: () => void };
@@ -20,6 +21,7 @@ const roundedNow = (date: string) => Math.floor(minutesInto(date, new Date()) / 
 export function NewBooking({ data, walkIn, date: initialDate, minutes, staffId: initialStaff, onClose }: Props) {
   const t = useTranslations();
   const name = useName();
+  const notify = useNotify();
   const { branchId, dispatch, discard } = useStore();
   const staff = data.staff.filter((s) => s.bookable && s.branchIds.includes(branchId));
   const today = colomboDate();
@@ -64,11 +66,13 @@ export function NewBooking({ data, walkIn, date: initialDate, minutes, staffId: 
       discard(result.opId);
       return setError(t(`errors.${result.error ?? "invalid"}`));
     }
+    notify(t(walkIn ? "toast.walkIn" : "toast.booking"));
     onClose();
   }
 
   return (
-    <Sheet title={walkIn ? t("booking.walkIn") : t("booking.new")} onClose={onClose}>
+    <Sheet title={walkIn ? t("booking.walkIn") : t("booking.new")} onClose={onClose} keep={picked.length > 0}>
+      <form noValidate className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); void save(); }}>
       {data.services.every((s) => s.hidden) && <p className="text-muted-foreground">{t("services.empty")}</p>}
       {data.categories.map((c) => {
         const list = data.services.filter((s) => s.categoryId === c.id && !s.hidden);
@@ -96,11 +100,6 @@ export function NewBooking({ data, walkIn, date: initialDate, minutes, staffId: 
           </fieldset>
         );
       })}
-      {rules.length > 0 && (
-        <p className="font-medium">
-          {t("services.minutes", { n: busyIntervals(rules).total })} · {money(rules.reduce((n, r) => n + r.priceCents, 0))}
-        </p>
-      )}
       <SelectField label={t("booking.stylist")} value={staffId} onChange={(e) => setStaffId(e.target.value)} options={staff.map((s) => ({ value: s.id, label: s.name }))} />
       {onLeave && <p role="status" className="text-destructive">{t("booking.onLeave")}</p>}
       <div className="grid grid-cols-2 gap-2">
@@ -109,8 +108,16 @@ export function NewBooking({ data, walkIn, date: initialDate, minutes, staffId: 
       </div>
       <Field label={t("booking.phone")} name="phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} hint={known?.name} />
       <Field label={t("booking.customerName")} name="customer" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder={known?.name} />
-      {error && <p role="alert" className="text-destructive">{error}</p>}
-      <Button size="lg" disabled={busy || !staffId} onClick={() => void save()}>{t("common.save")}</Button>
+      <SheetFooter>
+        {rules.length > 0 && (
+          <p className="font-medium">
+            {t("services.minutes", { n: busyIntervals(rules).total })} · {money(rules.reduce((n, r) => n + r.priceCents, 0))}
+          </p>
+        )}
+        {error && <p role="alert" className="text-destructive">{error}</p>}
+        <Button type="submit" size="lg" disabled={busy || !staffId}>{t("common.save")}</Button>
+      </SheetFooter>
+      </form>
     </Sheet>
   );
 }
