@@ -53,8 +53,8 @@ test("a salon pays by bank slip and the platform admin approves", async ({ page,
   await client.end();
   const admin = await (await browser.newContext()).newPage();
   await signIn(admin, "admin@example.com");
-  await admin.waitForURL(/welcome|today|setup|verify-2fa/);
-  await admin.goto("/admin");
+  // Platform staff with no salon skip "Set up your salon".
+  await admin.waitForURL(/\/admin\/secure/);
   await admin.getByRole("button", { name: "Turn on two-step verification" }).click();
   const secret = await admin.getByTestId("totp-secret").innerText();
   await admin.getByLabel("6-digit code").fill(new OTPAuth.TOTP({ secret: OTPAuth.Secret.fromBase32(secret) }).generate());

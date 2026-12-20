@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { acceptInviteAction } from "@/app/actions";
+import { isPlatformAdmin } from "@/domain/admin";
 import { pendingInvites } from "@/domain/invites";
 import { findWorkspace } from "@/domain/membership";
 import { requireVerified } from "@/domain/session";
@@ -13,6 +14,8 @@ export default async function WelcomePage() {
   if (await findWorkspace(s.user.id)) redirect("/today");
   const t = await getTranslations("welcome");
   const invites = await pendingInvites(s.user.id);
+  // Platform staff have no salon to set up, unless one has invited them.
+  if (!invites.length && isPlatformAdmin(s.user)) redirect("/admin");
   const tr = await getTranslations();
   return (
     <AuthFrame title={t("title")}>
