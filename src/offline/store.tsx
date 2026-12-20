@@ -47,16 +47,22 @@ export function DataProvider({ userId, children }: { userId: string; children: R
   const [saved, setSaved] = useState<Saved>({ userId, snapshot: null, queue: [], failed: [] });
   const [state, setState] = useState<Store["state"]>("loading");
   const [online, setOnline] = useState(true);
+  // Changes still being written to the device. Counted as waiting, never as saved.
+  const [writing, setWriting] = useState(0);
   // The ref is the source of truth for async work; state drives rendering.
   const ref = useRef(saved);
   const loaded = useRef(false);
   const flushing = useRef<Promise<OpResult[]> | null>(null);
 
-  const update = useCallback((change: (s: Saved) => Saved) => {
+  /** Changes what is held and writes it to the device. A full or blocked store must not stop the counter. */
+  const persist = useCallback((change: (s: Saved) => Saved) => {
     ref.current = change(ref.current);
-    setSaved(ref.current);
-    void idbSet("state", ref.current);
+    return idbSet("state", ref.current).then(() => {}, () => {});
   }, []);
+  const update = useCallback((change: (s: Saved) => Saved) => {
+    void persist(change);
+    setSaved(ref.current);
+  }, [persist]);
 
   const pull = useCallback(async () => {
     try {
@@ -146,10 +152,14 @@ export function DataProvider({ userId, children }: { userId: string; children: R
 
   const dispatch = useCallback(async (body: OpBody) => {
     const op = { ...body, opId: uuidv7(), at: new Date().toISOString() } as Op;
-    update((s) => ({ ...s, queue: [...s.queue, op] }));
+    // Shown only once it is on the device: "Bill saved" must survive the power going that instant.
+    setWriting((n) => n + 1);
+    await persist((s) => ({ ...s, queue: [...s.queue, op] }));
+    setWriting((n) => n - 1);
+    setSaved(ref.current);
     const results = await flush();
     return results.find((r) => r.opId === op.opId) ?? null;
-  }, [flush, update]);
+  }, [flush, persist]);
 
   const data = useMemo(() => (saved.snapshot ? saved.queue.reduce(applyOp, saved.snapshot) : null), [saved]);
   const branches = data?.branches ?? [];
@@ -157,7 +167,7 @@ export function DataProvider({ userId, children }: { userId: string; children: R
 
   const value: Store = {
     data, state, online, branchId,
-    pending: saved.queue.length,
+    pending: saved.queue.length + writing,
     failed: saved.failed,
     setBranchId: (id) => update((s) => ({ ...s, branchId: id })),
     dispatch,

@@ -2,28 +2,32 @@
 const DB = "salondesk";
 const STORE = "kv";
 
+// One connection for the life of the page: writes then finish in the order they were made.
+let connection: Promise<IDBDatabase> | undefined;
 function open(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
+  return (connection ??= new Promise<IDBDatabase>((resolve, reject) => {
     const r = indexedDB.open(DB, 1);
     r.onupgradeneeded = () => r.result.createObjectStore(STORE);
-    r.onsuccess = () => resolve(r.result);
-    r.onerror = () => reject(r.error);
-  });
+    r.onsuccess = () => {
+      // The browser may close it (storage cleared, app suspended); open a new one next time.
+      r.result.onclose = () => (connection = undefined);
+      resolve(r.result);
+    };
+    r.onerror = () => {
+      connection = undefined;
+      reject(r.error);
+    };
+  }));
 }
 
 async function tx<T>(mode: IDBTransactionMode, work: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const db = await open();
   return new Promise((resolve, reject) => {
-    const t = db.transaction(STORE, mode);
+    // "strict": complete means on disk, so a power cut cannot take back a saved bill.
+    const t = db.transaction(STORE, mode, { durability: "strict" });
     const req = work(t.objectStore(STORE));
-    t.oncomplete = () => {
-      db.close();
-      resolve(req.result);
-    };
-    t.onerror = t.onabort = () => {
-      db.close();
-      reject(t.error);
-    };
+    t.oncomplete = () => resolve(req.result);
+    t.onerror = t.onabort = () => reject(t.error);
   });
 }
 

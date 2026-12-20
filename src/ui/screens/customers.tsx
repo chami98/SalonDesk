@@ -66,7 +66,7 @@ function Customers({ data, query, adding }: { data: Snapshot; query: string; add
       <Segmented label={t("customers.filter")} value={filter} onChange={(v) => setFilter(v as keyof typeof FILTERS)}
         options={(Object.keys(FILTERS) as (keyof typeof FILTERS)[]).map((k) => ({ value: k, label: t(`customers.${k}`) }))} />
       {asPhone && !data.customers.some((c) => c.phone === asPhone) && (
-        <Button onClick={() => { void dispatch({ type: "customer.save", payload: { id: uuidv7(), name: "", phone: asPhone } }); notify(t("toast.customer")); }}>
+        <Button onClick={() => { void dispatch({ type: "customer.save", payload: { id: uuidv7(), name: "", phone: asPhone } }).then((r) => (!r || r.ok) && notify(t("toast.customer"))); }}>
           {t("customers.quickAdd", { phone: formatPhone(asPhone) })}
         </Button>
       )}

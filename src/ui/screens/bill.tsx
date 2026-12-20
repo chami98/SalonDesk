@@ -91,6 +91,8 @@ function NewBill({ data, booking, onNext }: { data: Snapshot; booking?: SnapBook
 
   /** `voucherCovers` is paid straight afterwards, so it is not the customer's credit. */
   function save(payments: { method: PayMethod; amountCents: number }[], voucherCovers = 0) {
+    // Already saving: a second tap must not make a second bill.
+    if (doneId) return;
     const paid = payments.reduce((n, p) => n + p.amountCents, 0);
     if (Number.isNaN(paid) || Number.isNaN(tip) || Number.isNaN(discountValue) || paid > toPay) return void setError(t("bill.badAmounts"));
     if (phone && !toLkMobile(phone)) return void setError(t("booking.badPhone"));
