@@ -41,7 +41,13 @@
     "google": "Continue with Google",
     "googleFailed": "Google sign-in did not work. Try again, or use a code.",
     "emailUnavailable": "Email codes are not available yet. Use your phone number or Google.",
-    "smsUnavailable": "Text message codes are not available yet. Use Google to sign in."
+    "smsUnavailable": "Text message codes are not available yet. Use Google to sign in.",
+    "newHere": "New here? Sign in the same way to set up your salon.",
+    "about": "About {brand}",
+    "headline": "Your salon day, organised.",
+    "benefit1": "A calendar that never double books",
+    "benefit2": "Customers book from your link or QR code",
+    "benefit3": "Keeps billing when the internet drops"
   },
   "mfa": {
     "title": "Two-step verification",

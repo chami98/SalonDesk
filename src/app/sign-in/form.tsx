@@ -113,7 +113,7 @@ export function SignInForm({ google, googleFailed }: { google: boolean; googleFa
       </Button>
       {!target && google && (
         <>
-          <p className="text-center text-sm text-muted-foreground">{t("or")}</p>
+          <p className="flex items-center gap-3 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">{t("or")}</p>
           <Button type="button" variant="outline" size="lg" disabled={busy} onClick={withGoogle}>
             <GoogleMark />
             {t("google")}
