@@ -3,9 +3,9 @@ import { depositSlipKey } from "./deposits";
 import { photoKey } from "./profile";
 import { db, identityDb, system, type TenantContext } from "@/db";
 import { storage } from "@/providers/storage";
-import { colomboDate } from "@/lib/time";
+import { addDays, colomboDate } from "@/lib/time";
 import { audit } from "./audit";
-import { entitlements } from "./entitlements";
+import { entitlements, planState } from "./entitlements";
 import { DomainError } from "./errors";
 import { platformUsage } from "./messaging";
 import { settle, slipKey } from "./subscriptions";
@@ -19,9 +19,22 @@ export function isPlatformAdmin(user: { email?: string | null; emailVerified?: b
 export type Admin = { userId: string };
 const scope = (admin: Admin, tenantId: string): TenantContext => ({ userId: admin.userId, tenantId: z.uuid().parse(tenantId), branchIds: "*" });
 
+/** Plans and trials that end within this many days are worth a phone call. */
+const SOON_DAYS = 7;
+
+async function salonList() {
+  const today = colomboDate();
+  const date = (d: Date | null) => d?.toISOString().slice(0, 10) ?? null;
+  return (await system.salons()).map((s) => {
+    const { state, until } = planState({ paidUntil: date(s.paid_until), trialEndsAt: date(s.trial_ends), createdAt: s.created_at }, today);
+    return { ...s, state, until, endingSoon: state !== "expired" && until <= addDays(today, SOON_DAYS) };
+  });
+}
+export type AdminSalon = Awaited<ReturnType<typeof salonList>>[number];
+
 export async function adminOverview() {
   return {
-    salons: await system.salons(),
+    salons: await salonList(),
     payments: await system.pendingPayments(),
     history: await system.recentPayments(),
     tickets: await system.tickets(),
@@ -72,7 +85,7 @@ export async function deleteSalon(admin: Admin, tenantId: string) {
 /** Counts and settings only. Platform staff are not shown a salon's customers or bills. */
 export async function salonDetail(admin: Admin, tenantId: string) {
   if (!z.uuid().safeParse(tenantId).success) return null;
-  const salon = (await system.salons()).find((s) => s.id === tenantId);
+  const salon = (await salonList()).find((s) => s.id === tenantId);
   if (!salon) return null;
   const since = new Date(`${colomboDate().slice(0, 7)}-01`);
   return db.forContext(scope(admin, tenantId), async (tx) => ({

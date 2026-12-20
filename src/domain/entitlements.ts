@@ -22,6 +22,15 @@ export type Entitlements = {
   features: string[];
 };
 
+/** Trial, paid or ended, and the last day of it. Dates are "YYYY-MM-DD". */
+export function planState(salon: { paidUntil: string | null; trialEndsAt: string | null; createdAt: Date }, today = colomboDate()) {
+  const { paidUntil } = salon;
+  if (paidUntil && addDays(paidUntil, GRACE_DAYS) >= today) return { state: "active" as const, until: paidUntil };
+  const trialEnd = salon.trialEndsAt ?? addDays(colomboDate(salon.createdAt), trialDays());
+  if (!paidUntil && trialEnd >= today) return { state: "trial" as const, until: trialEnd };
+  return { state: "expired" as const, until: paidUntil ?? trialEnd };
+}
+
 /**
  * What a salon may do today. An expired salon keeps billing and its calendar:
  * only growth (new branches and staff), marketing and export stop.
@@ -32,15 +41,14 @@ export async function entitlements(tx: Tx, tenantId: string, today = colomboDate
   const top = plans.at(-1)!;
   const limits = (p: typeof top) => ({ planId: p.id, maxBranches: p.maxBranches, maxStaff: p.maxStaff, smsCap: p.smsCap, features: p.features });
 
-  const paidUntil = sub?.paidUntil ? date(sub.paidUntil) : null;
-  if (paidUntil && addDays(paidUntil, GRACE_DAYS) >= today) {
-    return { state: "active", until: paidUntil, ...limits(plans.find((p) => p.id === sub!.planId) ?? plans[0]!) };
-  }
-  const created = sub?.trialEndsAt
-    ? date(sub.trialEndsAt)
-    : addDays(colomboDate((await tx.tenant.findUniqueOrThrow({ where: { id: tenantId } })).createdAt), trialDays());
-  if (!paidUntil && created >= today) return { state: "trial", until: created, ...limits(top) };
-  return { state: "expired", until: paidUntil ?? created, planId: sub?.planId ?? plans[0]!.id, maxBranches: 0, maxStaff: 0, smsCap: 0, features: [] };
+  const { state, until } = planState({
+    paidUntil: sub?.paidUntil ? date(sub.paidUntil) : null,
+    trialEndsAt: sub?.trialEndsAt ? date(sub.trialEndsAt) : null,
+    createdAt: sub?.trialEndsAt ? new Date(0) : (await tx.tenant.findUniqueOrThrow({ where: { id: tenantId } })).createdAt,
+  }, today);
+  if (state === "active") return { state, until, ...limits(plans.find((p) => p.id === sub!.planId) ?? plans[0]!) };
+  if (state === "trial") return { state, until, ...limits(top) };
+  return { state, until, planId: sub?.planId ?? plans[0]!.id, maxBranches: 0, maxStaff: 0, smsCap: 0, features: [] };
 }
 
 export async function requireFeature(tx: Tx, tenantId: string, feature: Feature) {

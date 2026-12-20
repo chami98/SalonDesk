@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { adminOverview, answerTicket, decidePayment, deleteSalon, grantPlan, savePlan } from "@/domain/admin";
 import { DomainError } from "@/domain/errors";
 import { requireAdmin } from "@/domain/session";
@@ -13,7 +14,7 @@ async function asAdmin(work: (admin: { userId: string }) => Promise<unknown>): P
   } catch (e) {
     return { error: e instanceof DomainError ? e.code : "invalid" };
   }
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }
 
@@ -21,7 +22,10 @@ export async function decideAction(tenantId: string, paymentId: string, approve:
   return asAdmin((a) => decidePayment(a, tenantId, paymentId, approve));
 }
 export async function deleteSalonAction(tenantId: string) {
-  return asAdmin((a) => deleteSalon(a, tenantId));
+  const state = await asAdmin((a) => deleteSalon(a, tenantId));
+  // The salon's page no longer exists.
+  if (state.ok) redirect("/admin/salons");
+  return state;
 }
 export async function grantAction(tenantId: string, _: State, f: FormData) {
   return asAdmin((a) => grantPlan(a, tenantId, { planId: text(f, "planId"), paidUntil: text(f, "paidUntil"), reason: text(f, "reason") }));

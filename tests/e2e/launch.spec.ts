@@ -60,8 +60,16 @@ test("a salon pays by bank slip and the platform admin approves", async ({ page,
   await admin.getByLabel("6-digit code").fill(new OTPAuth.TOTP({ secret: OTPAuth.Secret.fromBase32(secret) }).generate());
   await admin.getByRole("button", { name: "Confirm" }).click();
   await expect(admin.getByText("Two-step verification is on")).toBeVisible();
-  await admin.goto("/admin");
+  for (const path of ["/admin", "/admin/salons", "/admin/plans", "/admin/support", "/admin/payments"]) {
+    await admin.goto(path);
+    await accessible(admin);
+    await expectUsableLayout(admin);
+  }
+  await admin.goto(`/admin/salons?q=${encodeURIComponent(salon)}`);
+  await admin.getByRole("link", { name: salon }).click();
+  await expect(admin.getByRole("heading", { level: 1, name: salon })).toBeVisible();
   await accessible(admin);
+  await admin.goto("/admin/payments");
   const row = admin.locator("li").filter({ hasText: salon }).filter({ has: admin.getByRole("button", { name: /Approve|approve/ }) });
   await row.getByRole("button", { name: "Approve" }).click();
   await row.getByRole("button", { name: "Tap again to approve" }).click();
@@ -69,4 +77,16 @@ test("a salon pays by bank slip and the platform admin approves", async ({ page,
 
   await page.reload();
   await expect(page.getByText(/plan, paid until/).filter({ visible: true })).toBeVisible();
+
+  // The owner asks to be deleted; the admin does it and lands back on the list.
+  await page.getByLabel("Type the salon's name to confirm").filter({ visible: true }).fill(salon);
+  await page.getByRole("button", { name: "Ask us to delete this salon" }).filter({ visible: true }).click();
+  await expect(page.getByText(/Deletion asked on/).filter({ visible: true })).toBeVisible();
+  await admin.goto("/admin/salons?show=deletion");
+  await admin.getByRole("link", { name: salon }).click();
+  await admin.getByRole("button", { name: "Delete salon" }).click();
+  await admin.getByRole("button", { name: "Tap again. This cannot be undone." }).click();
+  await expect(admin).toHaveURL(/\/admin\/salons$/);
+  await admin.goto(`/admin/salons?q=${encodeURIComponent(salon)}`);
+  await expect(admin.getByText("No salons match")).toBeVisible();
 });

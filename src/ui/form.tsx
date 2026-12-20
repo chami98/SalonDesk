@@ -75,7 +75,7 @@ export function ActionButton(props: {
           if (props.confirm && !asking) return setAsking(true);
           start(async () => {
             const result = await props.action();
-            setError(result.error);
+            setError(result?.error); // nothing comes back when the action redirects
             setAsking(false);
           });
         }}
