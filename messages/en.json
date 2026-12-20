@@ -1096,5 +1096,128 @@
     "payment": "Payment recorded",
     "voided": "Bill voided",
     "refunded": "Refund recorded"
+  },
+  "landing": {
+    "metaTitle": "{brand}: bookings and billing for salons in Sri Lanka",
+    "metaDescription": "Online booking, a calendar with no double bookings, reminders and quick billing for salons, barbershops and bridal studios in Sri Lanka.",
+    "nav": {
+      "label": "On this page",
+      "features": "Features",
+      "how": "How it works",
+      "faq": "Questions"
+    },
+    "signIn": "Sign in",
+    "getStarted": "Get started free",
+    "hero": {
+      "title": "Your salon day, organised",
+      "subtitle": "Bookings, reminders and bills in one place, so you spend less time on the phone and more time at the chair.",
+      "note": "Free for {days} days, with everything included."
+    },
+    "mock": {
+      "alt": "Example of the Today screen: takings, this week's bookings and a list of today's appointments",
+      "caption": "The Today screen, shown with sample data",
+      "customer1": "Dilani Jayasuriya",
+      "service1": "Ladies haircut, Blow dry",
+      "customer2": "Kamal Fernando",
+      "service2": "Gents haircut",
+      "customer3": "Fathima Rizna",
+      "service3": "Facial"
+    },
+    "features": {
+      "title": "Everything for the working day",
+      "calendar": {
+        "title": "A calendar that never double books",
+        "body": "See each stylist's day or week, add walk-ins and drag to change a time."
+      },
+      "online": {
+        "title": "Online booking",
+        "body": "Your own salon page and QR code. Customers choose a service and a time, with no app to install."
+      },
+      "noShows": {
+        "title": "Fewer no-shows",
+        "body": "Send confirmations and reminders by SMS, and ask for a deposit by bank slip, LankaQR or PayHere."
+      },
+      "billing": {
+        "title": "Quick billing",
+        "body": "Cash, card or bank transfer, split payments and customer credit. Close the day with a cash-up."
+      },
+      "customers": {
+        "title": "Know your customers",
+        "body": "Visit history, colour formulas, allergy notes and before-and-after photos kept with consent."
+      },
+      "reports": {
+        "title": "See how you are doing",
+        "body": "Sales, staff and busy times. Work out commission, salaries and expenses too."
+      }
+    },
+    "how": {
+      "title": "How it works",
+      "signUp": {
+        "title": "Sign up with your phone",
+        "body": "Enter your mobile number and the code we send. No password to remember."
+      },
+      "setUp": {
+        "title": "Add your services and staff",
+        "body": "Start from a ready-made list for gents, ladies, unisex or bridal, then set your own prices."
+      },
+      "book": {
+        "title": "Take bookings",
+        "body": "Share your booking link or QR code, and add walk-ins as they arrive."
+      }
+    },
+    "local": {
+      "title": "Made for salons in Sri Lanka",
+      "offline": {
+        "title": "Keeps working when the internet drops",
+        "body": "Today, the calendar, billing and customers stay open through a power cut, then sync when you are back online."
+      },
+      "phone": {
+        "title": "Built for your phone",
+        "body": "Large buttons and simple screens. Add it to your home screen and use it like an app."
+      },
+      "calendar": {
+        "title": "Poya days and Avurudu",
+        "body": "Holidays and closures are in the calendar, with ready-made messages for the busy seasons."
+      },
+      "bridal": {
+        "title": "Weddings and homecomings",
+        "body": "Group bookings, packages, quotations and advance payments for bridal work."
+      }
+    },
+    "faq": {
+      "title": "Questions",
+      "free": {
+        "q": "Is it free to start?",
+        "a": "Yes. You get a free trial of {days} days with everything included."
+      },
+      "after": {
+        "q": "What happens when the trial ends?",
+        "a": "Billing and the calendar keep working. Extras such as marketing messages and report export stop until you choose a plan."
+      },
+      "app": {
+        "q": "Do my customers need an app?",
+        "a": "No. They book from your salon page in their web browser and confirm with a code sent to their mobile."
+      },
+      "internet": {
+        "q": "What if the internet goes down?",
+        "a": "On a device that is already signed in, you can keep billing and see your calendar. Changes are sent when the connection returns. Online booking, reports and settings need a connection."
+      },
+      "branches": {
+        "q": "Can I run more than one branch?",
+        "a": "Yes. Each branch has its own hours, staff and QR code. How many you can add depends on your plan."
+      },
+      "staff": {
+        "q": "Can my staff use it?",
+        "a": "Yes. Invite them as a branch manager, receptionist or stylist, and each sees what their role allows."
+      }
+    },
+    "cta": {
+      "title": "Ready for a calmer day?",
+      "body": "Set up your salon and take your first booking."
+    },
+    "footer": {
+      "label": "Footer",
+      "privacy": "Privacy"
+    }
   }
 }
