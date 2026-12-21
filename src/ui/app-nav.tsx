@@ -65,6 +65,7 @@ export function AppNav({ role, salonName, logoId }: { role: Role; salonName: str
                   href={href}
                   title={collapsed ? t(key) : undefined}
                   aria-current={active ? "page" : undefined}
+                  data-tour={key}
                   className={cn(
                     "flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-center text-xs leading-tight transition-colors md:min-h-12 md:flex-row md:justify-start md:gap-3 md:rounded-lg md:px-3 md:text-base md:hover:bg-accent",
                     active ? "font-semibold text-primary md:bg-primary/10" : "text-muted-foreground",

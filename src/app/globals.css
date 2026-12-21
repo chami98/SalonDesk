@@ -181,6 +181,11 @@
   background-image: radial-gradient(60rem 32rem at 75% -8rem, color-mix(in oklab, var(--primary) 14%, transparent), transparent 70%);
 }
 
+/* A new first-run step eases in. */
+@keyframes step-enter { from { opacity: 0; transform: translateY(0.5rem); } }
+.step-enter { animation: step-enter 0.25s ease-out; }
+@media (prefers-reduced-motion: reduce) { .step-enter { animation: none; } }
+
 /* The waiting-room TV. A card animates when it first appears, so a refresh only
    moves what is new. */
 @keyframes tv-enter { from { opacity: 0; transform: translateX(2rem); } }

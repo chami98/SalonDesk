@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import * as OTPAuth from "otpauth";
-import { expectUsableLayout, signIn } from "./helpers";
+import { createSalonInGuide, expectUsableLayout, finishGuide, signIn } from "./helpers";
 
 const pages = ["/today", "/calendar", "/bill", "/customers", "/more", "/more/appearance", "/more/security"];
 
@@ -10,11 +10,8 @@ test("sign up, set up a salon, use every screen, then add 2FA", async ({ page })
   await signIn(page, email);
 
   await expect(page).toHaveURL(/\/welcome/);
-  await page.getByLabel("Your name").fill("Nimali");
-  await page.getByLabel("Salon name").fill("Salon Araliya");
-  await page.getByLabel("Branch name or town").fill("Kandy");
-  await page.getByRole("button", { name: "Create salon" }).click();
-  await expect(page).toHaveURL(/\/setup\/salon/);
+  await createSalonInGuide(page, "Salon Araliya");
+  await finishGuide(page);
   await page.goto("/today");
   await expect(page.getByText("Nothing booked yet")).toBeVisible();
 

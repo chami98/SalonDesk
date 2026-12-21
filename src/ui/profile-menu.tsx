@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClock, LogOut, Palette, ShieldCheck } from "lucide-react";
+import { CalendarClock, Compass, LogOut, Palette, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { DropdownMenu } from "radix-ui";
@@ -15,6 +15,7 @@ export function ProfileMenu({ name }: { name: string }) {
     { href: "/more/schedule", label: t("more.schedule"), icon: CalendarClock },
     { href: "/more/appearance", label: t("more.appearance"), icon: Palette },
     { href: "/more/security", label: t("more.security"), icon: ShieldCheck },
+    { href: "/today?tour=1", label: t("more.tour"), icon: Compass },
   ];
   return (
     <DropdownMenu.Root>

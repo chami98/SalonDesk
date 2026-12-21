@@ -26,6 +26,7 @@ model User {
   accounts    Account[]
   memberships Membership[]
   totp        UserTotp?
+  onboarding  UserOnboarding?
 }
 
 model Session {
@@ -102,6 +103,17 @@ model UserTotp {
   lastUsedStep Int?
   backupHashes String[]
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// First-run progress. Row-level security limits each person to their own row.
+model UserOnboarding {
+  userId      String    @id @db.Uuid
+  step        String    @default("welcome")
+  completedAt DateTime? @db.Timestamptz
+  tourDoneAt  DateTime? @db.Timestamptz
+  createdAt   DateTime  @default(now()) @db.Timestamptz
+  updatedAt   DateTime  @default(now()) @updatedAt @db.Timestamptz
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 /// Fake SMS/email provider writes here (development and tests only).

@@ -1,4 +1,4 @@
-import { LifeBuoy, Star, ListOrdered, Ticket, Package, Coins, Gift, PartyPopper, Wallet, CalendarOff, CreditCard, BarChart3, History, Megaphone, MessageSquare, Banknote, Printer, ReceiptText, Globe, CalendarClock, Palette, QrCode, Scissors, ShieldCheck, Store, MapPin, UsersRound, type LucideIcon } from "lucide-react";
+import { Compass, LifeBuoy, Star, ListOrdered, Ticket, Package, Coins, Gift, PartyPopper, Wallet, CalendarOff, CreditCard, BarChart3, History, Megaphone, MessageSquare, Banknote, Printer, ReceiptText, Globe, CalendarClock, Palette, QrCode, Scissors, ShieldCheck, Store, MapPin, UsersRound, type LucideIcon } from "lucide-react";
 import type { Permission } from "@/domain/permissions";
 
 export const moreGroups = ["daily", "clients", "catalog", "team", "money", "salon", "account"] as const;
@@ -33,4 +33,5 @@ export const moreLinks: { href: string; group: (typeof moreGroups)[number]; key:
   { href: "/more/qr", group: "salon", key: "qr", icon: QrCode, needs: "branch.manage" },
   { href: "/more/appearance", group: "account", key: "appearance", icon: Palette },
   { href: "/more/security", group: "account", key: "security", icon: ShieldCheck },
+  { href: "/today?tour=1", group: "account", key: "tour", icon: Compass, needs: "today.view" },
 ];

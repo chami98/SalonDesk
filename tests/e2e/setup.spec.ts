@@ -1,15 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { expectUsableLayout, signIn } from "./helpers";
+import { createSalonInGuide, expectUsableLayout, finishGuide, signIn } from "./helpers";
 
 test("a new salon is set up, shares its QR code and has a public page", async ({ page }) => {
   await signIn(page, `${randomUUID()}@example.com`);
-  await page.getByLabel("Your name").fill("Nimali");
-  await page.getByLabel("Salon name").fill(`Setup ${randomUUID().slice(0, 8)}`);
-  await page.getByLabel("Branch name or town").fill("Kandy");
-  await page.getByRole("button", { name: "Create salon" }).click();
+  await createSalonInGuide(page, `Setup ${randomUUID().slice(0, 8)}`);
+  await finishGuide(page);
 
-  await expect(page).toHaveURL(/\/setup\/salon/);
+  // The checklist on Today leads through what the guide leaves out.
+  await page.goto("/setup/salon");
   await page.getByLabel("Salon phone").fill("081 222 3333");
   await expectUsableLayout(page);
   // Saving and moving on are one action, so what was typed is not lost.

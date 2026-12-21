@@ -44,15 +44,35 @@ export async function expectUsableLayout(page: Page) {
   expect(problems, page.url()).toEqual([]);
 }
 
+/** Fills the first-run guide up to the point where the salon exists. */
+export async function createSalonInGuide(page: Page, salonName: string) {
+  await page.getByRole("button", { name: "Get Started" }).click();
+  await page.getByLabel("Your name").fill("Nimali");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("Salon name").fill(salonName);
+  await page.getByLabel("Branch name or town").fill("Kandy");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Opening hours" })).toBeVisible();
+}
+
+/** Skips the optional steps and the tour, ending on Today. */
+export async function finishGuide(page: Page) {
+  for (const heading of ["Opening hours", "What do you offer?", "What you can do"]) {
+    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+    await page.getByRole("button", { name: "Skip this step" }).click();
+  }
+  await page.getByRole("button", { name: "Go to Dashboard" }).click();
+  await expect(page).toHaveURL(/\/today/);
+  await page.getByRole("button", { name: "Skip tour" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+}
+
 /** Signs up a fresh salon with the gents service list. */
 export async function newSalon(page: Page) {
   const id = Math.random().toString(36).slice(2, 10);
   await signIn(page, `${id}@example.com`);
-  await page.getByLabel("Your name").fill("Nimali");
-  await page.getByLabel("Salon name").fill(`E2E ${id}`);
-  await page.getByLabel("Branch name or town").fill("Kandy");
-  await page.getByRole("button", { name: "Create salon" }).click();
-  await expect(page).toHaveURL(/\/setup\/salon/);
+  await createSalonInGuide(page, `E2E ${id}`);
+  await finishGuide(page);
   await page.goto("/more/services");
   await page.getByRole("button", { name: "Gents", exact: true }).click();
   await expect(page.getByText("Gents haircut")).toBeVisible();

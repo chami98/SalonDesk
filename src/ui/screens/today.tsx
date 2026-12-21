@@ -63,7 +63,7 @@ function Today({ data }: { data: Snapshot }) {
     <div data-wide className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-3xl font-semibold">{t("nav.today")}</h1>
-        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap [&>*]:min-w-0 [&>*]:[overflow-wrap:anywhere]">
+        <div data-tour="actions" className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap [&>*]:min-w-0 [&>*]:[overflow-wrap:anywhere]">
           {can(data.me.role, "booking.manage") && (
             <>
               <Button onClick={() => setAdding("walkIn")}><UserPlus aria-hidden />{t("booking.walkIn")}</Button>

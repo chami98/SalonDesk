@@ -64,12 +64,12 @@ export function AppHeader({ salonName, logoId, search, userName }: { salonName: 
           {searching ? <X aria-hidden /> : <Search aria-hidden />}
         </Button>
       )}
-      <Link href="/attention" data-testid="sync-status" className={`order-3 flex min-h-12 items-center gap-1 text-sm ${status.tone}`}>
+      <Link href="/attention" data-testid="sync-status" data-tour="sync" className={`order-3 flex min-h-12 items-center gap-1 text-sm ${status.tone}`}>
         <Icon className="size-4" aria-hidden />
         {/* On a phone the tick says "saved"; anything that needs attention is spelled out. */}
         <span role="status" className={status.icon === Check ? "max-sm:sr-only" : undefined}>{status.text}</span>
       </Link>
-      <div className="order-4">
+      <div className="order-4" data-tour="account">
         <ProfileMenu name={userName} />
       </div>
     </header>

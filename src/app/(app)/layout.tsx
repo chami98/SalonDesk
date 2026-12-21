@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { onboardingOf } from "@/domain/first-run";
 import { salonLogo } from "@/domain/page";
 import { can } from "@/domain/permissions";
 import { requireWorkspace } from "@/domain/session";
@@ -11,6 +13,9 @@ import { Breadcrumbs } from "@/ui/breadcrumbs";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { ctx, role, salonName, user } = await requireWorkspace();
+  // Someone part-way through the first-run guide goes back to where they were.
+  const onboarding = await onboardingOf(user.id);
+  if (onboarding && !onboarding.completedAt) redirect("/welcome");
   const logoId = await salonLogo(ctx);
   return (
     <DataProvider userId={user.id}>
